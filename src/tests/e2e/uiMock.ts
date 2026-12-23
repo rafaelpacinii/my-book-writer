@@ -67,7 +67,13 @@ export async function mockUI(page: Page, options: { delay?: number; failBooks?: 
           }
           case "import_database_backup":
             runtime.uiBooks = [{ ...book, title: "Livro restaurado" }];
-            return { books_count: 1, chapters_count: 0, versions_count: 0 };
+            return {
+              books_count: 1,
+              chapters_count: 0,
+              assets_restored: 0,
+              missing_assets: 0,
+              emergency_backup_path: "/tmp/pre-restore-mock.mbwbackup",
+            };
           case "export_database_backup": return null;
           default: throw new Error(`Comando inesperado no teste: ${command}`);
         }

@@ -1,6 +1,6 @@
 # Estado do sistema
 
-Inspeção de código: **08/11/2026**. Versão declarada nos manifests: **0.1.0**;
+Inspeção de código: **04/12/2026**. Versão declarada nos manifests: **0.1.0**;
 isso não comprova uma release publicada. Evidência desta tarefa fica em
 [TASK.md](../TASK.md); resultados históricos não substituem validação atual.
 
@@ -13,6 +13,7 @@ isso não comprova uma release publicada. Evidência desta tarefa fica em
 | Códice e galeria | `src/lib/api/codex*`, `src-tauri/src/services/codex/` | Escopos, estrutura, modelos e ativos implementados |
 | PDF/EPUB/DOCX | `src-tauri/src/services/export/` | Implementado; validação visual em leitores externos tem limites |
 | Banco e migrations | `src-tauri/src/database/`, `src-tauri/migrations/` | SQLite WAL, foreign keys, SQLx migrate na inicialização |
+| Backup e restauração | `src-tauri/src/services/backup_service/`, `src-tauri/src/repositories/backup_repository.rs` | Pacote `.mbwbackup` (SQLite + imagens SHA-256), restauração transacional, backup de emergência e compatibilidade `.sqlite` legado |
 | Prévia web | `src/lib/api/browser*`, mocks e localStorage | Facilita UI/testes; não valida SQLite, diálogos ou WebView2 |
 | Sync/API remota/MySQL | Direção no documento de arquitetura | Não identificado como fluxo operacional; não exigir rede |
 | Dossiê narrativo e quadro de trama | [Plano de funcionalidades](roadmap-funcionalidades.md) | Planejamento; confirmar código da tarefa antes de declarar entrega |
@@ -37,18 +38,15 @@ contratos frontend. Fontes em `public/fonts/`, CSS em
 `src-tauri/resources/codex-presets.json` são compartilhados. CI considera isso,
 mesmo quando a alteração aparece em apenas uma pasta.
 
-## Dívidas observadas, sem correção funcional nesta tarefa
+## Dívidas observadas
 
-- **Integridade de backup:** `backup_service.rs` copia SQLite após checkpoint e
-  possui erros ignorados no checkpoint/backup de emergência e contagens. O pacote
-  não transporta todos os arquivos externos das imagens. Precisa de testes de
-  falha, concorrência, restauração e desenho de backup completo.
-- **Segurança desktop:** `src-tauri/tauri.conf.json` declara `csp: null`.
-  Definir CSP compatível com fontes, ativos e IPC exige validação do runtime;
-  não habilitar uma política arbitrária sem testar o editor/exportação.
-- **Fronteiras e erros:** há SQL no serviço de backup e mapeamento de erros não
-  uniforme, apesar da política Command → Service → Repository. Não replicar
-  essas exceções em funcionalidades novas.
+- **Validação desktop da CSP:** `src-tauri/tauri.conf.json` agora define `csp`
+  e `devCsp` restritivas, `capabilities/default.json` removeu `sql:default` e
+  `opener:default`, e `ImageAssetService` bloqueia traversal fora de `images/`.
+  Falta homologar no runtime WebView2/instalador Windows com editor, galeria e
+  exportação reais.
+- **Fronteiras e erros:** o mapeamento de erros IPC ainda não é uniforme em
+  todos os módulos legados. Não replicar exceções em funcionalidades novas.
 - **Desempenho:** expressões como “sub-millisecond” no material de apresentação
   são metas, sem benchmark reproduzível inventariado.
 - **Distribuição:** assinatura de código, atualização automática, homologação

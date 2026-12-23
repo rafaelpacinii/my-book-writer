@@ -8,7 +8,33 @@ import {
 import { useEditorPreferences } from "@/hooks/useEditorPreferences";
 import { statsResource } from "@/lib/data/appResources";
 import { useResource } from "@/hooks/useResource";
+import type {
+  BackupExportResult,
+  BackupImportResult,
+} from "@/types/settings";
 import type { SettingsTab } from "@/components/settings/types";
+
+function formatErrorMessage(err: unknown, fallback: string): string {
+  if (typeof err === "string" && err.trim().length > 0) return err;
+  if (err instanceof Error && err.message.trim().length > 0) return err.message;
+  return fallback;
+}
+
+function formatExportMessage(result: BackupExportResult): string {
+  const base = `Backup exportado com sucesso para: ${result.destination_path} (${result.assets_count} imagem(ns) incluída(s)).`;
+  if (result.missing_assets > 0) {
+    return `${base} Atenção: ${result.missing_assets} imagem(ns) registrada(s) não foram encontradas ou estavam corrompidas no disco.`;
+  }
+  return base;
+}
+
+function formatRestoreMessage(result: BackupImportResult): string {
+  const base = `Backup restaurado com sucesso! (${result.books_count} livros, ${result.chapters_count} capítulos e ${result.assets_restored} imagem(ns) restaurada(s)).`;
+  if (result.missing_assets > 0) {
+    return `${base} Atenção: ${result.missing_assets} imagem(ns) referenciada(s) não estavam presentes no pacote nem no disco.`;
+  }
+  return base;
+}
 
 export function useSettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("backup");
@@ -31,14 +57,14 @@ export function useSettingsPage() {
       if (result) {
         setFeedback({
           type: "success",
-          message: `Backup exportado com sucesso para: ${result.destination_path}`,
+          message: formatExportMessage(result),
         });
         await loadStats();
       }
     } catch (err: unknown) {
       setFeedback({
         type: "error",
-        message: err instanceof Error ? err.message : "Falha ao exportar backup.",
+        message: formatErrorMessage(err, "Falha ao exportar backup."),
       });
     } finally {
       setIsExporting(false);
@@ -53,7 +79,7 @@ export function useSettingsPage() {
       if (result) {
         setFeedback({
           type: "success",
-          message: `Backup restaurado com sucesso! (${result.books_count} livros e ${result.chapters_count} capítulos carregados).`,
+          message: formatRestoreMessage(result),
         });
         setIsRestoreModalOpen(false);
         await loadStats();
@@ -63,7 +89,7 @@ export function useSettingsPage() {
     } catch (err: unknown) {
       setFeedback({
         type: "error",
-        message: err instanceof Error ? err.message : "Falha ao restaurar backup.",
+        message: formatErrorMessage(err, "Falha ao restaurar backup."),
       });
       setIsRestoreModalOpen(false);
     } finally {

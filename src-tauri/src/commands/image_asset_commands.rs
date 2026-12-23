@@ -47,7 +47,9 @@ pub async fn get_image_file_path(
     storage_key: String,
 ) -> Result<String, String> {
     let service = ImageAssetService::new(&state.db_pool, &state.storage_dir);
-    let path = service.get_absolute_path(&storage_key);
+    let path = service
+        .get_absolute_path(&storage_key)
+        .map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().to_string())
 }
 
