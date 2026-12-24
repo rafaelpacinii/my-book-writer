@@ -70,6 +70,9 @@ silhuetas distintas de livro, pilha de volumes e leque de universo.
 
 ## Components
 
+O [catálogo editorial](docs/design-system/README.md) reúne medidas observadas,
+componentes interativos e critérios propostos para a comparação entre páginas.
+
 Usar [variantes de botão](src/components/ui/buttonStyles.ts), LoadingRegion e ErrorState.
 Preservar a primeira posição da criação nos catálogos e contar apenas resultados reais.
 Reutilizar [movimento](src/components/shared/interactions.css) de 120 ms nos controles,

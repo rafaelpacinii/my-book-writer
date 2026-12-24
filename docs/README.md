@@ -30,6 +30,7 @@ existir apenas no ambiente do autor; para desenvolvimento atual, use
 | Documento | Descrição | Público Principal |
 | :--- | :--- | :--- |
 | [Produto](../PRODUCT.md) e [identidade](../DESIGN.md) | Contexto de escrita, elementos protegidos e padrões compartilhados para Codex e Impeccable. | Produto, Design e Frontend |
+| [Catálogo editorial](design-system/README.md) | Escalas, componentes reais, estados interativos e roteiro de comparação. | Design e Frontend |
 | [**Desenvolvimento do Frontend**](frontend-design.md) | Processo de referências visuais e escolha, layout desktop, componentes compartilhados, estados, movimento e revisão de UX/UI. | Agentes, Designers, Desenvolvedores Frontend |
 | [**Guia de Implementação da Interface**](guia-implementacao-ui.md) (histórico) | Direção de produto, filosofia visual de geometria editorial, tokens de cores, tipografia e detalhamento de cada tela do aplicativo. | Designers, Desenvolvedores Frontend, Avaliadores |
 | [**Roadmap de Funcionalidades & Códice**](roadmap-funcionalidades.md) | Plano estratégico e cronograma diário para Universos, Séries, Códice (Personagens e Lugares) e Dossiê Narrativo. | Produto, Desenvolvedores |
