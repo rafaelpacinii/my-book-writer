@@ -14,8 +14,12 @@ export function useBookPlotBoard(bookId: string, profileId?: string) {
 
   const load = useCallback(async () => {
     if (!bookId) return;
-    const rows = await listBookPlotMetadata(bookId);
-    setMetadata(rows);
+    try {
+      const rows = await listBookPlotMetadata(bookId);
+      setMetadata(rows);
+    } catch {
+      setMetadata([]);
+    }
     if (profileId) {
       try {
         const resolved = await resolveCodexScope({ profile_id: profileId, book_id: bookId });

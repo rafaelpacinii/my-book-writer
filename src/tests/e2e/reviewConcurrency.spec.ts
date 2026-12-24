@@ -41,6 +41,13 @@ async function setup(page: Page, mode: "list" | "create" | "error" | "chapter") 
       }
       if (command === "save_chapter_content") { state.saves++; throw new Error("Tentativa de salvar durante carregamento"); }
       if (command === "list_chapter_versions") return [];
+      if (command === "list_book_plot_metadata") return [];
+      if (command === "list_codex_entities") return [];
+      if (command === "resolve_codex_scope") return { profile_id: "local-default-id", book_id: book.id, universe_id: null, is_archived: false };
+      if (command === "get_writing_goals_summary") return {
+        profile_id: "local-default-id", daily_word_goal: 0, today_words: 0,
+        book_id: (args?.bookId as string | null) ?? null, book_word_goal: 0, book_total_words: 0,
+      };
       if (command === "get_review_progress") return null;
       if (command === "get_profile") return { id: "local-default-id", display_name: "Teste" };
       if (command === "list_review_comments") {

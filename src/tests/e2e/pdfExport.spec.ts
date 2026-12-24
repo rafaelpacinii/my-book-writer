@@ -24,6 +24,22 @@ async function mockDesktop(page: import("@playwright/test").Page, mode: string) 
           case "list_chapters": return [currentChapter];
           case "list_chapter_versions": return [];
           case "get_chapter_by_id": return currentChapter;
+          case "list_book_plot_metadata": return [];
+          case "list_codex_entities": return [];
+          case "resolve_codex_scope": return {
+            profile_id: book.profile_id,
+            book_id: book.id,
+            universe_id: null,
+            is_archived: false,
+          };
+          case "get_writing_goals_summary": return {
+            profile_id: book.profile_id,
+            daily_word_goal: 0,
+            today_words: 0,
+            book_id: (args?.bookId as string | null) ?? null,
+            book_word_goal: 0,
+            book_total_words: 0,
+          };
           case "list_book_formats": return [{ id: book.format_id, name: "14 × 21 cm", width_um: 140000, height_um: 210000, market: "BR", is_active: true }];
           case "list_font_presets": return [{ id: book.font_preset_id, name: "Merriweather", family_name: "Merriweather", manifest_path: "", is_active: true }];
           case "update_chapter_title": {

@@ -38,6 +38,24 @@ export async function mockUI(page: Page, options: { delay?: number; failBooks?: 
           case "list_review_comments": return [];
           case "get_review_progress": return null;
           case "list_chapter_versions": return [];
+          case "list_book_plot_metadata": return [];
+          case "list_entity_appearances": return [];
+          case "list_timeline_events": return [];
+          case "list_codex_entities": return [];
+          case "resolve_codex_scope": return {
+            profile_id: book.profile_id,
+            book_id: (args?.scope as { book_id?: string } | undefined)?.book_id ?? book.id,
+            universe_id: null,
+            is_archived: false,
+          };
+          case "get_writing_goals_summary": return {
+            profile_id: book.profile_id,
+            daily_word_goal: 0,
+            today_words: 0,
+            book_id: (args?.bookId as string | null) ?? null,
+            book_word_goal: 0,
+            book_total_words: 0,
+          };
           case "list_book_formats": return [{ ...format, id: book.format_id }];
           case "list_font_presets": return [{ ...font, id: book.font_preset_id }];
           case "get_database_stats": return {
