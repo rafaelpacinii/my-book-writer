@@ -1,8 +1,8 @@
+use super::epub_package::{EpubLandmark, EpubPackage};
 use crate::error::AppError;
 use crate::repositories::export_repository::{read_snapshot, BookExportSnapshot};
 use crate::services::export::{content::escape_html, output};
 use crate::state::AppState;
-use epub_builder::{EpubBuilder, EpubContent, ReferenceType, ZipLibrary};
 use serde::Serialize;
 use tauri_plugin_dialog::DialogExt;
 
@@ -15,22 +15,7 @@ pub struct EpubExportResult {
 pub fn render_epub(snapshot: &BookExportSnapshot) -> Result<Vec<u8>, AppError> {
     super::validation::validate(snapshot, super::validation::ExportFormat::Epub)?;
 
-    let mut builder = EpubBuilder::new(
-        ZipLibrary::new()
-            .map_err(|e| super::export_error("Falha ao inicializar gerador de EPUB.", e))?,
-    )
-    .map_err(|e| super::export_error("Falha ao configurar gerador de EPUB.", e))?;
-    builder.epub_version(epub_builder::EpubVersion::V30);
-
-    builder
-        .metadata("author", &snapshot.book.author_name)
-        .map_err(|e| super::export_error("Falha ao definir autor do livro.", e))?;
-    builder
-        .metadata("title", &snapshot.book.title)
-        .map_err(|e| super::export_error("Falha ao definir título do livro.", e))?;
-    builder
-        .metadata("lang", "pt-BR")
-        .map_err(|e| super::export_error("Falha ao definir idioma do livro.", e))?;
+    let mut package = EpubPackage::new(&snapshot.book.title, &snapshot.book.author_name, "pt-BR");
 
     let css = r#"
         body { font-family: serif; font-size: 1em; line-height: 1.5; color: #292D28; margin: 5%; }
@@ -46,11 +31,9 @@ pub fn render_epub(snapshot: &BookExportSnapshot) -> Result<Vec<u8>, AppError> {
         th, td { border: 1px solid #64695F; padding: .35em; vertical-align: top; overflow-wrap: anywhere; }
     "#;
 
-    builder
-        .stylesheet(css.as_bytes())
-        .map_err(|e| super::export_error("Falha ao adicionar folha de estilo.", e))?;
+    package.set_stylesheet(css.as_bytes());
 
-    add_front_matter_epub(&mut builder, snapshot)?;
+    add_front_matter_epub(&mut package, snapshot);
 
     let mut std_idx = 0;
     for (index, chapter) in snapshot.chapters.iter().enumerate() {
@@ -78,7 +61,7 @@ pub fn render_epub(snapshot: &BookExportSnapshot) -> Result<Vec<u8>, AppError> {
         };
         let heading_escaped = escape_html(&heading_label);
         let content_html = super::validation::chapter_content(chapter, index)?;
-        let content_html = super::epub_media::embed(&mut builder, &content_html, index)?;
+        let content_html = super::epub_media::embed(&mut package, &content_html, index)?;
         let content_html = super::content::as_xhtml(&content_html);
         let title_escaped = escape_html(&chapter.title);
         let chapter_num = index + 1;
@@ -105,21 +88,15 @@ pub fn render_epub(snapshot: &BookExportSnapshot) -> Result<Vec<u8>, AppError> {
         );
 
         let filename = format!("chapter_{chapter_num:03}.xhtml");
-        builder
-            .add_content(
-                EpubContent::new(filename, xhtml.as_bytes())
-                    .title(&chapter.title)
-                    .reftype(ReferenceType::Text),
-            )
-            .map_err(|e| super::export_error("Falha ao adicionar capítulo ao EPUB.", e))?;
+        package.add_document(
+            filename,
+            &chapter.title,
+            xhtml.as_bytes(),
+            Some(EpubLandmark::Text),
+        );
     }
 
-    let mut output = Vec::new();
-    builder
-        .generate(&mut output)
-        .map_err(|e| super::export_error("Falha ao empacotar arquivo EPUB.", e))?;
-
-    super::epub_package::finish(&output)
+    package.build()
 }
 
 pub async fn export(
@@ -164,12 +141,9 @@ pub async fn export(
     Ok(result)
 }
 
-fn add_front_matter_epub(
-    builder: &mut EpubBuilder<ZipLibrary>,
-    snapshot: &BookExportSnapshot,
-) -> Result<(), AppError> {
+fn add_front_matter_epub(package: &mut EpubPackage, snapshot: &BookExportSnapshot) {
     let Some(fm) = &snapshot.front_matter else {
-        return Ok(());
+        return;
     };
     let title_escaped = escape_html(&snapshot.book.title);
     let author_escaped = escape_html(&snapshot.book.author_name);
@@ -184,15 +158,12 @@ fn add_front_matter_epub(
     <h1>{title_escaped}</h1><p>{author_escaped}</p>
 </section></body></html>"#
         );
-        builder
-            .add_content(
-                EpubContent::new("half_title.xhtml", xhtml.as_bytes())
-                    .title("Falsa Folha de Rosto")
-                    .reftype(ReferenceType::TitlePage),
-            )
-            .map_err(|e| {
-                super::export_error("Falha ao adicionar falsa folha de rosto ao EPUB.", e)
-            })?;
+        package.add_document(
+            "half_title.xhtml",
+            "Falsa Folha de Rosto",
+            xhtml.as_bytes(),
+            None,
+        );
     }
 
     if fm.include_title_page {
@@ -242,13 +213,12 @@ fn add_front_matter_epub(
     <div style="margin-top:3em;">{publisher_html}{year_city_html}</div>
 </section></body></html>"#
         );
-        builder
-            .add_content(
-                EpubContent::new("title_page.xhtml", xhtml.as_bytes())
-                    .title("Folha de Rosto")
-                    .reftype(ReferenceType::TitlePage),
-            )
-            .map_err(|e| super::export_error("Falha ao adicionar folha de rosto ao EPUB.", e))?;
+        package.add_document(
+            "title_page.xhtml",
+            "Folha de Rosto",
+            xhtml.as_bytes(),
+            Some(EpubLandmark::TitlePage),
+        );
 
         if fm.include_copyright_page {
             let mut cp_lines = Vec::new();
@@ -305,13 +275,12 @@ fn add_front_matter_epub(
 </section></body></html>"#,
                 cp_lines.join("")
             );
-            builder
-                .add_content(
-                    EpubContent::new("copyright.xhtml", xhtml.as_bytes())
-                        .title("Copyright")
-                        .reftype(ReferenceType::Copyright),
-                )
-                .map_err(|e| super::export_error("Falha ao adicionar copyright ao EPUB.", e))?;
+            package.add_document(
+                "copyright.xhtml",
+                "Copyright",
+                xhtml.as_bytes(),
+                Some(EpubLandmark::Copyright),
+            );
         }
     }
 
@@ -331,11 +300,7 @@ fn add_front_matter_epub(
 </section></body></html>"#,
                 escape_html(text)
             );
-            builder
-                .add_content(
-                    EpubContent::new("dedication.xhtml", xhtml.as_bytes()).title("Dedicatória"),
-                )
-                .map_err(|e| super::export_error("Falha ao adicionar dedicatória ao EPUB.", e))?;
+            package.add_document("dedication.xhtml", "Dedicatória", xhtml.as_bytes(), None);
         }
     }
 
@@ -358,9 +323,7 @@ fn add_front_matter_epub(
                 escape_html(text),
                 author_line
             );
-            builder
-                .add_content(EpubContent::new("epigraph.xhtml", xhtml.as_bytes()).title("Epígrafe"))
-                .map_err(|e| super::export_error("Falha ao adicionar epígrafe ao EPUB.", e))?;
+            package.add_document("epigraph.xhtml", "Epígrafe", xhtml.as_bytes(), None);
         }
     }
 
@@ -391,14 +354,11 @@ fn add_front_matter_epub(
 <head><title>Sumário</title><link rel="stylesheet" href="stylesheet.css" type="text/css" /></head>
 <body><nav epub:type="toc"><h2 style="text-align:center;margin-bottom:2em;">Sumário</h2><ol style="list-style:none;padding:0;line-height:2;">{links}</ol></nav></body></html>"#
         );
-        builder
-            .add_content(
-                EpubContent::new("toc.xhtml", xhtml.as_bytes())
-                    .title("Sumário")
-                    .reftype(ReferenceType::Toc),
-            )
-            .map_err(|e| super::export_error("Falha ao adicionar sumário ao EPUB.", e))?;
+        package.add_document(
+            "toc.xhtml",
+            "Sumário",
+            xhtml.as_bytes(),
+            Some(EpubLandmark::Toc),
+        );
     }
-
-    Ok(())
 }
