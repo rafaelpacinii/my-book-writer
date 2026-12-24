@@ -9,6 +9,8 @@ import { Main as CodexMain } from "@/components/codex/Main";
 import { Main as CodexSheetMain } from "@/components/codex/sheet/Main";
 import { WorkspaceLayout } from "@/routes/WorkspaceLayout";
 import { CodexLayout } from "@/routes/CodexLayout";
+import { CodexEditorRoute } from "@/routes/CodexEditorRoute";
+import { CodexTimelineRoute } from "@/routes/CodexTimelineRoute";
 import {
   BookEditorRoute,
   BookExportRoute,
@@ -40,6 +42,8 @@ export function AppRoutes() {
           <Route path="/codex" element={<CodexMain />} />
           <Route path="/codex/sheet" element={<CodexSheetMain />} />
         </Route>
+        <Route path="/codex/editor" element={<CodexEditorRoute />} />
+        <Route path="/codex/timeline" element={<CodexTimelineRoute />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

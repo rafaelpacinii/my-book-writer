@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/Input";
 import { TagField } from "@/components/codex/sheet/TagField";
 import { ScaleField } from "@/components/codex/sheet/ScaleField";
 import { ReferenceField } from "@/components/codex/sheet/ReferenceField";
+import { DocumentField } from "@/components/codex/sheet/DocumentField";
 import type { DraftField } from "@/types/codexEditing";
 import type { CodexJSON, CodexScopeInput } from "@/types/codex";
 
@@ -10,7 +11,7 @@ export function FieldValue({ field, disabled, change, scope, entity }: FieldValu
   if (field.field_type === "tags") return <TagField field={field} disabled={disabled} change={change} />;
   if (field.field_type === "scale") return <ScaleField field={field} disabled={disabled} change={change} />;
   if (field.field_type === "reference") return <ReferenceField field={field} scope={scope} entity={entity} disabled={disabled} change={change} />;
-  if (field.field_type === "document") return <div><p className="text-xs font-bold text-foreground">{field.label}</p><p className="mt-2 text-sm text-muted">Documento narrativo</p></div>;
+  if (field.field_type === "document") return <DocumentField field={field} scope={scope} entityId={entity} />;
   if (field.field_type === "long_text") return (
     <label className="flex flex-col gap-1.5 text-xs font-bold text-foreground">{field.label}
       <textarea rows={4} value={typeof field.value === "string" ? field.value : ""} disabled={disabled}

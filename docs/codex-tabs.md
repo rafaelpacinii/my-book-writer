@@ -19,7 +19,7 @@ Cada categoria comporta múltiplos campos (até 256 campos por ficha) com suport
 3. **Escala 0–100 (`scale`)**: atributos estilo RPG (ex.: *Poder Arcano*, *Periculosidade*, *Influência*), controlados por slider de alcance ou campo numérico tabular sincronizado.
 4. **Tags (`tags`)**: listas de itens separadas por vírgula (virtudes, defeitos, idiomas), renderizadas como emblemas com até 100 tags por campo.
 5. **Vínculo entre fichas (`reference`)**: conexões bidirecionais entre entidades do mesmo escopo (aliados, rivais, cidades natais), exibindo link direto para a ficha vinculada e remoção acessível.
-6. **Documento narrativo (`document`)**: reservado para o editor narrativo do Dia 8.
+6. **Documento narrativo (`document`)**: habilitado no diálogo de campos e abre o editor narrativo focado em `/codex/editor` com histórico de versões, diff e restauração (Dias 8 e 9).
 
 - **Reordenação e movimentação**: botões para mover campos para cima/baixo dentro da categoria ou trocar a categoria de um campo na edição.
 - **Mudança de tipo**: alterar o tipo de um campo existente exibe aviso destacado e reinicializa o valor padrão seguro para evitar inconsistências.

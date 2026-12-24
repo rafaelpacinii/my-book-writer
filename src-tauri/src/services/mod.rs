@@ -12,3 +12,4 @@ mod review_anchor;
 pub mod review_service;
 pub mod series_service;
 pub mod universe_service;
+pub mod worldbuilding_service;

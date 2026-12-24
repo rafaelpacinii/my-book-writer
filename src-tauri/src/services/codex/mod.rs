@@ -1,3 +1,4 @@
+mod documents;
 mod entities;
 mod gallery;
 mod image_data;

@@ -10,3 +10,4 @@ pub mod profile;
 pub mod review;
 pub mod series;
 pub mod universe;
+pub mod worldbuilding;

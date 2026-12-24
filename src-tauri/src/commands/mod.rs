@@ -11,3 +11,4 @@ pub mod profile_commands;
 pub mod review_commands;
 pub mod series_commands;
 pub mod universe_commands;
+pub mod worldbuilding_commands;

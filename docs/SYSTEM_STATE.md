@@ -1,6 +1,6 @@
 # Estado do sistema
 
-Inspeção de código: **22/12/2026**. Versão declarada nos manifests: **0.1.0**;
+Inspeção de código: **24/12/2026**. Versão declarada nos manifests: **0.1.0**;
 isso não comprova uma release publicada. Evidência desta tarefa fica em
 [TASK.md](../TASK.md); resultados históricos não substituem validação atual.
 
@@ -16,7 +16,7 @@ isso não comprova uma release publicada. Evidência desta tarefa fica em
 | Backup e restauração | `src-tauri/src/services/backup_service/`, `src-tauri/src/repositories/backup_repository.rs` | Pacote `.mbwbackup` (SQLite + imagens SHA-256), restauração transacional, backup de emergência e compatibilidade `.sqlite` legado |
 | Prévia web | `src/lib/api/browser*`, mocks e localStorage | Facilita UI/testes; não valida SQLite, diálogos ou WebView2 |
 | Sync/API remota/MySQL | Direção no documento de arquitetura | Não identificado como fluxo operacional; não exigir rede |
-| Dossiê narrativo e quadro de trama | [Plano de funcionalidades](roadmap-funcionalidades.md) | Planejamento; confirmar código da tarefa antes de declarar entrega |
+| Dossiê narrativo, trama, Quick Peek, metas e linha do tempo | `src/components/codex/editor/`, `src/components/codex/timeline/`, `src/components/books/detail/ChapterPlotBoard.tsx`, `src/components/books/editor/EditorQuickPeekPanel.tsx`, `src-tauri/src/services/worldbuilding_service.rs` | Implementado (Fases 3 e 4 — Dias 8 a 12 concluídos com SQLite + Rust + Vitest + Playwright) |
 | Governança e CI por escopo | `.agents/`, `scripts/`, `.github/workflows/verify.yml` | Configuração local; execução remota exige envio ao GitHub |
 | Entrega Windows | `.github/workflows/windows-artifact.yml` | Workflow manual de candidato; sem publicação automática |
 

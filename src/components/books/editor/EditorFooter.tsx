@@ -12,6 +12,7 @@ interface Props {
   autosaveEnabled: boolean;
   onSave: () => void;
   isFocusMode: boolean;
+  goalLabel?: string | null;
 }
 
 export function EditorFooter(props: Props) {
@@ -23,6 +24,7 @@ export function EditorFooter(props: Props) {
           <strong className="font-medium text-foreground">{props.wordCount.toLocaleString("pt-BR")}</strong>{" "}
           {props.wordCount === 1 ? "palavra" : "palavras"}
           <span className={styles.readingTime}> · {props.readingTime}</span>
+          {props.goalLabel && <span className="ml-2 text-primary font-medium">· {props.goalLabel}</span>}
         </span>
       )}
       <div className={styles.saveStatus}>

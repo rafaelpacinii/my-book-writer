@@ -1,3 +1,5 @@
+mod documents;
+pub use documents::*;
 mod gallery;
 pub use gallery::*;
 mod inputs;

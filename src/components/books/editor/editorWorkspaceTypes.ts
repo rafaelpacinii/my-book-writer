@@ -14,5 +14,7 @@ export interface EditorWorkspaceProps {
   onCloseReview: () => void;
   isVersionOpen: boolean;
   onCloseVersion: () => void;
+  isCodexOpen: boolean;
+  onCloseCodex: () => void;
 }
 
