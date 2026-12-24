@@ -9,10 +9,9 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-e2e
 dist-ssr
 *.local
-.next/
-out/
 *.tsbuildinfo
 
 # Editor directories and files
@@ -25,3 +24,15 @@ out/
 *.njsproj
 *.sln
 *.sw?
+nsis*/
+
+# UI prototype assets remain local; Markdown contracts are versioned.
+docs/prototipo-ui/
+src/prototype/
+# Local planning and test artifacts are not contribution documentation.
+docs/plano.md
+docs/testes/
+
+# Governance automation output
+__pycache__/
+*.pyc

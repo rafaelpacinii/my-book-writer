@@ -1,28 +1,36 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "my-book-writer",
-  "version": "0.1.0",
+  "productName": "My Book Writer",
+  "version": "0.2.0-beta.1",
   "identifier": "com.rafael.my-book-writer",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build",
-    "devUrl": "http://localhost:3000",
-    "frontendDist": "../out"
+    "beforeDevCommand": "npm run pdf:prepare && npm run dev",
+    "beforeBuildCommand": "npm run pdf:prepare && npm run build",
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
   },
   "app": {
     "windows": [
       {
-        "title": "my-book-writer",
+        "label": "main",
+        "title": "My Book Writer",
+        "decorations": false,
+        "dragDropEnabled": false,
+        "shadow": true,
         "width": 800,
         "height": 600
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http://localhost:1420 ws://localhost:1420; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"
     }
   },
   "bundle": {
     "active": true,
+    "resources": {
+      "resources/chromium/": "chromium/"
+    },
     "targets": "all",
     "icon": [
       "icons/32x32.png",
@@ -30,6 +38,13 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
-  }
+    ],
+    "shortDescription": "Estúdio editorial local para escritores e criadores de livros.",
+    "windows": {
+      "wix": {
+        "upgradeCode": "6f25fb73-78da-5a08-a1cf-bb5ac2b24784"
+      }
+    }
+  },
+  "mainBinaryName": "my-book-writer"
 }

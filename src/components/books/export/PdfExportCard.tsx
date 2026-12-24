@@ -1,0 +1,29 @@
+import { FileDown, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import type { PdfExportInfo } from "@/types/export";
+
+interface Props {
+  info: PdfExportInfo;
+  isExporting: boolean;
+  disabled: boolean;
+  onExport: () => void;
+}
+
+export function PdfExportCard({ info, isExporting, disabled, onExport }: Props) {
+  return (
+    <section>
+      <h2 className="text-lg font-bold text-foreground">PDF</h2>
+      <p className="text-muted mt-2">{info.title} · {info.author || "Autor"}</p>
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6 text-sm">
+        <div><dt className="text-muted">Formato</dt><dd className="font-semibold mt-1">{info.format_name}</dd></div>
+        <div><dt className="text-muted">Fonte</dt><dd className="font-semibold mt-1">{info.font_name}</dd></div>
+        <div><dt className="text-muted">Capítulos</dt><dd className="font-semibold mt-1">{info.chapter_count}</dd></div>
+      </dl>
+      <Button onClick={onExport} disabled={disabled} aria-busy={isExporting}>
+        {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileDown className="w-4 h-4 mr-2" />}
+        {isExporting ? "Gerando PDF…" : "Exportar PDF"}
+      </Button>
+      <p className="text-xs text-muted mt-4">Escolha onde salvar. A exportação funciona offline.</p>
+    </section>
+  );
+}

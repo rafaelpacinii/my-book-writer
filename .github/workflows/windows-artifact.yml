@@ -1,0 +1,91 @@
+name: Windows review artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+
+  windows-native:
+    name: Windows candidate
+    needs: verify
+    timeout-minutes: 60
+    # Avoid the WebView2 automation regression in windows-2025-vs2026 (runner-images#14738).
+    runs-on: windows-2022
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target/ui-tests
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: python scripts/check_versions.py
+      - run: npx playwright install chromium
+      - run: cargo install tauri-driver --locked
+      - name: Install Edge WebDriver matching the WebView2 runtime
+        shell: pwsh
+        run: |
+          $runtimeRoot = "${env:ProgramFiles(x86)}/Microsoft/EdgeWebView/Application"
+          if (!(Test-Path "$runtimeRoot/*/msedgewebview2.exe")) {
+            $installer = "$env:RUNNER_TEMP/WebView2Setup.exe"
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+            $install = Start-Process $installer -ArgumentList '/silent', '/install' -Wait -PassThru
+            if ($install.ExitCode -notin @(0, 3010)) {
+              throw "WebView2 installation failed with exit code $($install.ExitCode)"
+            }
+          }
+          $runtime = Get-ChildItem $runtimeRoot -Directory |
+            Where-Object { Test-Path (Join-Path $_.FullName 'msedgewebview2.exe') } |
+            Sort-Object { [version]$_.Name } -Descending |
+            Select-Object -First 1
+          if (!$runtime) { throw "WebView2 runtime was not found in $runtimeRoot" }
+          $version = (Get-Item (Join-Path $runtime.FullName 'msedgewebview2.exe')).VersionInfo.ProductVersion
+          Write-Host "WebView2 runtime: $version"
+          Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" -OutFile "$env:RUNNER_TEMP/edge-driver.zip"
+          Expand-Archive "$env:RUNNER_TEMP/edge-driver.zip" "$env:RUNNER_TEMP/edge-driver"
+          & "$env:RUNNER_TEMP/edge-driver/msedgedriver.exe" --version
+          "MBW_EDGE_DRIVER=$env:RUNNER_TEMP/edge-driver/msedgedriver.exe" >> $env:GITHUB_ENV
+      - name: Build the isolated production application
+        run: npm run tauri build -- --no-bundle --config src-tauri/tauri.ui-test.conf.json
+      - run: npm run test:native
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-native-ui-results
+          path: src/tests/test-results/native
+      - name: Build review installer
+        shell: pwsh
+        run: |
+          $env:CARGO_TARGET_DIR = "$env:GITHUB_WORKSPACE/src-tauri/target/candidate"
+          npm run tauri build -- --bundles nsis
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+      - name: Record installer checksum and source
+        shell: pwsh
+        run: |
+          $bundles = @(Get-ChildItem src-tauri/target/candidate/release/bundle/nsis/*.exe)
+          if ($bundles.Count -eq 0) { throw "NSIS installer not found" }
+          foreach ($bundle in $bundles) {
+            $hash = (Get-FileHash $bundle.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($bundle.Name)" | Set-Content "$($bundle.FullName).sha256" -Encoding ascii
+          }
+          "Commit: $env:GITHUB_SHA" | Set-Content src-tauri/target/candidate/release/bundle/nsis/SOURCE.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-candidate-${{ github.sha }}
+          path: src-tauri/target/candidate/release/bundle/nsis/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

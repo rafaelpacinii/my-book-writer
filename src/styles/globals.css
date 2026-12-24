@@ -1,0 +1,411 @@
+@import "tailwindcss" source("../");
+@source not "../prototype";
+@source not "../tests";
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  src: url('/fonts/merriweather/Merriweather-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  src: url('/fonts/merriweather/Merriweather-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  src: url('/fonts/merriweather/Merriweather-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  src: url('/fonts/merriweather/Merriweather-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter/Inter-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter/Inter-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/fonts/eb-garamond/EBGaramond-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/fonts/eb-garamond/EBGaramond-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/fonts/eb-garamond/EBGaramond-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/fonts/eb-garamond/EBGaramond-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Baskerville';
+  src: url('/fonts/libre-baskerville/LibreBaskerville-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Baskerville';
+  src: url('/fonts/libre-baskerville/LibreBaskerville-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Baskerville';
+  src: url('/fonts/libre-baskerville/LibreBaskerville-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Baskerville';
+  src: url('/fonts/libre-baskerville/LibreBaskerville-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('/fonts/libre-caslon/LibreCaslonText-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('/fonts/libre-caslon/LibreCaslonText-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('/fonts/libre-caslon/LibreCaslonText-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('/fonts/crimson-pro/CrimsonPro-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('/fonts/crimson-pro/CrimsonPro-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('/fonts/crimson-pro/CrimsonPro-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crimson Pro';
+  src: url('/fonts/crimson-pro/CrimsonPro-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --background: #F4F3EF;
+  --app-chrome: #E4E5DE;
+  --surface: var(--mbw-paper);
+  --surface-hover: #ECEAE4;
+  --surface-elevated: #E5E3DC;
+  --foreground: var(--mbw-ink);
+  --muted: #545A50;
+  --primary: var(--mbw-forest);
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #3C4D38;
+  --primary-soft: #E2E8D9;
+  --border: #CFD4C8;
+  --control-border: #757B6C;
+  --success: #366345;
+  --success-soft: #E5EFE6;
+  --warning: #805B1E;
+  --warning-soft: #F4ECDC;
+  --danger: #9B3D3D;
+  --danger-foreground: #FFFFFF;
+  --danger-soft: #F7E5E2;
+  --paper: var(--mbw-paper);
+  --ink: var(--mbw-ink);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--mbw-night);
+  --app-chrome: #10120F;
+  --surface: #212320;
+  --surface-hover: #2C3029;
+  --surface-elevated: #353A31;
+  --foreground: #ECEEE8;
+  --muted: #B4BAAD;
+  --primary: var(--mbw-sage);
+  --primary-foreground: #182015;
+  --primary-hover: #C0D3B8;
+  --primary-soft: #2E382A;
+  --border: #444A3F;
+  --control-border: #828B78;
+  --success: #A8C9AF;
+  --success-soft: #263829;
+  --warning: #DEC288;
+  --warning-soft: #3D3524;
+  --danger: #E4A6A3;
+  --danger-foreground: #261715;
+  --danger-soft: #3F2928;
+  --paper: var(--mbw-paper);
+  --ink: var(--mbw-ink);
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-border: var(--border);
+  --color-control-border: var(--control-border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: 'Merriweather', Georgia, serif;
+  --font-display: 'EB Garamond', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.font-serif {
+  font-family: 'Merriweather', Georgia, serif;
+}
+
+.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+select {
+  color-scheme: light;
+}
+
+.dark select,
+[data-theme="dark"] select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+.editor-content {
+  outline: none;
+}
+
+.editor-content:not(.editor-content-paged) p {
+  margin-bottom: 1.25rem;
+}
+
+.editor-content blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1rem;
+  margin: 1.25rem 0;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.editor-content .scene-break {
+  text-align: center;
+  margin: 2rem 0;
+  letter-spacing: 0.35em;
+  font-family: var(--font-serif);
+  color: var(--muted);
+  font-weight: 700;
+  user-select: none;
+}
+
+.editor-paged-caret {
+  animation: paged-caret-blink 1s steps(1, end) infinite;
+}
+
+@keyframes paged-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-paged-caret { animation: none; }
+}
+
+.editor-content-paged img,
+.editor-content-paged video,
+.editor-content-paged svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Slow pulse on the surface color, never on the region's content. */
+@keyframes skeleton-pulse {
+  0%, 100% { background-color: var(--surface-hover); }
+  50% { background-color: var(--surface-elevated); }
+}
+
+.skeleton-pulse {
+  background-color: var(--surface-hover);
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* The head script sets this before the static sidebar is painted. */
+[data-sidebar-collapsed="true"] [data-app-sidebar] {
+  width: var(--app-titlebar-height);
+  padding: 12px 6px 16px;
+}
+
+[data-sidebar-collapsed="true"] [data-sidebar-expanded] { display: none; }
+[data-sidebar-collapsed="true"] [data-sidebar-item] {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  max-width: 36px;
+  flex: none;
+  padding: 0;
+  margin-inline: auto;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+@media (max-width: 699px) {
+  [data-sidebar-collapsed="true"] [data-app-sidebar] { width: var(--app-sidebar-width); padding: 16px 16px 20px; }
+  [data-sidebar-collapsed="true"] [data-sidebar-expanded] { display: revert; }
+  [data-sidebar-collapsed="true"] [data-sidebar-item] {
+    width: auto;
+    max-width: none;
+    height: auto;
+    min-height: 44px;
+    padding-inline: 13px;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
