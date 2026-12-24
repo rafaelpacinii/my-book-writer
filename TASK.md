@@ -1,7 +1,30 @@
-# Tarefa atual — Fases 3 e 4 do Roadmap (Dias 8 a 12)
+# Fase 2 — Ferramentas e identidade editorial
+
+24/12/2026 · Concluída localmente sobre a beta 0.2.0-beta.1 (e828d13).
+Objetivo e aceite — preparar o Codex CLI para comparar páginas com a mesma
+identidade. Preservar a interface, o menu global, a barra de título e as dependências
+do aplicativo. Manter o registro anterior abaixo.
+
+- [Produto](PRODUCT.md) e [identidade](DESIGN.md) reconhecidos pelo comando
+  `impeccable context`. A plataforma web indica o renderizador do desktop Tauri.
+- [mbw-design](.agents/skills/mbw-design/SKILL.md) integrada a mbw-frontend, ao mapa
+  de documentação e ao verificador de governança. Validação da skill com
+  `quick_validate.py` aprovada. Decisões por rota em [frontend-design](docs/frontend-design.md).
+- Instalações pessoais em ~/.local e ~/.codex/skills, sem hooks automáticos.
+  Impeccable 4.13.20 e Playwright CLI 0.1.27. Prévia Vite temporária testada com
+  Chromium em 800 × 600, Biblioteca e Códice, inclusive em diretório limpo.
+- `python3 scripts/ai_checks.py verify --scope all` aprovado. Governança 25,
+  Vitest 114, teste do utilitário WebDriver 1, Rust 84 aprovados e 4 ignorados.
+  Build com aviso de tamanho de chunk. Sem execução do WebView2 ou teste com leitores.
+- Próxima etapa proposta — consolidar o sistema de design antes dos pilotos.
+  Nenhum achado visual da Fase 1 foi tratado como correção já implementada.
+
+---
+
+# Registro anterior — Fases 3 e 4 do Roadmap (Dias 8 a 12)
 
 Data: 24/12/2026. Estado: implementação concluída e verificada localmente.
-Branch atual: `feature/phases-3-and-4-codex-worldbuilding` (após merge dos PRs
+Branch daquela entrega: `feature/phases-3-and-4-codex-worldbuilding` (após merge dos PRs
 #120 e #121 em `develop`). Sem issue remota conhecida.
 
 ## Objetivo

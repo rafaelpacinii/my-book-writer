@@ -1,0 +1,4 @@
+interface:
+  display_name: "My Book Writer · Design editorial"
+  short_description: "Planejar e revisar páginas do estúdio desktop"
+  default_prompt: "Use $mbw-design para comparar as páginas relacionadas e propor melhorias sem alterar a interface."

@@ -33,6 +33,7 @@ projeto. As permissões continuam sob controle do ambiente e do usuário.
 | Skill | Quando usar |
 | --- | --- |
 | `mbw-feature` | Funcionalidade relevante, integração entre camadas e handoff |
+| [`mbw-design`](../.agents/skills/mbw-design/SKILL.md) | Planejar e comparar páginas, revisar UX desktop e preservar identidade |
 | `mbw-frontend` | React, hooks, estado de interface e clientes IPC |
 | `mbw-native` | Comandos Tauri, serviços Rust e repositórios SQLx |
 | `mbw-migration` | Evolução de SQLite e compatibilidade de dados existentes |

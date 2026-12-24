@@ -2,6 +2,38 @@
 
 Contrato de UX/UI para o agente e para quem desenvolve o frontend. Leia junto de [src/AGENTS.md](../src/AGENTS.md) e dos [critérios de qualidade](ui-quality.md). Decisões explícitas do usuário prevalecem; protótipos antigos não substituem os contratos atuais.
 
+## Revisão de páginas no Codex CLI
+
+Use [mbw-design](../.agents/skills/mbw-design/SKILL.md) para planejar e comparar.
+[Produto](../PRODUCT.md) descreve as tarefas e [identidade](../DESIGN.md) registra os
+elementos protegidos. Este documento mantém as decisões específicas por rota.
+A evolução visual cobre o conteúdo das páginas. Manter menu global e barra de título.
+
+Com as skills pessoais instaladas, abra uma sessão na raiz e procure os nomes em
+`/skills`. Sugestão de pedido para o piloto, sem autorização para editar a interface:
+
+> Use $mbw-design e $impeccable critique para comparar Biblioteca e Códice com
+> um resultado em 800 × 600. Mostre o que fica visível e proponha critérios de aceite.
+
+Use $playwright-cli para explorar a prévia com dados fictícios. A suíte do projeto
+continua responsável pelas regressões. Para reproduzir localmente, inicie a prévia
+com `MBW_STATIC_DIR=dist-e2e node src/tests/run-static.mjs` em um terminal livre.
+Em outro terminal, abra uma sessão descartável fora do repositório:
+
+```bash
+cd "$(mktemp -d)"
+playwright-cli -s=mbw-design open http://127.0.0.1:3100/library --browser=chromium
+playwright-cli -s=mbw-design resize 800 600
+playwright-cli -s=mbw-design snapshot
+playwright-cli -s=mbw-design goto http://127.0.0.1:3100/codex
+playwright-cli -s=mbw-design snapshot
+playwright-cli -s=mbw-design close
+```
+
+Encerre a prévia com Ctrl+C. Ferramentas pessoais são opcionais para compilar
+e usar o aplicativo. A análise do Impeccable é manual, sem hooks automáticos.
+Revise recomendações contra as decisões aprovadas antes de aceitar mudanças.
+
 ## Códice: catálogo visual e dossiê — 27/10/2026
 
 O usuário aprovou a **opção A — catálogo visual + dossiê**, orientada pela [galeria do Craft](https://www.craft.do/blog/craft-update-3-3-9). Esta decisão substitui a lista permanentemente aberta aprovada em 25/10, preservando as cores, serifas e superfícies editoriais da aplicação.
@@ -13,7 +45,9 @@ O usuário aprovou a **opção A — catálogo visual + dossiê**, orientada pel
 - Gerenciamento de categorias, campos e modelos usa menus contextuais acessíveis com Escape e restauração de foco. Salvar identidade e salvar campos continuam explícitos e independentes. Estados vazios, erros recuperáveis, consulta de contextos arquivados e persistência local mantêm seus contratos.
 - Janelas estreitas permitem recolher contexto/filtros; com o navegador de fichas aberto, ele ocupa temporariamente a área de trabalho sem desmontar o dossiê. A moldura global permanece distinta das superfícies locais. Movimento usa os tokens compartilhados e respeita movimento reduzido.
 
-O futuro `/codex/editor` seguirá uma composição de escrita focada com largura de texto confortável e histórico recolhível. Sua implementação permanece nos Dias 8–9 do roadmap; esta revisão não apresenta controles de documentos ou aparições ainda indisponíveis.
+O editor em `/codex/editor` já oferece escrita focada, salvamento automático
+e histórico recolhível. Comparar esses controles com os do manuscrito, respeitando
+as diferenças de paginação e revisão. A cronologia fica em `/codex/timeline`.
 
 ## Lateral com retomada — 27/10/2026
 
@@ -25,7 +59,9 @@ Todos/Livros/Séries/Universos permanece montado em uma única linha, com posiç
 
 O painel de detalhes da Biblioteca foi removido a pedido do usuário: as informações já estão no card convencional. O catálogo usa o espaço restante da janela, sem uma terceira coluna ou faixa de inspeção. Clicar na capa ou no título abre o livro; ações de configuração, movimentação e demais opções continuam no menu do card. A lateral mantém apenas filtros e atalhos recentes, inclusive no modo recolhível.
 
-## Ajuste aprovado da Biblioteca — 25/10/2026
+## Histórico da Biblioteca — 25/10/2026
+
+A revisão de 27/10 acima substituiu a árvore e seus atalhos pela lateral de filtros e retomada. Os trechos sobre a árvore abaixo documentam a composição anterior.
 
 Opção A, explorador suave, com referência na [lateral do Eagle 4](https://en.eagle.cool/blog/post/eagle4). Preservar as cores e a tipografia editorial da aplicação. A navegação usa seleção discreta, ícones leves e níveis progressivos de 18 px para Universo → Série → Livro, com espaço fixo para setas em todos os níveis. Mostrar também livros diretos do Universo, séries independentes e livros avulsos conforme os vínculos reais.
 
@@ -35,7 +71,7 @@ Biblioteca, Universo e Série compartilham a composição de PageHeader, sem bot
 
 A criação usa um card do mesmo tamanho dos demais, sempre na primeira posição, em grade, lista, agrupamento, busca ou estado vazio. Seu popover mantém as opções válidas no contexto. A lateral oferece atalhos de criação com ícones, conforme a referência de explorador do VS Code fornecida pelo usuário; Livro herda o escopo, Série recebe o Universo atual (ou o da Série selecionada), e Universo é criado na raiz.
 
-A árvore também permite mover por arraste: livros e séries são origens; séries e universos são destinos válidos conforme o domínio. Soltar um livro diretamente sobre um Universo retira o vínculo da Série; sobre uma Série independente, retira o Universo anterior; sobre “Livros avulsos”, remove ambos. O grupo permanece disponível mesmo vazio. Os cards e os diálogos de mover conservam o fluxo existente de associação, e a persistência continua no backend/API local com publicação de invalidação. Erros mantêm a origem, permitem nova tentativa e não descartam capítulos.
+Na proposta anterior, a árvore permitia mover por arraste: livros e séries são origens; séries e universos são destinos válidos conforme o domínio. Soltar um livro diretamente sobre um Universo retira o vínculo da Série; sobre uma Série independente, retira o Universo anterior; sobre “Livros avulsos”, remove ambos. O grupo permanece disponível mesmo vazio. Os cards e os diálogos de mover conservam o fluxo existente de associação, e a persistência continua no backend/API local com publicação de invalidação. Erros mantêm a origem, permitem nova tentativa e não descartam capítulos.
 
 ## Processo antes de uma tela nova
 
@@ -103,7 +139,7 @@ Barra de título e menu principal compartilham o token `--app-chrome`, com tom p
 
 ## Identidade e componentes compartilhados
 
-Os tokens efetivos estão em `src/app/globals.css` e `src/lib/branding/tokens.css`; não copiar cores antigas de protótipos para JSX. Fontes, ícones e recursos visuais devem continuar disponíveis offline.
+Os tokens efetivos estão em `src/styles/globals.css` e `src/lib/branding/tokens.css`; não copiar cores antigas de protótipos para JSX. Fontes, ícones e recursos visuais devem continuar disponíveis offline.
 
 | Responsabilidade | Ponto de reutilização |
 | --- | --- |
