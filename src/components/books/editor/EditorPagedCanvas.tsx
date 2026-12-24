@@ -1,5 +1,3 @@
-"use client";
-
 import type { RefObject } from "react";
 import { useEditorCanvas } from "@/hooks/useEditorCanvas";
 

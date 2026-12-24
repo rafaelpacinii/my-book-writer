@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { DiffMetricsAndStepper } from "./DiffMetricsAndStepper";
 import type { CompareBase, DiffLayoutMode } from "./types";

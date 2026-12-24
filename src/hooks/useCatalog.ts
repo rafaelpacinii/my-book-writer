@@ -1,5 +1,3 @@
-"use client";
-
 import { catalogResource } from "@/lib/data/appResources";
 import { useResource } from "@/hooks/useResource";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import type { Window } from "@tauri-apps/api/window";
 import { getThemeSnapshot, subscribeTheme } from "@/lib/preferences/theme";

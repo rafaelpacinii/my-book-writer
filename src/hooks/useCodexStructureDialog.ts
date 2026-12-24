@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type SubmitEvent } from "react";
 import type { CodexStructureEditor } from "@/hooks/useCodexStructure";
 import type { CodexFieldType } from "@/types/codex";

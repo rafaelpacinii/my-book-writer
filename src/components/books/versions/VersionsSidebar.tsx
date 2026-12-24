@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { VersionsSidebarItem } from "./VersionsSidebarItem";
 import { DeleteVersionModal } from "./DeleteVersionModal";

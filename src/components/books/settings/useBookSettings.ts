@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
 import { loadBookCoverUrl, saveBookCoverImage } from "@/lib/api/images";
 import { useSeries } from "@/hooks/useSeries";
@@ -12,7 +10,7 @@ import { validateBookLayout } from "@/utils/bookMeasurements";
 import { useUnsavedNavigation } from "@/hooks/useUnsavedNavigation";
 
 export function useBookSettings(bookId: string) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [book, setBook] = useState<Book | null>(null);
   const [isLoadingBook, setIsLoadingBook] = useState(true);
 
@@ -141,7 +139,7 @@ export function useBookSettings(bookId: string) {
         margin_left_um: Math.round(marginLeftMm * 1000),
         margin_right_um: Math.round(marginRightMm * 1000),
       });
-      router.push(`/books/view?bookId=${encodeURIComponent(bookId)}`);
+      void navigate(`/books/view?bookId=${encodeURIComponent(bookId)}`);
     } catch (error) {
       setLayoutError(error instanceof Error ? error.message : "Não foi possível salvar as alterações. Tente novamente.");
     } finally {
@@ -154,7 +152,7 @@ export function useBookSettings(bookId: string) {
     try {
       await removeBook(bookId);
       setIsDeleteModalOpen(false);
-      router.push("/library");
+      void navigate("/library");
     } catch {
       // handled by hook
     } finally {

@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useRef, type KeyboardEvent } from "react";
 
 export function useCodexCategoryTabs(keys: string[], select: (key: string) => void) {

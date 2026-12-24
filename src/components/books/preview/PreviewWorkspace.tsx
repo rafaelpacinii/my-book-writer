@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import type { usePreviewData } from "./usePreviewData";
 import { usePreviewPages } from "./usePreviewPages";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useState } from "react";
 import type { CreateUniverseInput, UpdateUniverseInput } from "@/types/universe";
 import {

@@ -1,7 +1,7 @@
 # Project Rules & AI Agent Guidelines
 
-My Book Writer is a local-first desktop editorial studio: Next.js static export,
-React 19, TypeScript, Tailwind v4, Tauri v2, Rust and SQLite (SQLx, WAL).
+My Book Writer is a local-first desktop editorial studio: React 19, Vite 8,
+React Router 8, TypeScript, Tailwind v4, Tauri v2, Rust and SQLite (SQLx, WAL).
 
 ## Start here
 
@@ -30,7 +30,7 @@ permission to silently redefine the product.
   before reporting a completed save or publishing a data-change event.
 - Remote API/MySQL and background sync remain optional future architecture.
 - Every `.tsx` file has at most **70 lines**. Extract components/hooks; never
-  compress code to evade the limit. `page.tsx` only composes route components.
+  compress code to evade the limit. Route files in `src/routes/` only compose components.
 - No unjustified `any`; narrow `unknown`. Map errors to actionable typed errors.
 - Keep files focused. Preserve unrelated changes, comments and license headers.
 - Do not read manuscripts, backups, credentials or generated directories as bulk
@@ -65,20 +65,10 @@ Use `python3 scripts/ai_checks.py verify --scope governance|frontend|native|all`
 Run checks for affected scopes; contract/shared changes require both app scopes.
 See [CI scope matrix](docs/development/ci-cd.md) for exact routing.
 
-Frontend: `npx tsc --noEmit`, `npm run lint`, `npm test` and `npm run check:ui`.
-On a fresh checkout run `npx next typegen` before TypeScript. Relevant browser
-regressions also apply to UI changes; review screenshots before updating baselines.
+Frontend: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run check:ui`
+and `npm run build`. Relevant browser regressions also apply to UI changes;
+review screenshots before updating baselines.
 Native: from `src-tauri`, `cargo fmt --check`, `cargo check --locked`,
 `cargo test --locked --lib`. Desktop integration and releases need native evidence.
 Documentation/governance alone uses governance checks; it does not require app
 compilation. Never claim a skipped, unavailable or unexecuted check passed.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { useTitleBarCrumbs } from "@/hooks/useTitleBarCrumbs";
 
@@ -19,7 +17,7 @@ export function TitleBarNav() {
                 <ChevronRight size={11} className="titlebar-chevron" aria-hidden="true" />
               )}
               {crumb.href && !isLast ? (
-                <Link href={crumb.href} className="titlebar-link">
+                <Link to={crumb.href} className="titlebar-link">
                   {crumb.label}
                 </Link>
               ) : (

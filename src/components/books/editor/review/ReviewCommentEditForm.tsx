@@ -1,5 +1,3 @@
-"use client";
-
 import { useId } from "react";
 import { Check, X } from "lucide-react";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { useProfile } from "@/hooks/useProfile";
 import { getInitials } from "@/utils/format";

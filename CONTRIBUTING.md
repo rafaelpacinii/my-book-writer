@@ -25,7 +25,7 @@ Testes nunca devem usar o banco ou manuscritos reais do usuário.
 2. Siga [Gitflow e versionamento](docs/development/workflow.md), sem misturar
    alterações locais de outra tarefa. Não há commit/push automático por agentes.
 3. Leia o AGENTS do escopo e use a skill relevante. Atualize TASK.md em mudanças
-   substanciais; mantenha `page.tsx` compositivo e TSX com até 70 linhas.
+   substanciais; mantenha `src/routes/` compositivo e TSX com até 70 linhas.
 4. Execute `python3 scripts/ai_checks.py verify --scope governance`, `frontend`
    ou `native` conforme o impacto; `--dry-run` lista os comandos. UI pede também
    regressões de navegador. Contratos entre camadas pedem ambos os escopos.

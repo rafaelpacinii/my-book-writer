@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { validateBookLayout } from "@/utils/bookMeasurements";
 import type { EditorSettingsProps } from "@/components/books/editor/editorSettingsTypes";

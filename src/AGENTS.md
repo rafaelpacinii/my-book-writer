@@ -1,7 +1,7 @@
 # Frontend Architectural Rules & AI Agent Guidelines
 
 > **Scope**: Applies to everything under `src/`.
-> **Stack**: Next.js 16 (App Router, Static Export), React 19, TypeScript, Tailwind CSS v4.
+> **Stack**: React 19, Vite 8 (SPA Static Bundle), React Router 8, TypeScript, Tailwind CSS v4.
 
 ---
 
@@ -33,7 +33,10 @@ Before changing UI, read [Frontend Design](../docs/frontend-design.md) and the r
 
 ```
 src/
-├── app/                  # Next.js App Router route entry points (minimal composition only)
+├── main.tsx              # Vite SPA entry point (CSS imports and React 19 root mount)
+├── App.tsx               # Root composition (BrowserRouter, Providers, AppTitleBar)
+├── routes/               # React Router route composition files (minimal composition only)
+├── styles/               # Global stylesheet and Tailwind CSS v4 theme tokens
 ├── components/
 │   ├── <route>/          # Components scoped strictly to one route (e.g., components/library/)
 │   ├── shared/           # Application-specific reusable components (AppSidebar, AppShell, ErrorState)
@@ -53,20 +56,25 @@ Every `.tsx` file has a **strict maximum of 70 lines**. This is not an arbitrary
 * If a component approaches 70 lines, extract sub-components or extract business logic into a custom hook.
 * **Never bypass this rule** by compressing statements, removing empty lines, or creating unreadable JSX.
 
-### Page Files (`page.tsx`)
-* Every `page.tsx` must **only compose** route components.
-* It must contain **no direct UI markup or complex state** (aim for under 15 lines).
+### Route Files (`src/routes/`)
+* Every file in `src/routes/` must **only compose** route/layout components.
+* It must contain **no direct HTML markup or complex state** (`check:ui` validates this).
 * Example:
   ```tsx
-  import { Main } from "@/components/library/Main";
+  import { Outlet } from "react-router";
+  import { AppShell } from "@/components/shared/AppShell";
 
-  export default function LibraryPage() {
-    return <Main />;
+  export function WorkspaceLayout() {
+    return (
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    );
   }
   ```
 
 ### Route Components (`components/<route>/`)
-* Every route in `app/<route>/` must have a matching directory in `components/<route>/`.
+* Every route in `src/routes/` must delegate to its matching directory in `components/<route>/`.
 * Route components should focus strictly on:
   1. JSX rendering and layout structure.
   2. Wiring user interactions to hooks.
@@ -89,15 +97,12 @@ Always cover the four fundamental UI states in every user-facing view:
 
 ---
 
-## 4. Next.js Static Export & Client Boundaries
+## 4. Static SPA Bundle & Tauri CSP Boundaries
 
-This application is bundled inside a Tauri desktop container using Next.js static HTML export:
-* **Forbidden**: Server Actions, Next.js API Routes (`app/api/*`), runtime SSR (`getServerSideProps`), persistent Node.js servers.
-* **Client Boundaries**: Add `"use client"` only when a component requires:
-  * React hooks (`useState`, `useEffect`, `useContext`)
-  * Browser/DOM APIs
-  * Tauri frontend IPC (`@tauri-apps/api`)
-* Keep `"use client"` boundaries as localized as possible.
+This application is bundled inside a Tauri v2 desktop container as a static Vite SPA (`dist/`):
+* **No server runtime**: Keep the frontend 100% client-side; all persistence and OS operations go through typed Tauri IPC wrappers in `src/lib/api/`.
+* **CSP compliance**: Production Tauri CSP enforces `script-src 'self'` without `'unsafe-inline'` or `'unsafe-eval'`. Never add inline `<script>` tags to `index.html`; keep early paint scripts external (e.g., `public/preference-bootstrap.js`).
+* **Navigation**: Use `react-router` (`Link`, `useNavigate`, `useLocation`, `useSearchParams`). Keep `base: "/"` in `vite.config.ts` so nested client routes resolve static assets from the custom protocol root.
 
 ---
 
@@ -130,7 +135,7 @@ npm run lint
 npm test
 ```
 * [ ] Verify that every `.tsx` file is **≤ 70 lines**.
-* [ ] Verify that `page.tsx` files only compose components.
+* [ ] Verify that `src/routes/` files only compose components.
 * [ ] Verify that no `any` was introduced.
 * [ ] Verify light and dark theme contrast.
 * [ ] Run `npm run check:ui` and the relevant browser regressions for visual/interaction changes.

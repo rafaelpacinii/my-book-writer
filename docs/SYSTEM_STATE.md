@@ -1,6 +1,6 @@
 # Estado do sistema
 
-Inspeção de código: **04/12/2026**. Versão declarada nos manifests: **0.1.0**;
+Inspeção de código: **22/12/2026**. Versão declarada nos manifests: **0.1.0**;
 isso não comprova uma release publicada. Evidência desta tarefa fica em
 [TASK.md](../TASK.md); resultados históricos não substituem validação atual.
 
@@ -40,9 +40,10 @@ mesmo quando a alteração aparece em apenas uma pasta.
 
 ## Dívidas observadas
 
-- **Validação desktop da CSP:** `src-tauri/tauri.conf.json` agora define `csp`
-  e `devCsp` restritivas, `capabilities/default.json` removeu `sql:default` e
-  `opener:default`, e `ImageAssetService` bloqueia traversal fora de `images/`.
+- **Validação desktop da CSP:** `src-tauri/tauri.conf.json` define `csp`
+  (`script-src 'self'`) e `devCsp` restritivas, `capabilities/default.json`
+  removeu `sql:default` e `opener:default`, e o frontend migrado para Vite +
+  `/preference-bootstrap.js` externo não gera mais `<script>` inline.
   Falta homologar no runtime WebView2/instalador Windows com editor, galeria e
   exportação reais.
 - **Fronteiras e erros:** o mapeamento de erros IPC ainda não é uniforme em

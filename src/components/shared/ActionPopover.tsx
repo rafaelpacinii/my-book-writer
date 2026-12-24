@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { buttonStyles } from "@/components/ui/buttonStyles";

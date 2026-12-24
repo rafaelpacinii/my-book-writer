@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { exportIssues } from "@/utils/bookExport";
 import type { ExportFormat, PdfExportInfo } from "@/types/export";
@@ -23,7 +23,7 @@ export function ExportIssues({ bookId, info, format, disabled, onReload }: Props
           <li key={`${issue.code}-${issue.chapter_id ?? index}`}>
             <p>{issue.message}</p>
             <Link className="mt-1 inline-flex min-h-10 items-center font-semibold text-primary underline"
-              href={issue.chapter_id ? `/books/editor?${query}&chapterId=${encodeURIComponent(issue.chapter_id)}`
+              to={issue.chapter_id ? `/books/editor?${query}&chapterId=${encodeURIComponent(issue.chapter_id)}`
                 : issue.code === "page_layout" ? `/books/settings?${query}` : `/books/view?${query}`}>
               {issue.chapter_id ? "Abrir capítulo" : issue.code === "page_layout" ? "Ajustar configurações" : "Abrir livro"}
             </Link>

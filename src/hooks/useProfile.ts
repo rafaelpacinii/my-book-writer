@@ -1,5 +1,3 @@
-"use client";
-
 import { updateProfile } from "@/lib/api/profile";
 import { profileResource } from "@/lib/data/appResources";
 import { useResource } from "@/hooks/useResource";

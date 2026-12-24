@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { useCodexTemplates } from "@/hooks/useCodex";
 import { createCodexEntity } from "@/lib/api/codex";

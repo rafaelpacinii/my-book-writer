@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { PageContent } from "@/components/shared/PageContent";
 import { BookDetailHeader } from "./BookDetailHeader";

@@ -1,5 +1,5 @@
 import type { DragEventHandler } from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import type { Book } from "@/types/book";
 import { formatLastEdited } from "@/utils/format";
 import { BookCardCover } from "@/components/library/BookCardCover";
@@ -29,7 +29,7 @@ export function BookCard({ book, index, formatName, fontName, onMove, onDragStar
           </span>
         )}
         <h2 className="font-display text-[23px] leading-[1.12]">
-          <Link href={`/books/view?bookId=${encodeURIComponent(book.id)}`}
+          <Link to={`/books/view?bookId=${encodeURIComponent(book.id)}`}
             className="line-clamp-2 wrap-anywhere hover:text-primary after:absolute after:inset-0 after:rounded-md after:content-['']"
           >
             {book.title}

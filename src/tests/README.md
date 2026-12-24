@@ -49,8 +49,9 @@ informe a URL. Nesse caso, o Playwright não inicia outro servidor:
 env MBW_EDITOR_TEST_URL=http://localhost:3100 npm run test:e2e -- --project=chromium
 ```
 
-O servidor de exportação precisa resolver rotas como `/books/editor` para os arquivos
-HTML correspondentes em `out/`. O Vitest e o Playwright transformam TypeScript;
+O servidor estático (`src/tests/serve-static.mjs`) serve o bundle Vite em `dist/`
+com SPA fallback para `index.html` em rotas sem extensão (como `/books/editor`),
+espelhando o protocolo customizado do Tauri v2. O Vitest e o Playwright transformam TypeScript;
 execute também `npx tsc --noEmit` para verificar os tipos dos testes e do aplicativo.
 
 ## Estabilidade visual e acessibilidade
@@ -62,13 +63,12 @@ em nove larguras entre 360 e 1920 px, incluindo grade/lista, títulos longos e m
 use `npm run test:ui -- --update-snapshots=all` e confira cada imagem alterada.
 
 `npm run check:ui` confere tamanho dos TSX, ausência de any explícito e composição
-das rotas. `npm run lint` usa ESLint diretamente; o comando removido next lint
-não é mais utilizado.
+das rotas em `src/routes/`. `npm run lint` usa ESLint 10 diretamente.
 
 Para validar os arquivos de produção:
 
 ```bash
-npm run build -- --webpack
+npm run build
 npm run preview:static
 # Em outro terminal:
 MBW_EDITOR_TEST_URL=http://127.0.0.1:3100 npm run test:e2e

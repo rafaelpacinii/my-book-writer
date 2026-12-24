@@ -1,5 +1,3 @@
-"use client";
-
 import { BookOpen, ChevronDown, Home, Library, Settings } from "lucide-react";
 import { useSidebarNavigation } from "@/hooks/useSidebarNavigation";
 import { SidebarNavLink } from "@/components/shared/SidebarNavLink";

@@ -1,7 +1,5 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
 import { getChapterById } from "@/lib/api/chapters";
 import { createChapterVersion, deleteChapterVersion, getChapterVersion, listChapterVersions, restoreChapterVersion } from "@/lib/api/versions";
@@ -21,7 +19,7 @@ interface HistoryData {
 }
 
 export function useVersionsPage(bookId: string, chapterId: string, initialVersionId?: string): VersionsPageState {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [data, setData] = useState<HistoryData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setLoading] = useState(true);
@@ -70,7 +68,7 @@ export function useVersionsPage(bookId: string, chapterId: string, initialVersio
   const setVersionUrl = (id?: string) => {
     const params = new URLSearchParams({ bookId, chapterId });
     if (id) params.set("versionId", id);
-    router.replace(`/books/versions?${params}`, { scroll: false });
+    void navigate(`/books/versions?${params}`, { replace: true });
   };
   const selectVersion = async (id: string) => { setVersionUrl(id); };
   const setCompareBase = (value: CompareBase) => { setBase(value); setActiveChangeIndex(0); };
@@ -84,7 +82,7 @@ export function useVersionsPage(bookId: string, chapterId: string, initialVersio
   const restoreCurrentVersion = async (): Promise<boolean> => {
     if (!data?.selected || isLoading) return false;
     await restoreChapterVersion(chapterId, data.selected.id, data.chapter.content_revision);
-    router.push(`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}`);
+    void navigate(`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}`);
     return true;
   };
   const deleteVersion = async (id: string) => {

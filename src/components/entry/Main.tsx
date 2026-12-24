@@ -1,23 +1,21 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
 import { Main as AuthMain } from "@/components/auth/Main";
 
 export function Main() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
   const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
     if (hasCompletedOnboarding()) {
-      router.replace("/home");
+      void navigate("/home", { replace: true });
     } else {
       setShowAuth(true);
       setChecking(false);
     }
-  }, [router]);
+  }, [navigate]);
 
   if (checking && !showAuth) {
     return <div className="min-h-screen bg-background" />;

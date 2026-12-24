@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { exportBookDocx, exportBookEpub, exportBookPdf, getPdfExportInfo } from "@/lib/api/exports";
 import { useExportInfo } from "@/hooks/useExportInfo";

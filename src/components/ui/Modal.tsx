@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useId } from "react";
 import { createPortal } from "react-dom";
 import { useModalFocus } from "@/hooks/useModalFocus";

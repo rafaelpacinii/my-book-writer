@@ -1,5 +1,3 @@
-"use client";
-
 import { ImageOff } from "lucide-react";
 import { useResource } from "@/hooks/useResource";
 import { codexImageResource } from "@/lib/data/codexImageResources";

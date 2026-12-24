@@ -1,5 +1,3 @@
-"use client";
-
 import { formatLastEdited } from "@/utils/format";
 import { versionDate } from "@/utils/versionHistory";
 import { ReviewCommentExcerpt } from "@/components/books/editor/review/ReviewCommentExcerpt";

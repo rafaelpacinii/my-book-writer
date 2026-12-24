@@ -1,5 +1,3 @@
-"use client";
-
 import { Select } from "@/components/ui/Select";
 import { useMeasurementUnit } from "@/hooks/useMeasurementUnit";
 

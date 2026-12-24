@@ -1,5 +1,3 @@
-"use client";
-
 import { useProfile } from "@/hooks/useProfile";
 import { useBooks } from "@/hooks/useBooks";
 import { PageContent } from "@/components/shared/PageContent";

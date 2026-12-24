@@ -3,7 +3,7 @@
 
 version: 2
 updates:
-  # 1. Frontend / Node.js dependencies (Next.js, React, Tailwind, Playwright, Vitest)
+  # 1. Frontend / Node.js dependencies (Vite, React, React Router, Tailwind, Playwright, Vitest)
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

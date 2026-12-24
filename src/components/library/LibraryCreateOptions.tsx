@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { BookOpen, Layers, Orbit } from "lucide-react";
 import type { useLibrary } from "@/hooks/useLibrary";
 import { libraryBookCreationHref } from "@/utils/libraryCreation";
@@ -7,7 +7,7 @@ export function LibraryCreateOptions({ lib, onClose }: { lib: ReturnType<typeof 
   const scope = lib.scope;
   return (
     <>
-      <Link href={libraryBookCreationHref(scope)} onClick={onClose} className="library-create-book" aria-label="Criar livro">
+      <Link to={libraryBookCreationHref(scope)} onClick={onClose} className="library-create-book" aria-label="Criar livro">
         <BookOpen aria-hidden="true" size={20} />
         <span><strong>Livro</strong><small>Comece uma nova história</small></span>
       </Link>

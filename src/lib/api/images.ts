@@ -21,7 +21,7 @@ function getStoredCovers(): Record<string, string> {
     return JSON.parse(stored);
   } catch (error) {
     console.error("Dados locais de capas inválidos.", error);
-    throw new Error("Não foi possível ler as capas salvas neste navegador.");
+    throw new Error("Não foi possível ler as capas salvas neste navegador.", { cause: error });
   }
 }
 
@@ -45,7 +45,7 @@ function updateBrowserBookCoverAssetId(bookId: string, assetId: string | null): 
     }
   } catch (error) {
     console.error("Falha ao atualizar a capa do livro.", error);
-    throw new Error("Não foi possível atualizar a capa deste livro.");
+    throw new Error("Não foi possível atualizar a capa deste livro.", { cause: error });
   }
 }
 
@@ -156,7 +156,7 @@ export async function loadBookCoverUrl(
     return convertImagePathToSrc(path);
   } catch (error) {
     console.error("Falha ao carregar capa", error);
-    throw new Error("Não foi possível carregar a capa deste livro.");
+    throw new Error("Não foi possível carregar a capa deste livro.", { cause: error });
   }
 }
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { useCodex } from "@/hooks/useCodex";
 import type { CodexJSON, CodexScopeInput } from "@/types/codex";

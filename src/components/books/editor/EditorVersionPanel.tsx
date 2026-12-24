@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { VersionDrawer } from "./versions/VersionDrawer";
 import type { useChapterVersions } from "@/hooks/useChapterVersions";

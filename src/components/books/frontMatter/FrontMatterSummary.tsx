@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { BookSectionCard } from "@/components/books/shared/BookSectionPage";
 import type { SaveFrontMatterInput } from "@/types/frontMatter";
 
@@ -26,7 +26,7 @@ export function FrontMatterSummary({ bookId, form }: { bookId: string; form: Sav
         ))}
       </ol>
       <p className="mb-3 text-xs leading-relaxed text-muted">Salve as alterações antes de conferir o livro completo.</p>
-      <Link href={`/books/preview?bookId=${encodeURIComponent(bookId)}`} className="text-sm font-semibold text-primary hover:underline">
+      <Link to={`/books/preview?bookId=${encodeURIComponent(bookId)}`} className="text-sm font-semibold text-primary hover:underline">
         Conferir livro completo
       </Link>
     </BookSectionCard>

@@ -1,5 +1,3 @@
-"use client";
-
 import { EditorToolbarFormatting, type FormattingProps } from "./EditorToolbarFormatting";
 import { EditorInsertMenu } from "./EditorInsertMenu";
 

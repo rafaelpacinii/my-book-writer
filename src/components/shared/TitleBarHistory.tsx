@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useAppHistory } from "@/hooks/useAppHistory";
 

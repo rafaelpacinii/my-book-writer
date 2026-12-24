@@ -19,7 +19,6 @@ for (const theme of ["light", "dark"]) {
           images.map((image) => (image as HTMLImageElement).decode()),
         ));
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        await page.addStyleTag({ content: "nextjs-portal { visibility: hidden; }" });
         await expect(page).toHaveScreenshot(`${name}-${theme}-${width}.png`, {
           animations: "disabled", caret: "hide",
         });

@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 
 const SIZES = [9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14];

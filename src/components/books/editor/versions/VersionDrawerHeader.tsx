@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { History, Maximize2, X } from "lucide-react";
 
 interface Props {
@@ -26,7 +26,7 @@ export function VersionDrawerHeader({ count, onClose, bookId, chapterId }: Props
       <div className="flex items-center gap-1">
         {bookId && chapterId && (
           <Link
-            href={`/books/versions?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}`}
+            to={`/books/versions?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}`}
             className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
             title="Abrir em tela cheia"
           >

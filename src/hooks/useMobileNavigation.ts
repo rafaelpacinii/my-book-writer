@@ -1,11 +1,9 @@
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import { useModalFocus } from "@/hooks/useModalFocus";
 
 export function useMobileNavigation() {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
   const isOpen = openedPath === pathname;
   const close = useCallback(() => setOpenedPath(null), []);

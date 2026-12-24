@@ -1,5 +1,3 @@
-"use client";
-
 import { useId } from "react";
 import { Plus, Quote, X } from "lucide-react";
 import { captureReviewAnchor } from "@/lib/editor/reviewSelection";

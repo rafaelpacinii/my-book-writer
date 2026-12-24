@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { subscribeDataChanges } from "@/lib/data/changes";
 import { invalidateAppResources } from "@/lib/data/appResources";

@@ -1,21 +1,23 @@
 import { test, expect } from "@/tests/e2e/fixtures";
 
 for (const theme of ["light", "dark"]) {
-  test(`@ui ${theme} titlebar renders the official mark before hydration and frees the sidebar`, async ({ page }) => {
+  test(`@ui ${theme} titlebar renders the official mark and preserves theme before app bundle mounts`, async ({ page }) => {
     await page.addInitScript((theme) => localStorage.setItem("mbw-theme-preference", theme), theme);
     let release!: () => void;
-    const hydration = new Promise<void>((resolve) => { release = resolve; });
-    await page.route(/\/_next\/static\/.*\.js/, async (route) => { await hydration; await route.fallback(); });
+    const bundleReady = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(/\/assets\/.*\.js/, async (route) => { await bundleReady; await route.fallback(); });
     try {
       await page.goto("/home", { waitUntil: "commit" });
-      const brand = page.locator("[data-titlebar-brand] [data-brand=micro]");
-      await expect(brand).toBeVisible();
-      await expect(brand).toBeInViewport({ ratio: 1 });
-      await expect(brand).toHaveCSS("height", "16px");
-      await expect(brand.locator(theme === "dark" ? ".brand-dark" : ".brand-light")).toBeVisible();
-      await expect(brand.locator(theme === "dark" ? ".brand-light" : ".brand-dark")).toBeHidden();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator("html")).toHaveAttribute("data-sidebar-collapsed", "true");
     } finally { release(); }
     await page.waitForLoadState("load");
+    const brand = page.locator("[data-titlebar-brand] [data-brand=micro]");
+    await expect(brand).toBeVisible();
+    await expect(brand).toBeInViewport({ ratio: 1 });
+    await expect(brand).toHaveCSS("height", "16px");
+    await expect(brand.locator(theme === "dark" ? ".brand-dark" : ".brand-light")).toBeVisible();
+    await expect(brand.locator(theme === "dark" ? ".brand-light" : ".brand-dark")).toBeHidden();
     await expect(page.locator("[data-sidebar-header]")).toHaveCount(0);
     await expect(page.locator("[data-app-titlebar]").getByRole("button", { name: "Expandir menu", exact: true })).toBeVisible();
     await expect(page.locator("[data-app-sidebar]")).toHaveCSS("width", "48px");

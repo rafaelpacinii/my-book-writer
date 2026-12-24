@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 import { getBookById } from "@/lib/api/books";
 import { getChapterById, listChapters } from "@/lib/api/chapters";

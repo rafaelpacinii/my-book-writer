@@ -12,11 +12,11 @@ commands = [
 [scopes.frontend]
 cwd = "."
 commands = [
-  ["npx", "next", "typegen"],
   ["npx", "tsc", "--noEmit"],
   ["npm", "run", "lint"],
   ["npm", "test"],
   ["npm", "run", "check:ui"],
+  ["npm", "run", "build"],
   ["node", "--test", "src/tests/native/webdriver.test.mjs"],
 ]
 

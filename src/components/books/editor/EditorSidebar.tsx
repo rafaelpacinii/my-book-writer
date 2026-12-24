@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { useChapterDragDrop } from "@/hooks/useChapterDragDrop";
 import { EditorSidebarCollapsed } from "./EditorSidebarCollapsed";

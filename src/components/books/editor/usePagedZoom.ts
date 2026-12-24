@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useState, useEffect, useCallback } from "react";
 import type { RefObject } from "react";
 import type { PageDimensions } from "@/utils/bookPagination";

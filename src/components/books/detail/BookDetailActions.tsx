@@ -1,7 +1,5 @@
-"use client";
-
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { Settings, FileDown, BookMarked } from "lucide-react";
 
 interface Props {
@@ -13,15 +11,15 @@ export function BookDetailActions({ bookId }: Props) {
 
   return (
     <div className="flex items-center gap-2.5 flex-wrap">
-      <Link href={`/books/front-matter?bookId=${encodeURIComponent(bookId)}`} className={btn} title="Personalizar páginas pré-textuais">
+      <Link to={`/books/front-matter?bookId=${encodeURIComponent(bookId)}`} className={btn} title="Personalizar páginas pré-textuais">
         <BookMarked className="w-4 h-4 text-muted" />
         <span>Páginas iniciais</span>
       </Link>
-      <Link href={`/books/settings?bookId=${encodeURIComponent(bookId)}`} className={btn}>
+      <Link to={`/books/settings?bookId=${encodeURIComponent(bookId)}`} className={btn}>
         <Settings className="w-4 h-4 text-muted" />
         <span>Configurações</span>
       </Link>
-      <Link href={`/books/export?bookId=${encodeURIComponent(bookId)}`} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition-opacity shadow-xs">
+      <Link to={`/books/export?bookId=${encodeURIComponent(bookId)}`} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition-opacity shadow-xs">
         <FileDown className="w-4 h-4" />
         <span>Exportar</span>
       </Link>

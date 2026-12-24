@@ -18,6 +18,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_frontend_implementation_does_not_compile_rust(self):
         self.assert_scopes(['src/components/library/Main.tsx'], frontend=True, browser=True)
+        self.assert_scopes(['vite.config.ts', 'index.html'], frontend=True, browser=True)
 
     def test_cross_boundary_files_check_both(self):
         for path in ['src/lib/api/books.ts', 'src/types/book.ts',

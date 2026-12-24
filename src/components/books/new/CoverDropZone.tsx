@@ -1,5 +1,3 @@
-"use client";
-
 import { useCoverUpload } from "@/hooks/useCoverUpload";
 import { Upload } from "lucide-react";
 

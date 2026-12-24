@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useState } from "react";
 import type { RefObject } from "react";
 import { getSelectionRect } from "@/lib/editor/pagedCaret";

@@ -1,5 +1,3 @@
-"use client";
-
 import { SidebarNav } from "@/components/shared/SidebarNav";
 import { SidebarFooter } from "@/components/shared/SidebarFooter";
 

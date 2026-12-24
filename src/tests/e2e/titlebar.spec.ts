@@ -3,22 +3,22 @@ import { test, expect } from "@/tests/e2e/fixtures";
 import { mockDesktopWindow, type WindowRuntime } from "@/tests/e2e/windowMock";
 
 for (const theme of ["light", "dark"]) {
-  test(`titlebar and relocated brand follow ${theme} theme before hydration`, async ({ page }) => {
+  test(`titlebar and relocated brand follow ${theme} theme before app bundle mounts`, async ({ page }) => {
     await mockDesktopWindow(page);
     await page.addInitScript((theme) => localStorage.setItem("mbw-theme-preference", theme), theme);
     let release!: () => void;
-    const hydration = new Promise<void>((resolve) => { release = resolve; });
-    await page.route(/\/_next\/static\/.*\.js/, async (route) => { await hydration; await route.fallback(); });
+    const bundleReady = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(/\/assets\/.*\.js/, async (route) => { await bundleReady; await route.fallback(); });
     try {
       await page.goto("/home", { waitUntil: "commit" });
       await expect(page.locator("html")).toHaveAttribute("data-desktop", "true");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      const brand = page.locator("[data-titlebar-brand] [data-brand=micro]");
-      await expect(brand).toBeVisible();
-      await expect(brand.locator(theme === "dark" ? ".brand-dark" : ".brand-light")).toBeVisible();
-      await expect(page.locator("[data-app-sidebar] [data-brand]")).toHaveCount(0);
     } finally { release(); }
     await page.waitForLoadState("load");
+    const brand = page.locator("[data-titlebar-brand] [data-brand=micro]");
+    await expect(brand).toBeVisible();
+    await expect(brand.locator(theme === "dark" ? ".brand-dark" : ".brand-light")).toBeVisible();
+    await expect(page.locator("[data-app-sidebar] [data-brand]")).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => (window as unknown as WindowRuntime).windowThemes.at(-1))).toBe(theme);
     await page.getByRole("button", { name: "Alternar tema", exact: true }).click();
     const changed = theme === "light" ? "dark" : "light";

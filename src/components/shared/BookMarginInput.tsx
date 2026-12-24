@@ -1,5 +1,3 @@
-"use client";
-
 import { Input } from "@/components/ui/Input";
 import { useState } from "react";
 import { useMeasurementUnit } from "@/hooks/useMeasurementUnit";

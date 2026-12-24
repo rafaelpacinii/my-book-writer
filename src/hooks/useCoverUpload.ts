@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useState, type DragEvent } from "react";
 
 export function useCoverUpload(onFileLoaded: (dataUrl: string) => void) {

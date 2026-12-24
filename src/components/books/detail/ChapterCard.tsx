@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { ChapterCardHeader } from "./ChapterCardHeader";
 import { ChapterCardFooter } from "./ChapterCardFooter";
 import { useChapterReviewStatus } from "@/hooks/useChapterReviewStatus";
@@ -22,7 +22,7 @@ export function ChapterCard(props: ChapterCardProps) {
 
   return (
     <Link
-      href={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapter.id)}`}
+      to={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapter.id)}`}
       draggable
       onDragStart={onDragStart}
       onDragOver={onDragOver}

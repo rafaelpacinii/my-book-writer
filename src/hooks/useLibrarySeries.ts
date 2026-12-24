@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { useSeries } from "@/hooks/useSeries";
 import type { BookSeries } from "@/types/series";

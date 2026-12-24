@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { Quote } from "lucide-react";
 import { highlightAndScrollToExcerpt } from "@/lib/editor/reviewHighlight";

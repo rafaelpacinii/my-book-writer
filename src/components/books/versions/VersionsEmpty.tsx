@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { useHistoryAction } from "@/hooks/useHistoryAction";
 
@@ -16,7 +16,7 @@ export function VersionsEmpty({ bookId, chapterId, onCreate }: Props) {
       <p className="max-w-md text-sm text-muted">Salve a primeira versão ou ative o rastreamento de alterações no editor.</p>
       {action.error && <p role="alert" className="text-sm text-danger">{action.error}</p>}
       <Button isLoading={action.isPending} onClick={() => void action.run(onCreate)}>Salvar versão atual</Button>
-      <Link className="text-sm text-primary underline" href={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}`}>Abrir editor</Link>
+      <Link className="text-sm text-primary underline" to={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}`}>Abrir editor</Link>
     </div>
   );
 }

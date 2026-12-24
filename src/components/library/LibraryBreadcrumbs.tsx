@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { ChevronDown, ChevronRight, Layers, Library, MoveRight, Orbit } from "lucide-react";
 import { LibraryCrumbMenu } from "@/components/library/LibraryCrumbMenu";
 import { libraryExplorerCrumbs } from "@/utils/libraryBreadcrumbs";
@@ -37,7 +35,7 @@ export function LibraryBreadcrumbs({ lib }: { lib: ReturnType<typeof useLibrary>
               <div className={styles.crumbSegment} data-drop-ready={canDrop} data-drop-active={lib.move.overId === crumb.id}
                 onDragOver={(event) => lib.move.over(event, crumb.target)}
                 onDrop={(event) => { setOpenId(null); lib.move.drop(event, crumb.target); }} onDragLeave={lib.move.leave}>
-                <Link href={crumb.href} onClick={() => { setOpenId(null); lib.handleClearFilters(); }}
+                <Link to={crumb.href} onClick={() => { setOpenId(null); lib.handleClearFilters(); }}
                   aria-current={crumb.current ? "page" : undefined} className={styles.crumbLink}
                   title={`Abrir ${crumb.label} ou soltar livros/séries aqui para mover`}>
                   <Icon size={13} aria-hidden="true" /><span>{crumb.label}</span>

@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { useReviewData } from "@/hooks/useReviewData";
 import { useReviewDraft } from "@/hooks/useReviewDraft";

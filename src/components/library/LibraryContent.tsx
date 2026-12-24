@@ -14,7 +14,7 @@ export function LibraryContent({ lib }: { lib: ReturnType<typeof useLibrary> }) 
     <div className="rounded-xl border border-border bg-surface p-8 text-center">
       <h2 className="font-display text-2xl">Coleção não encontrada</h2>
       <p className="mt-2 text-sm text-muted">Ela pode ter sido excluída ou movida.</p>
-      <LinkButton href="/library" className="mt-5">Voltar à Biblioteca</LinkButton>
+      <LinkButton to="/library" className="mt-5">Voltar à Biblioteca</LinkButton>
     </div>
   );
   const scope = lib.scope;

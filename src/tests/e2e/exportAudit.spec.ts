@@ -110,14 +110,20 @@ test("Chromium availability affects only PDF and metadata failures retain succes
 test("late book info and export results do not leak into another book", async ({ page }) => {
   await mockExportDesktop(page, "slow-load");
   await page.goto(exportURL);
-  await page.evaluate(() => window.history.pushState({}, "", "/books/export?bookId=other"));
+  await page.evaluate(() => {
+    window.history.pushState({}, "", "/books/export?bookId=other");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
   await expect(page.getByRole("tabpanel")).toContainText("Outro livro");
   await page.waitForTimeout(750);
   await expect(page.getByRole("tabpanel")).toContainText("Outro livro");
   await page.evaluate(() => { (window as unknown as ExportRuntime).exportMode = "slow"; });
   await page.getByRole("button", { name: "Exportar PDF" }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as ExportRuntime).exportCalls.length)).toBe(1);
-  await page.evaluate((url) => window.history.pushState({}, "", url), exportURL);
+  await page.evaluate((url) => {
+    window.history.pushState({}, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }, exportURL);
   await expect(page.getByRole("tabpanel")).toContainText(book.title);
   await page.waitForTimeout(1000);
   await expect(page.getByText("Arquivo salvo em:")).toHaveCount(0);

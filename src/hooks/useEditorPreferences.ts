@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import {
   subscribeEditorPreferences, getEditorPreferences, getDefaultEditorPreferences,

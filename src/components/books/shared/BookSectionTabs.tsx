@@ -1,5 +1,3 @@
-"use client";
-
 import { useSectionTabNavigation } from "@/hooks/useSectionTabNavigation";
 
 interface Props<T extends string> {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { MoreHorizontal } from "lucide-react";
 import { useBookMenu } from "@/hooks/useBookMenu";
 import { collectionHref } from "@/utils/libraryExplorer";
@@ -22,7 +22,7 @@ export function CollectionActions({ entry, onEdit, onDelete, onOpen, onMove, dis
         <MoreHorizontal aria-hidden="true" className="h-4 w-4" />
       </summary>
       <div className="absolute right-0 mt-1 flex w-44 flex-col rounded-md border border-border bg-surface p-1 text-xs shadow-lg">
-        <Link href={collectionHref(entry)} onClick={onOpen} className="rounded p-2.5 hover:bg-surface-hover">Abrir {label}</Link>
+        <Link to={collectionHref(entry)} onClick={onOpen} className="rounded p-2.5 hover:bg-surface-hover">Abrir {label}</Link>
         {onMove && <button type="button" disabled={disabled} onClick={onMove}
           className="rounded p-2.5 text-left hover:bg-surface-hover">Mover série</button>}
         <button type="button" disabled={disabled} onClick={onEdit} aria-label={`Editar ${label} ${entry.collection.name}`}

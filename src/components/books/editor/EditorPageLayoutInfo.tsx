@@ -1,5 +1,3 @@
-"use client";
-
 import type { Book } from "@/types/book";
 import type { PageDimensions } from "@/utils/bookPagination";
 import { formatBookSize, formatMeasurement } from "@/utils/bookMeasurements";

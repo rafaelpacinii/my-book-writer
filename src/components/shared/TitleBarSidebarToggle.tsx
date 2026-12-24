@@ -1,7 +1,5 @@
-"use client";
-
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse";
 import { useSidebarTooltip } from "@/hooks/useSidebarTooltip";
 import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
@@ -11,7 +9,7 @@ export function TitleBarSidebarToggle() {
   const { isCollapsed, toggle } = useSidebarCollapse();
   const menu = useWorkspaceNavigation();
   const tooltip = useSidebarTooltip({ always: true, placement: "bottom" });
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   if (pathname === "/auth" || pathname === "/") return null;
   const label = isCollapsed ? "Expandir menu" : "Recolher menu";
 

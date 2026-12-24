@@ -1,5 +1,3 @@
-"use client";
-
 import { PreviewStatus } from "./PreviewStatus";
 import { PreviewWorkspace } from "./PreviewWorkspace";
 import { usePreviewData } from "./usePreviewData";

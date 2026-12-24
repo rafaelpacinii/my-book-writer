@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { BookSectionCard, BookSectionColumns } from "@/components/books/shared/BookSectionPage";
 import { BookSectionTabs } from "@/components/books/shared/BookSectionTabs";

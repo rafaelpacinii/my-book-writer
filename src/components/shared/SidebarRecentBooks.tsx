@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router";
 import { useBooks } from "@/hooks/useBooks";
 import { useProfile } from "@/hooks/useProfile";
 
@@ -16,7 +14,7 @@ export function SidebarRecentBooks({ onNavigate }: { onNavigate: () => void }) {
       <ul className="space-y-0.5">
         {recent.map((book) => (
           <li key={book.id} className="sidebar-book-branch relative">
-            <Link href={`/books/view?bookId=${encodeURIComponent(book.id)}`} onClick={onNavigate}
+            <Link to={`/books/view?bookId=${encodeURIComponent(book.id)}`} onClick={onNavigate}
               className="block truncate rounded-md px-3 py-2.5 text-[11px] text-muted hover:bg-surface-hover hover:text-foreground"
             >
               {book.title}

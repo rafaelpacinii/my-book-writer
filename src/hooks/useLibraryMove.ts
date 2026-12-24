@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { updateBook } from "@/lib/api/books";
 import { updateSeries } from "@/lib/api/series";

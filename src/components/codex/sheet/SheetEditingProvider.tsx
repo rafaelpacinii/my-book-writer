@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { SheetDirtyContext, SheetNavigationContext } from "@/lib/codex/editing";
 import { useUnsavedNavigation } from "@/hooks/useUnsavedNavigation";

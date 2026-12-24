@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { VersionsHeader } from "./VersionsHeader";
 import { ErrorState } from "@/components/shared/ErrorState";

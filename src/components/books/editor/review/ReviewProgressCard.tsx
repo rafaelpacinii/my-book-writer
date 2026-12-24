@@ -1,5 +1,3 @@
-"use client";
-
 import { CheckCircle2, CircleDashed, AlertCircle } from "lucide-react";
 import type { ReviewController } from "@/components/books/editor/review/types";
 

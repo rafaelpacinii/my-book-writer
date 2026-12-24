@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { EditorTopBars } from "./EditorTopBars";
 import { EditorWorkspace } from "./EditorWorkspace";

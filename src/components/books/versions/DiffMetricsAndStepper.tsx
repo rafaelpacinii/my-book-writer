@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { ChevronLeft, ChevronRight, Columns, AlignJustify } from "lucide-react";
 import type { DiffLayoutMode } from "./types";

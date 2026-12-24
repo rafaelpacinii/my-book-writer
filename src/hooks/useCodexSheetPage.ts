@@ -1,6 +1,4 @@
-"use client";
-
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "react-router";
 import { useProfile } from "@/hooks/useProfile";
 import { useCodexSheet, useCodexContexts } from "@/hooks/useCodex";
 import { useResource } from "@/hooks/useResource";
@@ -8,7 +6,7 @@ import { codexScopeResource, emptyCodexScope } from "@/lib/data/codexResources";
 import type { CodexScopeInput } from "@/types/codex";
 
 export function useCodexSheetPage(enabled = true) {
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   const profile = useProfile();
   const book = params.get("bookId");
   const universe = params.get("universeId");

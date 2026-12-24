@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState, useCallback } from "react";
 import { getBookFrontMatter, saveBookFrontMatter } from "@/lib/api/frontMatter";
 import type { BookFrontMatter, SaveFrontMatterInput } from "@/types/frontMatter";

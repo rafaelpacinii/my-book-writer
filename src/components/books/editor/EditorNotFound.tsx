@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { PageContent } from "@/components/shared/PageContent";
 
 interface Props {
@@ -14,7 +14,7 @@ export function EditorNotFound({ bookId }: Props) {
           Capítulo não encontrado
         </h2>
         <Link
-          href={`/books/view?bookId=${encodeURIComponent(bookId)}`}
+          to={`/books/view?bookId=${encodeURIComponent(bookId)}`}
           className="text-sm font-bold text-primary mt-4 inline-block hover:underline"
         >
           Voltar para o livro

@@ -1,5 +1,3 @@
-"use client";
-
 import { MoreHorizontal, SlidersHorizontal } from "lucide-react";
 import { useBookMenu } from "@/hooks/useBookMenu";
 import { EditorSecondaryActions } from "./EditorSecondaryActions";

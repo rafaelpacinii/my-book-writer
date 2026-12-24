@@ -1,7 +1,5 @@
-"use client";
-
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useProfile } from "@/hooks/useProfile";
 import { setCompletedOnboarding } from "@/utils/onboarding";
 import { AuthHeader } from "./AuthHeader";
@@ -11,7 +9,7 @@ import { AuthForm } from "./AuthForm";
 import { OfflineProfileView } from "./OfflineProfileView";
 
 export function Main() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { updateDisplayName } = useProfile();
   const [view, setView] = useState<"welcome" | "auth" | "offline">("welcome");
   const [isSaving, setIsSaving] = useState(false);
@@ -25,7 +23,7 @@ export function Main() {
     } finally {
       setIsSaving(false);
       setCompletedOnboarding(true);
-      router.push("/home");
+      void navigate("/home");
     }
   };
 

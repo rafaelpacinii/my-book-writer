@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo } from "react";
 import { createResource } from "@/lib/data/resource";
 import { useResource } from "@/hooks/useResource";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useSyncExternalStore } from "react";
 import { getHistorySnapshot, getServerHistorySnapshot, subscribeHistory, trackAppHistory } from "@/lib/navigation/history";
 import { requestHistoryNavigation } from "@/lib/navigation/requests";

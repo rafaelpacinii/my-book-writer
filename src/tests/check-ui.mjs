@@ -15,9 +15,10 @@ async function inspect(directory) {
     if (path.endsWith(".tsx") && source.trimEnd().split("\n").length > 70) violations.push(`${path}: exceeds 70 TSX lines`);
     const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true,
       path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const isRouteFile = path.replaceAll("\\", "/").startsWith("src/routes/");
     function visit(node) {
       if (node.kind === ts.SyntaxKind.AnyKeyword) violations.push(`${path}: explicit any requires review`);
-      if (entry.name === "page.tsx" && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node))) {
+      if (isRouteFile && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node))) {
         const tag = ts.isJsxElement(node) ? node.openingElement.tagName : node.tagName;
         if (ts.isIdentifier(tag) && /^[a-z]/.test(tag.text)) violations.push(`${path}: route files must only compose components`);
       }
