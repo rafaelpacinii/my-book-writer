@@ -45,37 +45,33 @@ export async function getDatabaseStats(): Promise<DatabaseStats> {
   return invoke<DatabaseStats>("get_database_stats");
 }
 
-export async function exportDatabaseBackup(
-  customPath?: string,
-): Promise<BackupExportResult | null> {
+export async function exportDatabaseBackup(): Promise<BackupExportResult | null> {
   if (!isTauriEnvironment()) {
     return {
-      destination_path: customPath || "/home/user/Downloads/my_book_writer_backup.sqlite",
+      destination_path: "/home/user/Downloads/my_book_writer_backup.mbwbackup",
       file_size_bytes: 1048576,
+      assets_count: 2,
+      missing_assets: 0,
     };
   }
-  return invoke<BackupExportResult | null>("export_database_backup", {
-    customPath: customPath || null,
-  });
+  return invoke<BackupExportResult | null>("export_database_backup");
 }
 
-async function restoreDatabase(
-  customPath?: string,
-): Promise<BackupImportResult | null> {
+async function restoreDatabase(): Promise<BackupImportResult | null> {
   if (!isTauriEnvironment()) {
     return {
       books_count: 3,
       chapters_count: 15,
+      assets_restored: 2,
+      missing_assets: 0,
+      emergency_backup_path: "/home/user/.local/share/my-book-writer/backups/pre-restore-mock.mbwbackup",
     };
   }
-  return invoke<BackupImportResult | null>("import_database_backup", {
-    customPath: customPath || null,
-  });
+  return invoke<BackupImportResult | null>("import_database_backup");
 }
 
-
-export async function importDatabaseBackup(customPath?: string): Promise<BackupImportResult | null> {
-  const result = await restoreDatabase(customPath);
+export async function importDatabaseBackup(): Promise<BackupImportResult | null> {
+  const result = await restoreDatabase();
   if (result) publishDataChange("restore");
   return result;
 }

@@ -18,7 +18,7 @@ estão em [SYSTEM_STATE](SYSTEM_STATE.md); esta tabela não certifica ausência 
 | BR-009 | Galeria usa ativos locais gerenciados; imagem principal, ordem e exclusão respeitam a ficha e seu perfil. | [Galeria](codex-sheet.md), [serviço](../src-tauri/src/services/codex/gallery.rs) |
 | BR-010 | PDF, EPUB e DOCX são gerados no desktop. PDF depende de Chromium local; EPUB/DOCX não dependem de disponibilidade do PDF. Falhas de conteúdo devem identificar o que corrigir. | [Exportação](../src-tauri/src/services/export/), [auditoria histórica](export-audit.md) |
 | BR-011 | Configurações físicas, fontes e front matter orientam exportação. Igualdade visual entre leitores externos não é garantida por validação estrutural. | [Validação](../src-tauri/src/services/export/validation.rs), [auditoria](export-audit.md) |
-| BR-012 | Backup/restauração deve preservar o trabalho e validar o banco antes da substituição. O backup atual é SQLite; não prometer portabilidade completa dos arquivos de imagens externos. | [Serviço de backup](../src-tauri/src/services/backup_service.rs), [limitações](SYSTEM_STATE.md) |
+| BR-012 | Backup/restauração deve preservar o trabalho e validar o banco antes da substituição. A exportação gera pacote completo `.mbwbackup` (snapshot consistente via `VACUUM INTO` + imagens verificadas por SHA-256), aceitando também `.sqlite`/`.db` legados na restauração, com backup de emergência prévio e substituição transacional sem sobrescrever o banco em uso. | [Serviço de backup](../src-tauri/src/services/backup_service/mod.rs), [repositório](../src-tauri/src/repositories/backup_repository.rs) |
 
 Não há regra de pagamento, tenancy, autenticação OIDC ou sincronização remota
 implementada a importar do e-commerce. Adições nesses domínios exigem desenho de

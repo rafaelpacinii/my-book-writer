@@ -9,11 +9,16 @@ export interface DatabaseStats {
 export interface BackupExportResult {
   destination_path: string;
   file_size_bytes: number;
+  assets_count: number;
+  missing_assets: number;
 }
 
 export interface BackupImportResult {
   books_count: number;
   chapters_count: number;
+  assets_restored: number;
+  missing_assets: number;
+  emergency_backup_path: string;
 }
 
 export interface EditorShortcuts {

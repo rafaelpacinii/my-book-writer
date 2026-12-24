@@ -1,3 +1,4 @@
+pub mod backup_repository;
 pub mod book_repository;
 pub mod catalog_repository;
 pub mod chapter_repository;

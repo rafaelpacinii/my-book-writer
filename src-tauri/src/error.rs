@@ -13,4 +13,8 @@ pub enum AppError {
 
     #[error("{0}")]
     Export(String),
+
+    /// Falha de backup/restauração já redigida para o usuário.
+    #[error("{0}")]
+    Backup(String),
 }

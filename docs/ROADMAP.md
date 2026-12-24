@@ -6,8 +6,8 @@ preserva o detalhamento de universos, Códice e dossiê narrativo.
 
 | Prioridade | Trabalho | Critério de conclusão | Escopo |
 | --- | --- | --- | --- |
-| P1 | Backup/restauração confiável e completo | Testar checkpoint/falha de cópia/concorrência/upgrade; restaurar SQLite e ativos em instalação isolada sem perder o original | native, data |
-| P1 | Segurança do runtime desktop | Inventariar capabilities, CSP, acesso a arquivos e erros; validar política com editor, galeria e exportação | native, frontend |
+| P1 | Backup/restauração confiável e completo *(implementado; validação desktop pendente)* | Testar checkpoint/falha de cópia/concorrência/upgrade; restaurar SQLite e ativos em instalação isolada sem perder o original | native, data |
+| P1 | Segurança do runtime desktop *(implementado; validação WebView2 pendente)* | Inventariar capabilities, CSP, acesso a arquivos e erros; validar política com editor, galeria e exportação | native, frontend |
 | P2 | Homologação do instalador Windows | Instalar/atualizar/desinstalar em ambiente isolado, verificar dados preservados e exportação offline | CI, native |
 | P2 | Contratos IPC e erros consistentes | Mapear DTOs/códigos e cobrir mudanças incompatíveis; eliminar exceções demonstradas sem refatoração ampla | native, frontend |
 | P2 | Dossiê narrativo e histórico | Critérios detalhados no plano de funcionalidades; confirmar dependências antes de iniciar | native, frontend, data |
