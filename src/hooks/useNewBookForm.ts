@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { useProfile } from "@/hooks/useProfile";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useNewBookCollections } from "@/hooks/useNewBookCollections";
@@ -10,7 +8,7 @@ import { saveBookCoverImage } from "@/lib/api/images";
 import { validateBookLayout } from "@/utils/bookMeasurements";
 
 export function useNewBookForm() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { profile, isLoading: isProfileLoading, error: profileError, refreshProfile } = useProfile();
   const { formats, fonts, isLoading: isCatalogLoading, error: catalogError, refreshCatalog } = useCatalog();
   const { addBook, editBook } = useBooks(profile?.id);
@@ -84,7 +82,7 @@ export function useNewBookForm() {
         await saveBookCoverImage(newBook.id, coverUrl);
       }
 
-      router.push("/home");
+      void navigate("/home");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Não foi possível criar o livro.";
       setSubmitError(pendingBook.current ? `O livro foi criado, mas a capa não foi salva. Tente novamente. ${message}` : message);
@@ -108,6 +106,6 @@ export function useNewBookForm() {
     marginMm, setMarginMm,
     coverUrl, setCoverUrl,
     isSubmitting, handleSubmit,
-    router, isCatalogLoading,
+    cancel: () => { void navigate("/library"); }, isCatalogLoading,
   };
 }

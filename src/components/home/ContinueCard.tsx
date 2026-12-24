@@ -15,7 +15,7 @@ export function ContinueCard({ book }: { book: Book }) {
         <p className="text-[10px] leading-relaxed text-muted">
           {book.author_name || "Autor"} · Última alteração {formatLastEdited(book.updated_at)}
         </p>
-        <LinkButton href={`/books/view?bookId=${encodeURIComponent(book.id)}`}
+        <LinkButton to={`/books/view?bookId=${encodeURIComponent(book.id)}`}
           className="mt-[18px] !min-h-[39px] !px-3 !text-[11px]"
         >
           Retomar meu livro<ArrowUpRight className="h-3.5 w-3.5" />

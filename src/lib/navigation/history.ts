@@ -27,7 +27,7 @@ function bounds(): HistoryBounds | null {
   }
 }
 
-/** Index this tab's known app entries while preserving Next.js history metadata. */
+/** Index this tab's known app entries while preserving router history metadata. */
 export function trackAppHistory() {
   const push = history.pushState;
   const replace = history.replaceState;
@@ -47,7 +47,7 @@ export function trackAppHistory() {
     const next = { canBack: position > 0, canForward: position < last };
     if (next.canBack !== snapshot.canBack || next.canForward !== snapshot.canForward) {
       snapshot = next;
-      // Next.js writes history during commit; notify React after that commit finishes.
+      // Router may update history during commit; notify React after that commit finishes.
       queueMicrotask(() => listeners.forEach((listener) => listener()));
     }
     try { sessionStorage.setItem(KEY, JSON.stringify({ session, last })); }

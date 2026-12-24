@@ -1,5 +1,5 @@
 import { MapPin, Sparkles, UserRound } from "lucide-react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { CodexImageView } from "@/components/codex/CodexImageView";
 import { codexLabels, codexSheetHref } from "@/utils/codexHub";
 import type { CodexEntity, CodexScopeInput } from "@/types/codex";
@@ -10,8 +10,8 @@ export function CodexCard({ entity, scope, selected = false }: { entity: CodexEn
   const Icon = icons[entity.kind];
   return (
     <article data-codex-id={entity.id}>
-      <Link href={codexSheetHref(scope, entity.id, entity.kind)} aria-label={`Ver ficha de ${entity.name}`}
-        aria-current={selected ? "page" : undefined} className={styles.entry} scroll={false}>
+      <Link to={codexSheetHref(scope, entity.id, entity.kind)} aria-label={`Ver ficha de ${entity.name}`}
+        aria-current={selected ? "page" : undefined} className={styles.entry}>
         <div className={styles.portrait}>
           {entity.primary_image_id ? <CodexImageView scope={scope} entity={entity.id} image={entity.primary_image_id} alt={`Imagem principal de ${entity.name}`} />
             : <Icon aria-hidden="true" size={24} strokeWidth={1.5} />}

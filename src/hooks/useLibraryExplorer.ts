@@ -1,7 +1,5 @@
-"use client";
-
 import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "react-router";
 import { useLibraryDisplay } from "@/hooks/useLibraryDisplay";
 import { libraryCollections, libraryEntries, libraryScope, filterLibraryEntries } from "@/utils/libraryExplorer";
 import type { Book } from "@/types/book";
@@ -11,7 +9,7 @@ import type { LibrarySort, LibraryTypeFilter } from "@/types/library";
 import { libraryTypeEntries, libraryTypeIsAvailable } from "@/utils/libraryTypeFilter";
 
 export function useLibraryExplorer(books: Book[], series: BookSeries[], universes: Universe[]) {
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   const display = useLibraryDisplay();
   const [searchQuery, setSearchQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState("");

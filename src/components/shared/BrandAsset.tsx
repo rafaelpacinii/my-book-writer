@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 type BrandVariant = "horizontal" | "stacked" | "symbol" | "micro";
 
 interface Props {
@@ -20,9 +18,9 @@ export function BrandAsset({ variant = "symbol", className = "" }: Props) {
     <span role="img" aria-label="My Book Writer" data-brand={variant}
       className={`brand-asset brand-${variant} ${className}`}
     >
-      <Image src={`/brand/${asset.file}-${asset.light}.svg`} width={asset.width} height={asset.height}
+      <img src={`/brand/${asset.file}-${asset.light}.svg`} width={asset.width} height={asset.height}
         alt="" aria-hidden="true" className="brand-light" loading="eager" />
-      <Image src={`/brand/${asset.file}-${asset.dark}.svg`} width={asset.width} height={asset.height}
+      <img src={`/brand/${asset.file}-${asset.dark}.svg`} width={asset.width} height={asset.height}
         alt="" aria-hidden="true" className="brand-dark" loading="eager" />
     </span>
   );

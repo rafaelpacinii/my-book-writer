@@ -8,8 +8,8 @@ import subprocess
 
 SCOPES = ('governance', 'frontend', 'native', 'browser')
 FRONTEND_CONFIG = {
-    'package.json', 'package-lock.json', 'next-env.d.ts', 'next.config.ts',
-    'tsconfig.json', 'eslint.config.mjs', 'postcss.config.mjs',
+    'package.json', 'package-lock.json', 'index.html', 'vite.config.ts',
+    'tsconfig.json', 'tsconfig.node.json', 'eslint.config.mjs',
     'playwright.config.ts', 'vitest.config.ts',
 }
 SHARED_PREFIXES = (

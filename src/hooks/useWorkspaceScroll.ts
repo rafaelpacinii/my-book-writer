@@ -1,10 +1,8 @@
-"use client";
-
 import { useLayoutEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 
 export function useWorkspaceScroll() {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0, behavior: "instant" });

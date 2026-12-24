@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { BookOpen, Maximize2 } from "lucide-react";
 import { EditorReviewButton } from "./EditorReviewButton";
 import { EditorHistoryButton } from "./EditorHistoryButton";
@@ -8,7 +8,7 @@ import styles from "./editorChrome.module.css";
 export function EditorSecondaryActions(props: EditorActionProps) {
   return (
     <>
-      <Link href={`/books/preview?bookId=${encodeURIComponent(props.bookId)}&chapterId=${encodeURIComponent(props.chapterId)}`}
+      <Link to={`/books/preview?bookId=${encodeURIComponent(props.bookId)}&chapterId=${encodeURIComponent(props.chapterId)}`}
         aria-label="Ver livro completo" title="Ver livro completo"
         className={`${styles.action} text-muted hover:bg-surface-hover hover:text-foreground`}
       >

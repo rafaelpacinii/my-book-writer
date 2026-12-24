@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ChapterSummary } from "@/types/chapter";
 
@@ -17,7 +17,7 @@ export function EditorNav({ bookId, prevChapter, nextChapter }: Props) {
       <div>
         {prevChapter ? (
           <Link
-            href={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(prevChapter.id)}`}
+            to={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(prevChapter.id)}`}
             className="inline-flex items-center gap-2 text-xs font-bold text-muted hover:text-foreground transition-colors group cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 text-muted group-hover:text-primary transition-colors" />
@@ -32,7 +32,7 @@ export function EditorNav({ bookId, prevChapter, nextChapter }: Props) {
       <div>
         {nextChapter ? (
           <Link
-            href={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(nextChapter.id)}`}
+            to={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(nextChapter.id)}`}
             className="inline-flex items-center gap-2 text-xs font-bold text-muted hover:text-foreground transition-colors group cursor-pointer text-right"
           >
             <div className="text-right">

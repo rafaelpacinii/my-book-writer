@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useRef, useState } from "react";
 import { MoreVertical } from "lucide-react";
 import { ChapterMenuItems } from "./ChapterMenuItems";

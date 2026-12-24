@@ -15,6 +15,7 @@ Para contribuir sem conhecer todo o código, siga esta ordem:
 | [TASK](../TASK.md) | Objetivo, decisões e evidências da tarefa corrente |
 | [Roadmap](ROADMAP.md) | Prioridades propostas e espelho manual de issues |
 | [ADR 0001](adr/0001-ai-governance-and-scoped-ci.md) | Decisão sobre governança e CI |
+| [ADR 0002](adr/0002-migrate-frontend-to-react-vite.md) | Migração do frontend de Next.js para React + Vite |
 
 Os contratos especializados abaixo continuam nos caminhos existentes. Documentos
 com cronograma por dia são histórico/especificação; não substituem o estado atual.
@@ -47,7 +48,7 @@ O My Book Writer foi projetado para oferecer independência da nuvem com desempe
 
 ```
 ┌──────────────────────────────────────┐
-│        Frontend (Next.js 16)         │ ───► Interface limpa, acessível e sem SSR em runtime
+│     Frontend (React 19 + Vite 8)     │ ───► SPA estática, acessível e compatível com CSP estrita
 └──────────────────┬───────────────────┘
                    │ IPC (Tauri v2 invoke)
 ┌──────────────────▼───────────────────┐
@@ -62,7 +63,7 @@ O My Book Writer foi projetado para oferecer independência da nuvem com desempe
 ### Princípios Chave:
 1. **Local-First & Soberania**: Todos os livros, capítulos, versões e configurações são salvos diretamente no dispositivo do usuário em banco SQLite com modo WAL (`Write-Ahead Logging`).
 2. **Separação de Responsabilidades**:
-   - `src/`: código de apresentação estritamente visual em React/Next.js. **Nunca acessa o SQLite ou o sistema de arquivos diretamente**.
+   - `src/`: código de apresentação estritamente visual em React/Vite. **Nunca acessa o SQLite ou o sistema de arquivos diretamente**.
    - `src-tauri/`: operações nativas, serviços de aplicação, repositórios SQLx e exportação PDF via Chromium headless.
 3. **Limite de 70 Linhas por Componente**: cada arquivo `.tsx` possui no máximo 70 linhas, incentivando a extração de hooks de comportamento e a componentização granular.
 

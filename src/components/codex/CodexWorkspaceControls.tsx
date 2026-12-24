@@ -10,7 +10,7 @@ export function CodexWorkspaceControls({ hub, listOpen, toggleList }: {
 }) {
   return (
     <div className={styles.toolbar}>
-      <LinkButton href={hub.context ? codexHref(hub.context, hub.kind) : "/codex"} variant="ghost">
+      <LinkButton to={hub.context ? codexHref(hub.context, hub.kind) : "/codex"} variant="ghost">
         <ArrowLeft size={16} aria-hidden="true" />Voltar ao Códice
       </LinkButton>
       <Button type="button" variant="outline" onClick={toggleList}

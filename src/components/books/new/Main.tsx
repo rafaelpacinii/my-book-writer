@@ -1,5 +1,3 @@
-"use client";
-
 import { Suspense } from "react";
 import { PageContent } from "@/components/shared/PageContent";
 import { ErrorState } from "@/components/shared/ErrorState";

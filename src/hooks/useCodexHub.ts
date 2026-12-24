@@ -1,7 +1,5 @@
-"use client";
-
 import { useContext, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { SheetNavigationContext } from "@/lib/codex/editing";
 import { useProfile } from "@/hooks/useProfile";
 import { useCodex, useCodexContexts } from "@/hooks/useCodex";
@@ -11,10 +9,12 @@ import { codexHref, codexSheetHref, codexKinds, contextKey, contextScope, filter
 import type { CodexKind, CodexScopeInput } from "@/types/codex";
 
 export function useCodexHub() {
-  const router = useRouter();
-  const navigate = useContext(SheetNavigationContext) ?? router.push;
-  const params = useSearchParams();
-  const selectedId = usePathname() === "/codex/sheet" ? params.get("entityId") : null;
+  const go = useNavigate();
+  const sheetNavigate = useContext(SheetNavigationContext);
+  const navigate = (href: string) => { if (sheetNavigate) sheetNavigate(href); else void go(href); };
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const selectedId = pathname === "/codex/sheet" ? params.get("entityId") : null;
   const profile = useProfile();
   const contexts = useCodexContexts(profile.profile?.id);
   const bookId = params.get("bookId");

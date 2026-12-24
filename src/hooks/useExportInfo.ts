@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
 import { getPdfExportInfo } from "@/lib/api/exports";
 import { exportError } from "@/utils/bookExport";

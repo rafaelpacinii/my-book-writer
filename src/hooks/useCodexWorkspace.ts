@@ -1,5 +1,3 @@
-"use client";
-
 import { useContext } from "react";
 import { CodexWorkspaceContext } from "@/lib/codex/workspace";
 

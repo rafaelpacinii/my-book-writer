@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useId, useState, type FocusEvent, type MouseEvent } from "react";
 import type { TooltipPosition } from "@/components/shared/SidebarTooltip";
 

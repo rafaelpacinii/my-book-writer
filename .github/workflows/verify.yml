@@ -106,7 +106,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
-      # Playwright starts the existing isolated static build, not next dev.
+      # Playwright starts the existing isolated static build, not vite dev.
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: always()

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PagedEditorProps } from "@/types/editor";
 import { getPhysicalPageDimensions } from "@/utils/bookPagination";

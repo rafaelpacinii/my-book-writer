@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import type { PreviewChapter } from "@/types/preview";
 import type { ChapterMarker } from "@/utils/previewPages";

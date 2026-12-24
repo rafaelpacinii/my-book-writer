@@ -32,12 +32,11 @@ export default defineConfig({
   webServer: externalURL ? undefined : {
     command: "node src/tests/run-static.mjs",
     env: {
-      MBW_NEXT_DIST_DIR: ".next/cache/ui-e2e",
+      MBW_STATIC_DIR: "dist-e2e",
       MBW_STATIC_PORT: "3100",
-      NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --require ./src/tests/offline-next.cjs`,
     },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 600_000,
+    timeout: 120_000,
   },
 });

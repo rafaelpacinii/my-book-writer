@@ -1,5 +1,3 @@
-"use client";
-
 import type { PagedEditorProps } from "@/types/editor";
 import { EditorPagedControls } from "./EditorPagedControls";
 import { EditorPagedPaper } from "./EditorPagedPaper";

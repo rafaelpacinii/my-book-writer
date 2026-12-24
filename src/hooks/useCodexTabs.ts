@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, type KeyboardEvent } from "react";
 import { codexKinds } from "@/utils/codexHub";
 import type { CodexKind } from "@/types/codex";

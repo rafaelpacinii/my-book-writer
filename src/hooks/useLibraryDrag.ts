@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState, type DragEvent } from "react";
 import type { LibraryDragSource, LibraryMoveTarget } from "@/types/library";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { MessageSquareDashed } from "lucide-react";
 import { ReviewCommentCard } from "@/components/books/editor/review/ReviewCommentCard";
 import type { ReviewController } from "@/components/books/editor/review/types";

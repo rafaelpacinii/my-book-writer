@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getReviewProgress, listReviewComments } from "@/lib/api/reviews";
 import { reviewError } from "@/utils/reviewState";

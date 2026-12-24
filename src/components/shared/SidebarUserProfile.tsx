@@ -1,5 +1,3 @@
-"use client";
-
 import { useProfileDialog } from "@/hooks/useProfileDialog";
 import { getInitials } from "@/utils/format";
 import { ProfileModal } from "@/components/shared/ProfileModal";

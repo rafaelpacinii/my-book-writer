@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type FormEvent } from "react";
 import type { LibraryCollection } from "@/types/library";
 import type { LibraryMove } from "@/hooks/useLibraryMove";

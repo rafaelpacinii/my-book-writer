@@ -1,5 +1,3 @@
-"use client";
-
 import { BookSectionPage, BookSectionColumns, BookSectionCard } from "@/components/books/shared/BookSectionPage";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { ExportReviewCard } from "@/components/books/export/ExportReviewCard";

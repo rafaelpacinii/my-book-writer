@@ -1,5 +1,3 @@
-"use client";
-
 import type { KeyboardEvent } from "react";
 
 export function useSectionTabNavigation<T extends string>(items: readonly { id: T }[], value: T, onChange: (value: T) => void) {

@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { PageContent } from "@/components/shared/PageContent";
 import { CodexHeader } from "@/components/codex/CodexHeader";

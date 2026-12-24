@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { useUniverses } from "@/hooks/useUniverses";
 import type { Universe } from "@/types/universe";

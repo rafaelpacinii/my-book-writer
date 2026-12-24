@@ -1,5 +1,3 @@
-"use client";
-
 import { EditorPagedNavigation } from "./EditorPagedNavigation";
 import { EditorPagedZoomControls } from "./EditorPagedZoomControls";
 

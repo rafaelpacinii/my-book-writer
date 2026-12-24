@@ -1,6 +1,3 @@
-"use client";
-
-import { Suspense } from "react";
 import { X } from "lucide-react";
 import { BrandAsset } from "@/components/shared/BrandAsset";
 import { WindowControls } from "@/components/shared/WindowControls";
@@ -21,9 +18,7 @@ export function AppTitleBar() {
           <span className="titlebar-title">My Book Writer</span>
           <TitleBarSidebarToggle />
           <TitleBarHistory />
-          <Suspense fallback={null}>
-            <TitleBarNav />
-          </Suspense>
+          <TitleBarNav />
         </div>
         <WindowControls {...controls} />
       </div>

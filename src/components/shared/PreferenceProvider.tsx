@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { useEditorPreferences } from "@/hooks/useEditorPreferences";
 import { useTheme } from "@/hooks/useTheme";

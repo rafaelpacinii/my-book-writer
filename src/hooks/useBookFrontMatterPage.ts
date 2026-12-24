@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
 import { listChapters } from "@/lib/api/chapters";
 import { useFrontMatter } from "@/hooks/useFrontMatter";
@@ -10,7 +8,7 @@ import { useFrontMatterForm } from "@/components/books/frontMatter/useFrontMatte
 import type { Book } from "@/types/book";
 
 export function useBookFrontMatterPage(bookId: string) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const fm = useFrontMatter(bookId);
   const { form, update, isDirty } = useFrontMatterForm(fm.data);
   const [book, setBook] = useState<Book | null>(null);
@@ -38,7 +36,7 @@ export function useBookFrontMatterPage(bookId: string) {
   const retry = () => { setAttempt((value) => value + 1); void fm.reload(); };
   const save = async () => {
     if (!form || fm.isSaving) return;
-    if (await fm.save(form)) router.push(href);
+    if (await fm.save(form)) void navigate(href);
   };
 
   return {

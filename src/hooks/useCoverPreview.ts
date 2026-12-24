@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type MouseEvent } from "react";
 
 export function useCoverPreview(coverUrl?: string | null, onCoverChange?: (dataUrl: string | null) => void) {

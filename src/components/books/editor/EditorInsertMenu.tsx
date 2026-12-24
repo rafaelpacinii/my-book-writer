@@ -1,5 +1,3 @@
-"use client";
-
 import { ChevronDown, Minus, Quote, Sparkles } from "lucide-react";
 import { useEditorInsertMenu } from "@/hooks/useEditorInsertMenu";
 import type { FormatAction } from "@/utils/textFormatting";

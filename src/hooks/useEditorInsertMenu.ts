@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import { useBookMenu } from "@/hooks/useBookMenu";
 import type { FormatAction } from "@/utils/textFormatting";

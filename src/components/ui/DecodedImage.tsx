@@ -1,5 +1,3 @@
-"use client";
-
 import { useDecodedImage } from "@/hooks/useDecodedImage";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
 import { Skeleton } from "@/components/ui/Skeleton";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { importCodexImage, updateCodexImage, deleteCodexImage } from "@/lib/api/codexGallery";
 import { readCodexFile } from "@/utils/codexImage";

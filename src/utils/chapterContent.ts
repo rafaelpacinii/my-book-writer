@@ -25,7 +25,7 @@ export function extractPlainText(htmlOrText: string): string {
   if (!htmlOrText) return "";
   if (!/<[a-z][\s\S]*>/i.test(htmlOrText)) return htmlOrText.trim();
   return htmlOrText
-    .replace(/<br\s*[\/]?>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>/gi, "\n\n")
     .replace(/<\/div>/gi, "\n")
     .replace(/<[^>]+>/g, "")

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useState } from "react";
 import type { CreateBookInput, UpdateBookInput } from "@/types/book";
 import { createBook, deleteBook, updateBook } from "@/lib/api/books";

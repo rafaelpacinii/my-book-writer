@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { checkpointChapterHistory, createChapterVersion, deleteChapterVersion, listChapterVersions, setChapterTrackChanges } from "@/lib/api/versions";
 import { historyError } from "@/utils/versionHistory";

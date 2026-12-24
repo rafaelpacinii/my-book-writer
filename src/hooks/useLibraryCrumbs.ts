@@ -1,5 +1,3 @@
-"use client";
-
 import { useProfile } from "@/hooks/useProfile";
 import { useSeries } from "@/hooks/useSeries";
 import { useUniverses } from "@/hooks/useUniverses";

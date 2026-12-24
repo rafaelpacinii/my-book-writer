@@ -9,7 +9,7 @@ export function LibraryEmpty() {
       </div>
       <h2 className="font-display text-[32px] leading-tight">Sua biblioteca começa aqui.</h2>
       <p className="mt-2 text-xs text-muted">Dê um nome à sua próxima história.</p>
-      <LinkButton href="/books/new" className="mt-6 !text-xs">Criar meu primeiro livro</LinkButton>
+      <LinkButton to="/books/new" className="mt-6 !text-xs">Criar meu primeiro livro</LinkButton>
     </section>
   );
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo } from "react";
 import { useProfile } from "@/hooks/useProfile";
 import { useBooks } from "@/hooks/useBooks";

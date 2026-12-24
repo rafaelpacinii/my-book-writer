@@ -1,7 +1,5 @@
-"use client";
-
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 import { VersionDrawerHeader } from "./VersionDrawerHeader";
 import { VersionDrawerBody } from "./VersionDrawerBody";
 import { useHistoryAction } from "@/hooks/useHistoryAction";
@@ -11,7 +9,7 @@ import type { VersionDrawerProps } from "./types";
 export function VersionDrawer(props: VersionDrawerProps) {
   const { isOpen, onClose, versions, onDeleteVersion, bookId, chapterId } = props;
   const navigation = useHistoryAction(chapterId);
-  const router = useRouter();
+  const navigate = useNavigate();
   const [versionToDelete, setVersionToDelete] = useState<{ id: string; versionNumber: number } | null>(null);
 
   if (!isOpen) return null;
@@ -20,7 +18,7 @@ export function VersionDrawer(props: VersionDrawerProps) {
     if (!bookId || !chapterId) return;
     void navigation.run(async () => {
       if (!await props.onBeforeNavigate()) throw new Error("Salve o rascunho antes de abrir a comparação.");
-      router.push(
+      void navigate(
         `/books/versions?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapterId)}&versionId=${encodeURIComponent(versionId)}`
       );
     });

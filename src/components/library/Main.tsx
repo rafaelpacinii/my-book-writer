@@ -1,5 +1,3 @@
-"use client";
-
 import { PageContent } from "@/components/shared/PageContent";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";

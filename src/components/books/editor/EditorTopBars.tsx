@@ -1,5 +1,3 @@
-"use client";
-
 import { EditorHeader } from "./EditorHeader";
 import { EditorHeaderActions } from "./EditorHeaderActions";
 import { EditorToolbar } from "./EditorToolbar";

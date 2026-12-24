@@ -34,9 +34,9 @@ python3 scripts/ci_scope.py docs/BUSINESS_RULES.md
 ```
 
 Comandos locais vêm de `.agents/project.toml`; não são opções nativas do Codex.
-Frontend faz typegen, tsc, lint, Vitest, check:ui e testes do driver. Rust faz fmt,
-check e testes de biblioteca com lockfile. Browser executa Playwright sobre a
-exportação estática isolada existente, com Chromium e Firefox. Fixtures browser
+Frontend faz tsc, lint, Vitest, check:ui, build estático Vite e testes do driver. Rust faz fmt,
+check e testes de biblioteca com lockfile. Browser executa Playwright sobre o
+bundle estático isolado (`dist-e2e`), com Chromium e Firefox. Fixtures browser
 não acessam o SQLite pessoal. Relatórios têm retenção de sete dias.
 
 O job **CI required** sempre avalia os resultados. Job selecionado com falha,

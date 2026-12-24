@@ -8,18 +8,20 @@ const routes = [
 ];
 
 for (const theme of ["light", "dark"]) {
-  test(`@ui ${theme} first paint preserves theme and collapsed sidebar before hydration`, async ({ page }) => {
+  test(`@ui ${theme} first paint preserves theme and collapsed sidebar before app bundle mounts`, async ({ page }) => {
     await page.addInitScript((theme) => {
       localStorage.setItem("mbw-theme-preference", theme);
       localStorage.setItem("mbw_sidebar_collapsed", "true");
     }, theme);
     let release!: () => void;
-    const hydration = new Promise<void>((resolve) => { release = resolve; });
-    await page.route(/\/_next\/static\/.*\.js/, async (route) => { await hydration; await route.fallback(); });
-    await page.goto("/home", { waitUntil: "commit" });
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const bundleReady = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(/\/assets\/.*\.js/, async (route) => { await bundleReady; await route.fallback(); });
+    try {
+      await page.goto("/home", { waitUntil: "commit" });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator("html")).toHaveAttribute("data-sidebar-collapsed", "true");
+    } finally { release(); }
     await expect(page.locator("[data-app-sidebar]")).toHaveCSS("width", "48px");
-    release();
     await expect(page.getByRole("button", { name: "Expandir menu" })).toBeVisible();
     await page.getByRole("button", { name: "Alternar tema" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme === "dark" ? "light" : "dark");

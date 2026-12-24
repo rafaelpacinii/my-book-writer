@@ -1,5 +1,3 @@
-"use client";
-
 import React, { ChangeEvent } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 

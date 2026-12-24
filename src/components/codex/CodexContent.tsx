@@ -15,7 +15,7 @@ function CatalogGuidance({ hub }: { hub: CodexHub }) {
   if (!hub.context || !scope) return (
     <CodexEmpty icon={BookOpen} title="Seu mundo começa com uma história"
       description="Crie um Livro ou Universo na Biblioteca para organizar suas fichas.">
-      <LinkButton href="/library">Ir para a Biblioteca</LinkButton>
+      <LinkButton to="/library">Ir para a Biblioteca</LinkButton>
     </CodexEmpty>
   );
   if (hub.visible.length === 0) return (

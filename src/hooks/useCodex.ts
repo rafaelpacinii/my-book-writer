@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { useResource } from "@/hooks/useResource";
 import { codexEntitiesResource, codexSheetResource, codexTemplatesResource, codexContextsResource,

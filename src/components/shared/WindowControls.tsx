@@ -1,5 +1,3 @@
-"use client";
-
 import { Copy, Minus, Square, X } from "lucide-react";
 import { useWindowControlTooltip } from "@/hooks/useWindowControlTooltip";
 import { SidebarTooltip } from "@/components/shared/SidebarTooltip";

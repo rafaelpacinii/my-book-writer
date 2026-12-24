@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useLocation, useSearchParams } from "react-router";
 import { useBookCrumbs } from "@/hooks/useBookCrumbs";
 import type { Book } from "@/types/book";
 import type { TitleBarCrumb } from "@/types/navigation";
@@ -23,8 +21,8 @@ const subPages: Record<string, string> = {
 };
 
 export function useTitleBarCrumbs(): TitleBarCrumb[] {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
   const codex = useCodexSheetPage(pathname === "/codex/sheet");
   const libraryCrumbs = useLibraryCrumbs(pathname === "/library", searchParams.get("seriesId"), searchParams.get("universeId"));
   const bookId = searchParams.get("bookId") ?? "";

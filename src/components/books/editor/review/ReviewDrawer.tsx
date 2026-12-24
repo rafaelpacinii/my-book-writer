@@ -1,5 +1,3 @@
-"use client";
-
 import { ReviewDrawerHeader } from "@/components/books/editor/review/ReviewDrawerHeader";
 import { ReviewProgressCard } from "@/components/books/editor/review/ReviewProgressCard";
 import { NewCommentForm } from "@/components/books/editor/review/NewCommentForm";

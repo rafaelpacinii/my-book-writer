@@ -1,5 +1,3 @@
-"use client";
-
 import { useCoverPreview } from "@/hooks/useCoverPreview";
 import { DecodedImage } from "@/components/ui/DecodedImage";
 import { X } from "lucide-react";

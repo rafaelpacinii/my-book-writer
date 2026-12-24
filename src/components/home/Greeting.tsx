@@ -1,5 +1,3 @@
-"use client";
-
 import { useProfile } from "@/hooks/useProfile";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
 import { Skeleton } from "@/components/ui/Skeleton";

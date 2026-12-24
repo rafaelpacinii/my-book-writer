@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import type { ComponentProps } from "react";
 import { buttonStyles, type ButtonVariant } from "@/components/ui/buttonStyles";
 

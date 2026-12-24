@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useRef } from "react";
 import { measurePagedContent } from "@/lib/editor/pagedLayout";
 import type { PageDimensions } from "@/utils/bookPagination";

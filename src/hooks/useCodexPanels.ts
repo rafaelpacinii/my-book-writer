@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useRef, useState } from "react";
 
 export function useCodexPanels(selectedId: string | null, catalogKey: string) {

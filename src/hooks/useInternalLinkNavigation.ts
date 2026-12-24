@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { HISTORY_NAVIGATION_EVENT } from "@/lib/navigation/requests";
 

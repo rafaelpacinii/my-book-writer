@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { ReviewCommentMenu } from "./ReviewCommentMenu";

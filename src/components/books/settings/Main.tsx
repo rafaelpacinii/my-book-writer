@@ -1,7 +1,5 @@
-"use client";
-
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { BookSectionPage } from "@/components/books/shared/BookSectionPage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SettingsHeader } from "./SettingsHeader";
@@ -34,7 +32,7 @@ export function Main({ bookId }: Props) {
       <BookSectionPage>
         <div className="pb-16 p-8 text-center bg-surface border border-border rounded-xl">
           <h2 className="font-serif text-2xl font-normal text-foreground">Livro não encontrado</h2>
-          <Link href="/library" className="text-sm font-bold text-primary mt-4 inline-block hover:underline">
+          <Link to="/library" className="text-sm font-bold text-primary mt-4 inline-block hover:underline">
             Voltar para a biblioteca
           </Link>
         </div>

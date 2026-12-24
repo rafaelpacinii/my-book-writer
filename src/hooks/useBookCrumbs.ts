@@ -1,5 +1,3 @@
-"use client";
-
 import { useSeries } from "@/hooks/useSeries";
 import { useUniverses } from "@/hooks/useUniverses";
 import { libraryAncestorCrumbs } from "@/utils/libraryBreadcrumbs";

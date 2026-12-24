@@ -1,5 +1,3 @@
-"use client";
-
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
 import { Skeleton } from "@/components/ui/Skeleton";

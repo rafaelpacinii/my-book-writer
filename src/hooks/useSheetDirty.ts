@@ -1,5 +1,3 @@
-"use client";
-
 import { useContext, useEffect } from "react";
 import { SheetDirtyContext } from "@/lib/codex/editing";
 

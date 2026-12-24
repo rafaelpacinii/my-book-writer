@@ -1,5 +1,3 @@
-"use client";
-
 import { BookSectionPage } from "@/components/books/shared/BookSectionPage";
 import { BookSectionHeader } from "@/components/books/shared/BookSectionHeader";
 import { ErrorState } from "@/components/shared/ErrorState";

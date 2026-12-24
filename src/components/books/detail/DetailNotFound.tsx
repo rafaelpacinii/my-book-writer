@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { PageContent } from "@/components/shared/PageContent";
 
 export function DetailNotFound() {
@@ -10,7 +10,7 @@ export function DetailNotFound() {
           Livro não encontrado
         </h2>
         <Link
-          href="/library"
+          to="/library"
           className="text-sm font-bold text-primary mt-4 inline-block hover:underline"
         >
           Voltar para a biblioteca

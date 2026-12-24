@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useId } from "react";
 import type { BookFormat, FontPreset } from "@/types/catalog";
 import { BookMarginInput } from "@/components/shared/BookMarginInput";

@@ -1,7 +1,5 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import { useWorkspaceScroll } from "@/hooks/useWorkspaceScroll";
 import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
 import { AppSidebar } from "@/components/shared/AppSidebar";
@@ -9,7 +7,8 @@ import { AppSidebar } from "@/components/shared/AppSidebar";
 export function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useWorkspaceScroll();
   const menu = useWorkspaceNavigation();
-  const isStudio = /^\/(books\/(editor|preview|versions)|library|codex(\/sheet)?)$/.test(usePathname());
+  const { pathname } = useLocation();
+  const isStudio = /^\/(books\/(editor|preview|versions)|library|codex(\/sheet)?)$/.test(pathname);
 
   return (
     <div className="workspace-shell flex overflow-hidden text-foreground">

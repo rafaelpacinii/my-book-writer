@@ -1,5 +1,3 @@
-"use client";
-
 import { Bold, Italic, Underline, Undo2, Redo2 } from "lucide-react";
 import type { FormatAction } from "@/utils/textFormatting";
 

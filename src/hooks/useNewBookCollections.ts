@@ -1,13 +1,11 @@
-"use client";
-
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "react-router";
 import { useSeries } from "@/hooks/useSeries";
 import { useUniverses } from "@/hooks/useUniverses";
 import { newBookCollectionInput } from "@/utils/newBookCollections";
 
 export function useNewBookCollections(profileId?: string) {
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   const seriesData = useSeries(profileId);
   const universeData = useUniverses(profileId);
   const [seriesId, setSeriesId] = useState(() => params.get("seriesId") ?? "");

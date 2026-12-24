@@ -1,5 +1,3 @@
-"use client";
-
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { useBookMenu } from "@/hooks/useBookMenu";
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { BookObject } from "@/components/shared/BookObject";
 import { formatLastEdited } from "@/utils/format";
@@ -11,7 +11,7 @@ export function LibraryRecentBookCard({ book }: { book: Book }) {
   return (
     <li className={styles.card}>
       <div className={styles.cover}><BookObject book={book} /></div>
-      <Link href={`/books/view?bookId=${encodeURIComponent(book.id)}`} aria-label={`Retomar ${book.title}`}
+      <Link to={`/books/view?bookId=${encodeURIComponent(book.id)}`} aria-label={`Retomar ${book.title}`}
         className={styles.link}>
         <span className={styles.title} title={book.title}>{book.title}</span>
         <span className={styles.author}>{book.author_name || "Autor"}</span>

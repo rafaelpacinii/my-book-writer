@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router";
 import type { LucideIcon } from "lucide-react";
 import { useSidebarTooltip } from "@/hooks/useSidebarTooltip";
 import { SidebarTooltip } from "@/components/shared/SidebarTooltip";
@@ -14,12 +11,12 @@ interface Props {
 }
 
 export function SidebarNavLink({ label, href, icon: Icon, onNavigate }: Props) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const tooltip = useSidebarTooltip();
 
   return (
     <>
-      <Link data-sidebar-item href={href} onClick={onNavigate} aria-label={label}
+      <Link data-sidebar-item to={href} onClick={onNavigate} aria-label={label}
         aria-current={pathname === href ? "page" : undefined}
         aria-describedby={tooltip.position ? tooltip.id : undefined}
         onMouseEnter={tooltip.show} onMouseLeave={tooltip.hide} onFocus={tooltip.show} onBlur={tooltip.hide}

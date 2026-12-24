@@ -1,5 +1,3 @@
-"use client";
-
 import { CodexContent } from "@/components/codex/CodexContent";
 import { useCodexWorkspace } from "@/hooks/useCodexWorkspace";
 import { ErrorState } from "@/components/shared/ErrorState";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useRef, useState, type ToggleEvent } from "react";
 
 export function useLibraryCreateMenu() {

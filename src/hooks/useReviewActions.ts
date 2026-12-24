@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { createReviewComment, deleteReviewComment, markReviewProgress, reopenReviewComment,
   resolveReviewComment, updateReviewComment } from "@/lib/api/reviews";

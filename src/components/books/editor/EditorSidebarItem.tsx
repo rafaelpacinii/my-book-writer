@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { GripVertical, Trash2 } from "lucide-react";
 import type { EditorSidebarItemProps } from "./editorSidebarTypes";

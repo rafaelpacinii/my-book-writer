@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useChapters } from "@/hooks/useChapters";
@@ -9,7 +7,7 @@ import type { Book } from "@/types/book";
 import type { ChapterSummary } from "@/types/chapter";
 
 export function useBookDetail(bookId: string) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [book, setBook] = useState<Book | null>(null);
   const [isBookLoading, setIsBookLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -50,7 +48,7 @@ export function useBookDetail(bookId: string) {
     customName?: string
   ) => {
     const chapter = await addChapter(title, type, customName);
-    router.push(
+    void navigate(
       `/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapter.id)}`
     );
   };

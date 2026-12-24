@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { useMobileNavigation } from "@/hooks/useMobileNavigation";
 import { WorkspaceNavigationContext } from "@/hooks/useWorkspaceNavigation";

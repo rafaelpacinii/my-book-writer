@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { ArrowUpRight, MapPin, Sparkles, UserRound } from "lucide-react";
 import { CodexImageView } from "@/components/codex/CodexImageView";
 import { codexLabels, codexSheetHref } from "@/utils/codexHub";
@@ -11,8 +11,8 @@ export function CodexCatalogCard({ entity, scope }: { entity: CodexEntity; scope
   const Icon = icons[entity.kind];
   return (
     <article data-codex-id={entity.id} className={styles.card}>
-      <Link href={codexSheetHref(scope, entity.id, entity.kind)} aria-label={`Ver ficha de ${entity.name}`}
-        className={styles.cardLink} scroll={false}>
+      <Link to={codexSheetHref(scope, entity.id, entity.kind)} aria-label={`Ver ficha de ${entity.name}`}
+        className={styles.cardLink}>
         <div className={styles.artwork} data-kind={entity.kind} data-image={Boolean(entity.primary_image_id)}>
           {entity.primary_image_id ? <CodexImageView scope={scope} entity={entity.id} image={entity.primary_image_id}
             alt={`Imagem principal de ${entity.name}`} /> : <>

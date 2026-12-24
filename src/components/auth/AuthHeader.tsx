@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { Moon, Sun } from "lucide-react";
 import { BrandAsset } from "@/components/shared/BrandAsset";

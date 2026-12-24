@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { Layers, Orbit } from "lucide-react";
 import { CollectionCover } from "@/components/library/CollectionCover";
 import { CollectionActions } from "@/components/library/CollectionActions";
@@ -30,7 +30,7 @@ export function CollectionCard({ entry, lib }: { entry: LibraryCollection; lib: 
           <Icon aria-hidden="true" className="h-3.5 w-3.5" />{label}
         </span>
         <h2 className="font-display text-[23px] leading-[1.12]">
-          <Link href={collectionHref(entry)} onClick={lib.handleClearFilters} draggable={false}
+          <Link to={collectionHref(entry)} onClick={lib.handleClearFilters} draggable={false}
             aria-label={`Abrir ${label.toLowerCase()} ${collection.name}`}
             className="line-clamp-2 wrap-anywhere hover:text-primary after:absolute after:inset-0 after:rounded-md after:content-['']">
             {collection.name}

@@ -1,9 +1,10 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 
-// Exercise the export used by Tauri, including route assets, without dev-only HMR.
-const build = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "build", "--webpack"], {
-  stdio: "inherit", env: process.env,
+// Exercise the Vite static bundle used by Tauri, without dev-only HMR.
+const build = spawn(process.execPath, [resolve("node_modules/vite/bin/vite.js"), "build"], {
+  stdio: "inherit",
+  env: process.env,
 });
 let active = build;
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => active.kill(signal));

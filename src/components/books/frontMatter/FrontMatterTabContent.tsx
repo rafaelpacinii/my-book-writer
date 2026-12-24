@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import type { SaveFrontMatterInput } from "@/types/frontMatter";
 import type { FrontMatterTab } from "@/components/books/frontMatter/frontMatterSections";

@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { ChapterReviewBadges } from "@/components/books/detail/ChapterReviewBadges";
 import type { useChapterReviewStatus } from "@/hooks/useChapterReviewStatus";

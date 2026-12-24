@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { Layers, Orbit } from "lucide-react";
 import { collectionHref } from "@/utils/libraryExplorer";
 import type { LibraryExplorerCrumb } from "@/utils/libraryBreadcrumbs";
@@ -23,7 +23,7 @@ export function LibraryCrumbMenu({ crumb, lib, onClose }: {
             const canDrop = Boolean(lib.move.dragging && lib.move.canMove(lib.move.dragging, target));
             return (
               <li key={`${item.kind}-${item.collection.id}`}>
-                <Link href={collectionHref(item)}
+                <Link to={collectionHref(item)}
                   aria-current={active ? "page" : undefined}
                   data-drop-ready={canDrop}
                   data-drop-active={lib.move.overId === item.collection.id}

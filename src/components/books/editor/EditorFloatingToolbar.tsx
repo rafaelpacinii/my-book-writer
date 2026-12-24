@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { Bold, Italic, MessageSquarePlus, Quote, Underline } from "lucide-react";
 import type { FormatAction } from "@/utils/textFormatting";

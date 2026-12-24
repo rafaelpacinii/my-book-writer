@@ -1,5 +1,3 @@
-"use client";
-
 import { ReviewDrawer } from "@/components/books/editor/review/ReviewDrawer";
 import type { ReviewController } from "@/components/books/editor/review/types";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { Modal } from "@/components/ui/Modal";
 import { useEditorLayoutSettings } from "@/hooks/useEditorLayoutSettings";
 import { EditorSettingsFields } from "./EditorSettingsFields";

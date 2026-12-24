@@ -1,7 +1,5 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { getBookById, updateBook } from "@/lib/api/books";
 import { useCatalog } from "@/hooks/useCatalog";
 import {
@@ -30,7 +28,7 @@ import type { Chapter, ChapterSummary } from "@/types/chapter";
 export type SaveStatus = "saved" | "saving" | "unsaved" | "error";
 
 export function useChapterEditor(bookId: string, chapterId: string) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { formats, fonts } = useCatalog();
   const { preferences } = useEditorPreferences();
   const [book, setBook] = useState<Book | null>(null);
@@ -200,12 +198,12 @@ export function useChapterEditor(bookId: string, chapterId: string) {
     setIsOpeningExport(true);
     try {
       if (await saveNow()) {
-        router.push(`/books/export?bookId=${encodeURIComponent(bookId)}`);
+        void navigate(`/books/export?bookId=${encodeURIComponent(bookId)}`);
       }
     } finally {
       setIsOpeningExport(false);
     }
-  }, [bookId, router, saveNow]);
+  }, [bookId, navigate, saveNow]);
 
   // Auto-save com debounce configurável
   useEffect(() => {
@@ -257,9 +255,9 @@ export function useChapterEditor(bookId: string, chapterId: string) {
     async (targetChapterId: string) => {
       if (targetChapterId === chapterId) return;
       if (!await saveNow()) return;
-      router.push(`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(targetChapterId)}`);
+      void navigate(`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(targetChapterId)}`);
     },
-    [chapterId, bookId, saveNow, router],
+    [chapterId, bookId, saveNow, navigate],
   );
 
   const handleQuickCreateChapter = useCallback(
@@ -273,9 +271,9 @@ export function useChapterEditor(bookId: string, chapterId: string) {
       });
       setIsNewChapterModalOpen(false);
       setIsDrawerOpen(false);
-      router.push(`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(created.id)}`);
+      void navigate(`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(created.id)}`);
     },
-    [bookId, saveNow, router, setIsDrawerOpen],
+    [bookId, saveNow, navigate, setIsDrawerOpen],
   );
 
   const requestDeleteChapter = useCallback((chap: ChapterSummary) => {
@@ -290,7 +288,7 @@ export function useChapterEditor(bookId: string, chapterId: string) {
       await deleteChapter(targetId);
       setIsDeleteModalOpen(false);
       if (targetId === chapterId) {
-        router.push(`/books/view?bookId=${encodeURIComponent(bookId)}`);
+        void navigate(`/books/view?bookId=${encodeURIComponent(bookId)}`);
       } else {
         setChapters((prev) => prev.filter((c) => c.id !== targetId));
       }

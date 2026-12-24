@@ -1,16 +1,14 @@
-"use client";
-
 import { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import { useInternalLinkNavigation } from "@/hooks/useInternalLinkNavigation";
 
 export function useUnsavedNavigation(isDirty: boolean, fallbackHref: string) {
-  const router = useRouter();
+  const go = useNavigate();
   const [destination, setDestination] = useState<{ proceed: () => void } | null>(null);
-  const requestNavigation = useCallback((href: string, proceed = () => router.push(href)) => {
+  const requestNavigation = useCallback((href: string, proceed = () => { void go(href); }) => {
     if (isDirty) setDestination({ proceed });
     else proceed();
-  }, [isDirty, router]);
+  }, [isDirty, go]);
   useInternalLinkNavigation(isDirty, requestNavigation);
 
   return {
@@ -19,7 +17,7 @@ export function useUnsavedNavigation(isDirty: boolean, fallbackHref: string) {
     close: () => setDestination(null),
     cancel: () => requestNavigation(fallbackHref),
     confirm: () => {
-      const proceed = destination?.proceed ?? (() => router.push(fallbackHref));
+      const proceed = destination?.proceed ?? (() => { void go(fallbackHref); });
       setDestination(null);
       proceed();
     },

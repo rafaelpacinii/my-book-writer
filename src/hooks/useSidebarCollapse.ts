@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "mbw_sidebar_collapsed";

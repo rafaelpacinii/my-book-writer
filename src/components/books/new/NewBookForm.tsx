@@ -30,7 +30,7 @@ export function NewBookForm({ form }: { form: ReturnType<typeof useNewBookForm> 
           <CoverPreview coverUrl={form.coverUrl} onCoverChange={form.setCoverUrl} />
         </div>
       </fieldset>
-      <NewBookFooter onCancel={() => form.router.push("/library")} isSubmitting={form.isSubmitting} />
+      <NewBookFooter onCancel={form.cancel} isSubmitting={form.isSubmitting} />
     </form>
   );
 }

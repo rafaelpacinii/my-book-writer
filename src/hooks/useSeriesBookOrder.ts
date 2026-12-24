@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type DragEvent } from "react";
 import type { Book } from "@/types/book";
 import { moveSeriesBook } from "@/utils/librarySeries";

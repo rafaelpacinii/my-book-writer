@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { saveCodexStructure } from "@/lib/api/codex";
 import { useSheetDirty } from "@/hooks/useSheetDirty";

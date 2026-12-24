@@ -1,5 +1,3 @@
-"use client";
-
 import { useReviewData } from "@/hooks/useReviewData";
 import { reviewState } from "@/utils/reviewState";
 

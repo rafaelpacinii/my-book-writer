@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { Plus, X } from "lucide-react";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
@@ -16,7 +16,7 @@ export function ReferenceField({ field, scope, entity, disabled, change }: Field
       <ul className="space-y-2" aria-label={`Vínculos de ${field.label}`}>
         {links.selected.map(({ id, entity: target }) => (
           <li key={id} className="flex min-w-0 items-center justify-between gap-2 rounded-md bg-primary-soft px-3 py-2 text-sm text-foreground">
-            {target ? <Link className="min-w-0 break-words underline" href={codexSheetHref(scope, id)}>{target.name}</Link>
+            {target ? <Link className="min-w-0 break-words underline" to={codexSheetHref(scope, id)}>{target.name}</Link>
               : <span className="text-muted">Ficha indisponível</span>}
             {!disabled && <button type="button" aria-label={`Remover vínculo com ${target?.name ?? "ficha indisponível"}`}
               onClick={() => links.remove(id)} className="shrink-0 rounded-md p-2"><X size={14} aria-hidden="true" /></button>}
