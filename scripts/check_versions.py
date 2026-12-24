@@ -28,13 +28,16 @@ def versions(root=ROOT):
     }
 
 
+SEMVER_RE = r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?'
+
+
 def validate(values, tag=None):
     unique = set(values.values())
     if len(unique) != 1:
         raise ValueError(f'Application versions differ: {values}')
     version = next(iter(unique))
-    if not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', version):
-        raise ValueError(f'Expected a stable MAJOR.MINOR.PATCH version: {version}')
+    if not re.fullmatch(SEMVER_RE, version):
+        raise ValueError(f'Expected a valid SemVer version (e.g. 0.2.0 or 0.2.0-beta.1): {version}')
     if tag is not None and tag != f'v{version}':
         raise ValueError(f'Tag {tag} does not match v{version}')
     return version

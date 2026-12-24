@@ -1,8 +1,7 @@
 # Estado do sistema
 
-Inspeção de código: **24/12/2026**. Versão declarada nos manifests: **0.1.0**;
-isso não comprova uma release publicada. Evidência desta tarefa fica em
-[TASK.md](../TASK.md); resultados históricos não substituem validação atual.
+Inspeção de código: **24/12/2026**. Versão declarada nos manifests: **0.2.0-beta.1**;
+evidência desta tarefa fica em [TASK.md](../TASK.md); resultados históricos não substituem validação atual.
 
 ## Mapa para contribuição
 

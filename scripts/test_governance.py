@@ -11,7 +11,7 @@ from check_versions import validate, versions
 
 class GovernanceTests(unittest.TestCase):
     def test_real_manifest_alignment(self):
-        self.assertRegex(validate(versions()), r'^\d+\.\d+\.\d+$')
+        self.assertRegex(validate(versions()), r'^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')
 
     def test_mismatched_release_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -19,9 +19,10 @@ class GovernanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate({'npm': '0.1.0'}, 'v0.2.0')
         self.assertEqual(validate({'npm': '0.1.0'}, 'v0.1.0'), '0.1.0')
+        self.assertEqual(validate({'npm': '0.2.0-beta.1'}, 'v0.2.0-beta.1'), '0.2.0-beta.1')
 
     def test_bad_versions_are_rejected(self):
-        for value in ['01.0.0', '1.0', 'one', '1.0.0;echo unsafe']:
+        for value in ['01.0.0', '1.0', 'one', '1.0.0-', '1.0.0-01', '1.0.0;echo unsafe']:
             with self.assertRaises(ValueError):
                 validate({'version': value})
 
