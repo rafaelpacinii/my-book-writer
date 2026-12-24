@@ -1,15 +1,26 @@
+import json
 from pathlib import Path
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
 from ai_checks import commands_for, verify
 from check_governance import link_errors
-from check_versions import validate, versions
+from check_versions import ROOT, validate, versions
 
 
 class GovernanceTests(unittest.TestCase):
+    def test_locked_tauri_api_matches_native_major_minor(self):
+        # The desktop CLI enforces this even when Rust and frontend pass separately.
+        npm = json.loads((ROOT / 'package-lock.json').read_text())
+        cargo = tomllib.loads((ROOT / 'src-tauri/Cargo.lock').read_text())
+        api = npm['packages']['node_modules/@tauri-apps/api']['version']
+        native, = [pkg['version'] for pkg in cargo['package'] if pkg['name'] == 'tauri']
+        self.assertEqual(api.split('.')[:2], native.split('.')[:2],
+                         f'Align @tauri-apps/api {api} and tauri {native} before merging')
+
     def test_real_manifest_alignment(self):
         self.assertRegex(validate(versions()), r'^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')
 

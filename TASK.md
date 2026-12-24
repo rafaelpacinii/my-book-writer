@@ -1,3 +1,20 @@
+# Compatibilidade do Tauri 2.13
+
+Após o PR #124, a CLI bloqueou o build desktop com a API JavaScript 2.13.0
+e o crate tauri 2.12.5. Objetivo e aceite — manter a API, alinhar o Rust
+à mesma série e verificar o executável. Branch `fix/align-tauri-2-13`.
+
+- Cargo.toml fixa a série ~2.13.1. Cargo.lock resolve o plugin de diálogo
+  2.9.0 para compatibilidade com GTK 0.19. Sem mudança de IPC ou dados.
+- O teste de governança compara as versões resolvidas nos lockfiles.
+  Falhou com a combinação anterior e passou com a correção.
+- Verificações locais por escopo com scripts/ai_checks.py aprovadas.
+  Governança 26, Vitest 114, Rust 84 aprovados e 4 ignorados.
+  `npm run tauri -- build --debug --no-bundle` gerou o executável Linux
+  com Chromium preparado. Instalador e Windows/WebView2 não testados.
+
+---
+
 # Fase 3 — Sistema de design editorial
 
 Base em develop após o [PR 128](https://github.com/rafaelpacinii/my-book-writer/pull/128)
