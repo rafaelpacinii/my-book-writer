@@ -8,6 +8,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     'AGENTS.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'TASK.md',
+    'PRODUCT.md', 'DESIGN.md', 'docs/frontend-design.md', 'docs/ui-quality.md',
     'docs/README.md', 'docs/ai-governance.md', 'docs/BUSINESS_RULES.md',
     'docs/CONVENTIONS.md', 'docs/SYSTEM_STATE.md', 'docs/ROADMAP.md',
     'docs/development/workflow.md', 'docs/development/ci-cd.md',
@@ -16,7 +17,7 @@ REQUIRED = (
     '.agents/rules/frontend.md', '.agents/rules/tauri-rust.md',
     '.agents/rules/governance.md',
 )
-SKILLS = ('mbw-feature', 'mbw-frontend', 'mbw-native', 'mbw-migration', 'mbw-export', 'mbw-release', 'mbw-pr')
+SKILLS = ('mbw-feature', 'mbw-design', 'mbw-frontend', 'mbw-native', 'mbw-migration', 'mbw-export', 'mbw-release', 'mbw-pr')
 
 
 def link_errors(file, text, root):

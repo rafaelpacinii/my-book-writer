@@ -42,7 +42,7 @@ Capas personalizadas mantêm a imagem importada; capas automáticas usam uma var
 
 Na lateral atual, os quatro tipos permanecem visíveis em qualquer escopo, com as opções incompatíveis desabilitadas e a seleção normalizada para Todos quando necessário. Os atalhos de retomada ficam abaixo dos filtros: até três livros por `updated_at` do perfil/Universo/Série aberto, independentes da busca e ordenação do catálogo. Reutilizam as capas reais/automáticas e mantêm o retry da imagem separado do link do livro. `libraryRecentBooks.spec.ts` cobre ordem, escopo, posições estáveis, teclado, temas, janelas estreitas e recuperação de capa; as regras estão registradas em [Desenvolvimento do frontend](frontend-design.md).
 
-A Biblioteca reúne busca, tipo, formato, ordenação, agrupamento e limpeza na lateral local de 360 px. O tipo ocupa uma única linha no topo; os títulos dos grupos acompanham a tipografia dos labels dos filtros. A árvore mostra Universo → Série → Livro com indentação progressiva, espaço fixo para setas e arraste para definir o pai; “Livros avulsos” permite retirar os vínculos. Não há seção “Coleções” nem link “Todo o acervo”. O catálogo mantém “Seu acervo (x itens)” e grade/lista no topo, contando somente resultados reais. Os três escopos usam PageHeader, preservando edição direta. `libraryNavigation.spec.ts`, `libraryCreationPanel.spec.ts` e `librarySidebarMove.spec.ts` cobrem hierarquia, criação, contagem, filtros, destinos, falha recuperável e janelas estreitas nos dois navegadores.
+A Biblioteca mantém tipo, busca, formato, ordenação e limpeza na lateral local com retomada. A navegação entre Universo, Série e livros ocorre pelo catálogo e pelo caminho contextual. A árvore anterior foi removida. Verificar filtros, criação contextual, contagem, grade/lista e janelas estreitas também no Códice. Conferir se um resultado real fica identificável sem rolar em 800 × 600 e registrar limitações observadas.
 
 - **Barra de título:** a barra de 48 px substitui a decoração do sistema no Tauri e acompanha os temas claro, escuro e sistema desde a primeira pintura. A ordem é logotipo (16 px), nome do aplicativo, abrir/recolher menu, Voltar, Avançar e caminho contextual. A marca permanece visual, sem link, integrada à região de arraste. O controle do menu fica somente na barra, inclusive ao abrir a gaveta em telas pequenas; o nome do aplicativo é ocultado quando necessário para reservar espaço aos controles. A região livre permite arrastar e maximizar/restaurar a janela. Os botões nativos mantêm nomes acessíveis. Conteúdo, gaveta e diálogos respeitam a altura reservada. No navegador, os controles de janela ficam ocultos.
 - **Histórico:** Voltar e Avançar percorrem as entradas reais da aplicação, incluindo mudanças de coleção por query string, sem criar entradas extras ao confirmar a saída. Ficam desabilitados quando não existe um destino conhecido naquela direção. O estado é preservado ao recarregar a página e uma nova navegação substitui o ramo de avanço. Os formulários continuam pedindo confirmação para descartar alterações e o editor salva antes de navegar pelos botões.
@@ -59,7 +59,7 @@ A Biblioteca reúne busca, tipo, formato, ordenação, agrupamento e limpeza na 
 
 O contrato de lista permanentemente aberta foi substituído pelo catálogo visual aprovado. `/codex` apresenta filtros locais e catálogo grade/lista com criação na primeira posição e contagem apenas de fichas reais. `/codex/sheet` usa o nome como título principal e abre “Ver fichas” sob demanda. Categorias, campos e modelos usam menus contextuais; salvamentos permanecem explícitos. A ficha não é desmontada ao abrir/recolher a lista; rascunhos continuam protegidos nas trocas de contexto, tipo, entidade e saída. Imagens sem conteúdo ocupam menos altura, sem criar estatísticas ou funcionalidades fictícias.
 
-`codexCatalog.spec.ts` cobre retorno ao catálogo com busca/exibição/rolagem, histórico, preservação de rascunhos, foco/Escape dos menus e a matriz claro/escuro em 320×600, 390, 800, 1440 e 2560 px, incluindo menu global expandido. `codexSheet.spec.ts` verifica que o movimento de imagens é curto, reversível e desativado com movimento reduzido. `codexStructure.spec.ts` exercita edição, reordenação e remoção pelos menus com persistência e foco no primeiro item habilitado. Os cenários anteriores continuam verificando criação, modelos, campos, galeria, consulta de arquivados e falhas recuperáveis. Revisar as capturas afetadas antes de aceitar novas referências. `/codex/editor` permanece reservado ao roadmap.
+`codexCatalog.spec.ts` cobre retorno ao catálogo com busca/exibição/rolagem, histórico, preservação de rascunhos, foco/Escape dos menus e a matriz claro/escuro em 320×600, 390, 800, 1440 e 2560 px, incluindo menu global expandido. `codexSheet.spec.ts` verifica que o movimento de imagens é curto, reversível e desativado com movimento reduzido. `codexStructure.spec.ts` exercita edição, reordenação e remoção pelos menus com persistência e foco no primeiro item habilitado. Os cenários anteriores continuam verificando criação, modelos, campos, galeria, consulta de arquivados e falhas recuperáveis. Revisar as capturas afetadas antes de aceitar novas referências. `phases34Worldbuilding.spec.ts` cobre o editor narrativo, versões, consulta rápida, trama, metas e cronologia.
 
 ## Dados, invalidação e imagens
 
@@ -69,13 +69,11 @@ Toda nova operação que modifique esses dados deve publicar a mudança correspo
 
 As capas são identificadas por livro + asset imutável. Uma nova capa cria um novo recurso; salvar uma capa não deve apagar as capas dos outros livros. Reter até 32 recursos de imagens quando não estiverem observados; imagens atualmente montadas permanecem disponíveis. Não colocar dados de livros nem imagens base64 em logs.
 
-## Next.js versus Vite
+## Prévia e aplicativo desktop
 
-**Decisão:** manter Next.js nesta entrega. Os problemas encontrados estão ligados à montagem, estados, decodificação e estilos, sem evidência de um bloqueio do framework. Next gera os arquivos estáticos consumidos pelo Tauri; trocar o bundler não troca o WebView2 do Windows nem estabelece automaticamente padrões de UI.
-
-Reabrir a decisão somente com: reprodução mínima usando os mesmos componentes/dados/WebView2; falha ligada ao ciclo de vida ou à saída do Next; tentativa de correção localizada; reprodução equivalente em Vite sem a falha; custo e riscos da migração registrados em um plano separado. Não migrar o motor de edição sem evidência de uma limitação estrutural própria.
-
-Referências: [preferências antes da hidratação](https://nextjs.org/docs/app/guides/preventing-flash-before-hydration), [exportação estática](https://nextjs.org/docs/app/guides/static-exports), [WebViews do Tauri](https://v2.tauri.app/reference/webview-versions/), [contraste WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum), [WebDriver no Tauri](https://v2.tauri.app/develop/tests/webdriver/manual-setup/).
+A [migração para React e Vite](adr/0002-migrate-frontend-to-react-vite.md) foi concluída.
+A prévia exercita o bundle estático. Validar o comportamento de janelas, escala e
+persistência também no Tauri com WebView2.
 
 ## Validação e CI
 
@@ -108,9 +106,9 @@ Para comparar a exportação final, iniciar `npm run preview:static` e executar,
 MBW_EDITOR_TEST_URL=http://127.0.0.1:3100 npm run test:e2e
 ```
 
-A suíte padrão compila e serve a exportação estática. Isso testa o formato entregue ao Tauri. No Next 16.3.5, observou-se no modo dev um erro de HMR anterior à inicialização do router durante compilações frias, reproduzido também no código anterior. A fixture continua falhando em qualquer pageerror: nenhum erro de aplicação é filtrado. Para investigar o servidor dev, iniciar npm run dev separadamente e informar sua URL por MBW_EDITOR_TEST_URL.
+A suíte padrão compila e serve a exportação estática. Isso testa o formato entregue ao Tauri. A fixture registra erros da página. Para investigar o servidor de desenvolvimento, iniciar `npm run dev` separadamente e informar sua URL por `MBW_EDITOR_TEST_URL`.
 
-O preload offline dos testes interrompe apenas a consulta de versão do Next ao registry; não substitui dados nem APIs do aplicativo. A detecção de classes Tailwind limita-se ao src de produção, conforme [a configuração oficial de fontes](https://tailwindcss.com/docs/detecting-classes-in-source-files), evitando examinar protótipos e artifacts.
+A detecção de classes Tailwind limita-se ao src de produção, conforme [a configuração oficial de fontes](https://tailwindcss.com/docs/detecting-classes-in-source-files), evitando examinar protótipos e artifacts.
 
 As referências visuais pertencem ao Chromium/Linux com as fontes locais. As capturas fixam relógio, idioma pt-BR e fuso America/Sao_Paulo para não mudar conforme o dia ou o ambiente de CI. Atualizar somente quando a mudança for intencional, inspecionando cada diferença:
 

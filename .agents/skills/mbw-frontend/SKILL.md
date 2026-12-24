@@ -5,6 +5,9 @@ description: "Implementar ou corrigir React, hooks e clientes IPC do My Book Wri
 
 # mbw-frontend
 
+Para mudanças visuais ou de fluxo, aplique [mbw-design](../mbw-design/SKILL.md)
+antes de implementar. Compare a tela com outra da mesma família e preserve a moldura global.
+
 Leia [regras frontend](../../../src/AGENTS.md),
 [design](../../../docs/frontend-design.md) e [qualidade](../../../docs/ui-quality.md).
 Reutilize direção visual já aprovada; siga o processo de referências somente
