@@ -1,3 +1,4 @@
+pub mod documents;
 pub mod entities;
 pub mod gallery;
 pub mod scopes;

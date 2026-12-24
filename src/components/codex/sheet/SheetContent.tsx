@@ -2,6 +2,7 @@ import { Archive } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Gallery } from "@/components/codex/sheet/Gallery";
 import { IdentityForm } from "@/components/codex/sheet/IdentityForm";
+import { EntityAppearancesCard } from "@/components/codex/sheet/EntityAppearancesCard";
 import { SheetFields } from "@/components/codex/sheet/SheetFields";
 import styles from "@/components/codex/codexWorkspace.module.css";
 import { codexLabels } from "@/utils/codexHub";
@@ -22,6 +23,7 @@ export function SheetContent({ sheet, scope, archived }: {
         <div className="flex min-w-0 flex-col gap-6">
           <Gallery sheet={sheet} scope={scope} archived={archived} />
           <IdentityForm scope={scope} entity={sheet.entity} archived={archived} />
+          <EntityAppearancesCard scope={scope} entityId={sheet.entity.id} />
         </div>
         <SheetFields sheet={sheet} scope={scope} archived={archived} />
       </div>

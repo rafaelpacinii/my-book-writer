@@ -4,7 +4,7 @@ import { EditorToolbar } from "./EditorToolbar";
 import type { MainEditorState } from "./mainTypes";
 
 export function EditorTopBars({ state, bookId }: { state: MainEditorState; bookId: string }) {
-  const { ed, rev, ver, isReviewOpen, setIsReviewOpen, isVersionOpen, setIsVersionOpen } = state;
+  const { ed, rev, ver, isReviewOpen, setIsReviewOpen, isVersionOpen, setIsVersionOpen, isCodexOpen, setIsCodexOpen } = state;
   if (ed.isFocusMode) return null;
 
   return (
@@ -20,6 +20,7 @@ export function EditorTopBars({ state, bookId }: { state: MainEditorState; bookI
         openCommentsCount={rev.openCommentsCount} needsRecheck={rev.needsRecheck}
         isVersionOpen={isVersionOpen} onToggleVersion={() => setIsVersionOpen(!isVersionOpen)}
         versionsCount={ver.versions.length}
+        isCodexOpen={isCodexOpen} onToggleCodex={() => setIsCodexOpen(!isCodexOpen)}
       />
     </EditorHeader>
   );

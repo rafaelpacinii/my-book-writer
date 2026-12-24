@@ -11,6 +11,7 @@ pub mod profile_repository;
 pub mod review_repository;
 pub mod series_repository;
 pub mod universe_repository;
+pub mod worldbuilding_repository;
 
 #[cfg(test)]
 mod series_universe_tests;

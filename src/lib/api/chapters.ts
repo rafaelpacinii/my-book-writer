@@ -2,6 +2,7 @@ import { storeChapterWithReview } from "@/lib/api/browserReviews";
 import { browserCheckpoint } from "@/lib/api/browserHistory";
 import { getStoredBooks, saveStoredBooks } from "@/lib/api/books";
 import { publishDataChange } from "@/lib/data/changes";
+import { browserRecordChapterWords } from "@/lib/worldbuilding/browser";
 import { invoke } from "@tauri-apps/api/core";
 import type { Chapter, ChapterSummary, CreateChapterInput } from "@/types/chapter";
 
@@ -140,12 +141,14 @@ async function persistChapterContent(
     if (list[idx].content_revision !== expectedRevision) {
       throw new Error("Conflito de concorrência: versão do capítulo foi modificada.");
     }
+    const previousJson = list[idx].content_json;
     const updated: Chapter = {
       ...list[idx],
       content_json: contentJson,
       content_revision: expectedRevision + 1,
       updated_at: new Date().toISOString(),
     };
+    browserRecordChapterWords(updated.book_id, previousJson, contentJson);
     browserCheckpoint(updated);
     storeChapterWithReview(updated, list);
     return updated;

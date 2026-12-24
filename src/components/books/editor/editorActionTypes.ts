@@ -10,4 +10,6 @@ export interface EditorActionProps {
   isVersionOpen: boolean;
   onToggleVersion: () => void;
   versionsCount: number;
+  isCodexOpen: boolean;
+  onToggleCodex: () => void;
 }

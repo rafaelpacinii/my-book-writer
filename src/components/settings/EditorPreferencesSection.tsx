@@ -1,5 +1,6 @@
 import React from "react";
 import { ThemePreferencesCard } from "@/components/settings/ThemePreferencesCard";
+import { WritingGoalsSettingsCard } from "@/components/settings/WritingGoalsSettingsCard";
 import type { EditorPreferences } from "@/types/settings";
 
 interface Props {
@@ -19,6 +20,7 @@ export function EditorPreferencesSection({ preferences, onToggleAutosave, onInte
   return (
     <div className="flex flex-col gap-6 w-full select-none">
       <ThemePreferencesCard />
+      <WritingGoalsSettingsCard />
 
       <div className="p-5 rounded-xl border border-border bg-surface flex flex-col gap-4">
         <div className="flex items-center justify-between">

@@ -117,16 +117,19 @@ Cada etapa diária entrega uma fatia funcional completa, validada por testes aut
 
 ### Fase 3 — Dossiê Narrativo com Histórico de Versões
 
-- [ ] **Dia 8 — Editor de Documento Narrativo do Códice (`/codex/editor`)**
-  * Tipo de campo que redireciona para o editor focado (mesma experiência de escrita de capítulos, sem barra lateral de capítulos, exportação, visualização, revisão ou modo paginado).
-* [ ] **Dia 9 — Histórico de Versões para Documentos do Códice**
-  * Criação automática e manual de snapshots, visualização de diff e restauração de versões nos documentos longos de personagens e lugares.
+- [x] **Dia 8 — Editor de Documento Narrativo do Códice (`/codex/editor`)** *(Concluído)*
+  * Migration `20261224010000_create_codex_documents.sql`, serviços/repositórios/comandos Rust, fallback browser localStorage e rota dedicada `/codex/editor` acessível diretamente pelo campo `document` na ficha (`/codex/sheet`), com barra de formatação focada, auto-save e controle de revisão (`content_revision`), sem barra lateral de capítulos, exportação, visualização, revisão ou modo paginado.
+* [x] **Dia 9 — Histórico de Versões para Documentos do Códice** *(Concluído)*
+  * Tabela `codex_document_versions` com criação manual e automática de snapshots (política de 180s / 30 palavras), toggle de rastreamento, visualização de diff palavra a palavra (`computeWordDiff`) e restauração transacional com cópia de segurança automática.
 
 ### Fase 4 — Conexão Manuscrito ↔ Mundo & Produtividade Editorial
 
-- [ ] **Dia 10 — Vínculo Capítulo ↔ Personagens/Lugares & Quadro de Trama**
-  * Marcar POV (Ponto de Vista), personagens presentes e local da cena nos capítulos, alimentando automaticamente a seção *"Aparições no Manuscrito"* nas fichas do Códice.
-* [ ] **Dia 11 — Gaveta de Consulta Rápida (*Quick Peek*) no Editor de Capítulos**
-  * Painel lateral deslizante dentro do editor de capítulos para consultar qualquer ficha de Personagem ou Lugar sem interromper a escrita.
-* [ ] **Dia 12 — Metas de Escrita & Linha do Tempo do Universo**
-  * Metas de palavras por livro e diárias + visão cronológica de eventos do Universo.
+- [x] **Dia 10 — Vínculo Capítulo ↔ Personagens/Lugares & Quadro de Trama** *(Concluído)*
+  * Migration `20261224020000_create_worldbuilding_links_goals_timeline.sql` (`chapter_plot_metadata`, `chapter_codex_links`).
+  * Alternância *Grade* | *Quadro de Trama* em `/books/view` (colunas *Ideia*, *Rascunho*, *Revisado*, *Finalizado*), modal de trama/POV/local/fichas vinculadas e seção automática *"Aparições no manuscrito"* na coluna esquerda de `/codex/sheet` com links diretos para `/books/editor`.
+* [x] **Dia 11 — Gaveta de Consulta Rápida (*Quick Peek*) no Editor de Capítulos** *(Concluído)*
+  * Botão **Códice** na barra de ações do editor (`/books/editor`) abrindo o painel lateral deslizante `EditorQuickPeekPanel` com filtros por tipo, busca instantânea, visualização completa da ficha e vínculo rápido ao capítulo sem sair da escrita.
+* [x] **Dia 12 — Metas de Escrita & Linha do Tempo do Universo** *(Concluído)*
+  * Tabelas `writing_goals`, `writing_daily_logs` e `timeline_events`.
+  * Meta diária em `/settings` (Preferências), meta por livro em `/books/settings`, registro automático de palavras ao salvar capítulos, card de progresso em `/home` e indicador no rodapé do editor.
+  * Rota `/codex/timeline` com eventos cronológicos por Universo ou Livro, eras ficcionais, vínculos clicáveis com fichas do Códice, criação/edição/exclusão e reordenação persistida.

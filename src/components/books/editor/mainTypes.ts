@@ -15,6 +15,8 @@ export interface MainEditorState {
   setIsReviewOpen: (open: boolean) => void;
   isVersionOpen: boolean;
   setIsVersionOpen: (open: boolean) => void;
+  isCodexOpen: boolean;
+  setIsCodexOpen: (open: boolean) => void;
   headingNumber: string;
 }
 

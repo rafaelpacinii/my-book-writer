@@ -5,6 +5,7 @@ use crate::repositories::chapter_repository::ChapterRepository;
 use crate::repositories::chapter_version_repository::ChapterVersionRepository;
 use crate::services::chapter_version_policy::{is_restorable, needs_snapshot, word_count};
 use crate::services::review_service::ReviewService;
+use crate::services::worldbuilding_service::WorldbuildingService;
 use sqlx::{SqliteConnection, SqlitePool};
 
 pub struct ChapterVersionService<'a> {
@@ -185,6 +186,7 @@ impl<'a> ChapterVersionService<'a> {
         content_json: &str,
     ) -> Result<Chapter, AppError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let previous = ChapterRepository::find_in(&mut tx, id).await?;
         let chapter =
             ChapterRepository::save_content_in(&mut tx, id, expected_revision, content_json)
                 .await?
@@ -194,6 +196,15 @@ impl<'a> ChapterVersionService<'a> {
                     .into(),
             )
                 })?;
+        if let Some(prev) = previous {
+            WorldbuildingService::record_chapter_words_in(
+                &mut tx,
+                &chapter.book_id,
+                &prev.content_json,
+                &chapter.content_json,
+            )
+            .await?;
+        }
         ReviewService::reconcile_in(&mut tx, &chapter).await?;
         Self::auto_in(&mut tx, &chapter).await?;
         tx.commit().await?;

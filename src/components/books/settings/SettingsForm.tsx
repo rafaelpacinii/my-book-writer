@@ -5,6 +5,7 @@ import { CoverPreview } from "@/components/books/new/CoverPreview";
 import { SettingsInfoFields } from "./SettingsInfoFields";
 import { SettingsLayoutFields } from "./SettingsLayoutFields";
 import { SettingsDangerZone } from "./SettingsDangerZone";
+import { BookGoalField } from "./BookGoalField";
 import { SettingsFooter } from "./SettingsFooter";
 import type { useBookSettings } from "./useBookSettings";
 
@@ -37,6 +38,7 @@ export function SettingsForm({ settings: s }: Props) {
           {s.layoutError && (
             <p role="alert" className="text-sm text-danger">{s.layoutError}</p>
           )}
+          {s.book && <BookGoalField profileId={s.book.profile_id} bookId={s.book.id} />}
           <SettingsDangerZone onDeleteClick={() => s.setIsDeleteModalOpen(true)} />
         </BookSectionCard>
 

@@ -9,6 +9,7 @@ import { EmptyHomeCard } from "@/components/home/EmptyHomeCard";
 import { ActionCards } from "@/components/home/ActionCards";
 import { PersistenceNotice } from "@/components/home/PersistenceNotice";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
+import { HomeWritingGoalsCard } from "@/components/home/HomeWritingGoalsCard";
 
 export function Main() {
   const profile = useProfile();
@@ -27,6 +28,7 @@ export function Main() {
           {latestBook ? <ContinueCard book={latestBook} /> : <EmptyHomeCard />}
         </LoadingRegion>
       )}
+      <HomeWritingGoalsCard profileId={profile.profile?.id} latestBookId={latestBook?.id} latestBookTitle={latestBook?.title} />
       <ActionCards booksCount={isLoading ? undefined : books.books.length} />
       <PersistenceNotice />
     </PageContent>

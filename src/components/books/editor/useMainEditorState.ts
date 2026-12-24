@@ -11,11 +11,13 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
   const rev = useReview(chapterId, ed.chapter?.content_revision ?? 0, ed.saveNow,
     ed.saveStatus !== "saved", !ed.isLoading && ed.chapter?.id === chapterId);
   const ver = useChapterVersions(chapterId, ed.chapter?.track_changes_enabled ?? false);
-  const [panel, setPanel] = useState<"review" | "versions" | null>(null);
+  const [panel, setPanel] = useState<"review" | "versions" | "codex" | null>(null);
   const isReviewOpen = panel === "review";
   const isVersionOpen = panel === "versions";
+  const isCodexOpen = panel === "codex";
   const setIsReviewOpen = (open: boolean) => setPanel((current) => open ? "review" : current === "review" ? null : current);
   const setIsVersionOpen = (open: boolean) => setPanel((current) => open ? "versions" : current === "versions" ? null : current);
+  const setIsCodexOpen = (open: boolean) => setPanel((current) => open ? "codex" : current === "codex" ? null : current);
 
   React.useEffect(() => {
     if (ed.lastSavedAt && ver.trackChanges) {
@@ -52,6 +54,7 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
     ed, rev, ver,
     isReviewOpen, setIsReviewOpen,
     isVersionOpen, setIsVersionOpen,
+    isCodexOpen, setIsCodexOpen,
     headingNumber,
   };
 }

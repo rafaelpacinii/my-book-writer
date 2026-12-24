@@ -8,7 +8,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useWorkspaceScroll();
   const menu = useWorkspaceNavigation();
   const { pathname } = useLocation();
-  const isStudio = /^\/(books\/(editor|preview|versions)|library|codex(\/sheet)?)$/.test(pathname);
+  const isStudio = /^\/(books\/(editor|preview|versions)|library|codex(\/(sheet|editor))?)$/.test(pathname);
 
   return (
     <div className="workspace-shell flex overflow-hidden text-foreground">

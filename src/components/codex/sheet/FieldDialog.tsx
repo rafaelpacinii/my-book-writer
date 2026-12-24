@@ -14,8 +14,8 @@ export function FieldDialog({ editor, categoryKey, fieldKey }: { editor: CodexSt
       <form noValidate onSubmit={form.submit} className="flex flex-col gap-5">
         <Input label="Nome do campo" value={form.name} required maxLength={160} onChange={(event) => form.setName(event.target.value)} />
         <Select label="Tipo de campo" value={form.type} onChange={(event) => form.setType(event.target.value as CodexFieldType)}>
-          {Object.entries(fieldLabels).filter(([type]) => type !== "document" || form.type === "document").map(([type, label]) => (
-            <option key={type} value={type} disabled={type === "document"}>{label}</option>
+          {Object.entries(fieldLabels).map(([type, label]) => (
+            <option key={type} value={type}>{label}</option>
           ))}
         </Select>
         <Select label="Categoria do campo" value={form.category} onChange={(event) => form.setCategory(event.target.value)}>

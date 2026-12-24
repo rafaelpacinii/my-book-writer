@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { Settings, FileDown, BookMarked } from "lucide-react";
+import { Settings, FileDown, BookMarked, Clock } from "lucide-react";
 
 interface Props {
   bookId: string;
@@ -11,6 +11,10 @@ export function BookDetailActions({ bookId }: Props) {
 
   return (
     <div className="flex items-center gap-2.5 flex-wrap">
+      <Link to={`/codex/timeline?bookId=${encodeURIComponent(bookId)}`} className={btn} title="Linha do tempo do livro ou universo">
+        <Clock className="w-4 h-4 text-muted" />
+        <span>Linha do tempo</span>
+      </Link>
       <Link to={`/books/front-matter?bookId=${encodeURIComponent(bookId)}`} className={btn} title="Personalizar páginas pré-textuais">
         <BookMarked className="w-4 h-4 text-muted" />
         <span>Páginas iniciais</span>

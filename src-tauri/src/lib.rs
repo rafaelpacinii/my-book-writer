@@ -76,6 +76,14 @@ pub fn run() {
             commands::codex::templates::list_codex_templates,
             commands::codex::templates::save_codex_template,
             commands::codex::templates::delete_codex_template,
+            commands::codex::documents::get_or_create_codex_document,
+            commands::codex::documents::save_codex_document,
+            commands::codex::documents::create_codex_document_version,
+            commands::codex::documents::list_codex_document_versions,
+            commands::codex::documents::get_codex_document_version,
+            commands::codex::documents::restore_codex_document_version,
+            commands::codex::documents::delete_codex_document_version,
+            commands::codex::documents::set_codex_document_track_changes,
             // Elementos Pré-textuais (Front Matter)
             commands::front_matter_commands::get_book_front_matter,
             commands::front_matter_commands::save_book_front_matter,
@@ -121,6 +129,17 @@ pub fn run() {
             commands::backup_commands::get_database_stats,
             commands::backup_commands::export_database_backup,
             commands::backup_commands::import_database_backup,
+            // Trama, Vínculos Capítulo ↔ Códice, Metas de Escrita e Linha do Tempo (Fase 4)
+            commands::worldbuilding_commands::list_book_plot_metadata,
+            commands::worldbuilding_commands::update_chapter_plot_metadata,
+            commands::worldbuilding_commands::list_entity_appearances,
+            commands::worldbuilding_commands::get_writing_goals_summary,
+            commands::worldbuilding_commands::update_writing_goals,
+            commands::worldbuilding_commands::list_timeline_events,
+            commands::worldbuilding_commands::create_timeline_event,
+            commands::worldbuilding_commands::update_timeline_event,
+            commands::worldbuilding_commands::reorder_timeline_events,
+            commands::worldbuilding_commands::delete_timeline_event,
         ])
         .run(tauri::generate_context!())
         .expect("Erro ao executar aplicação Tauri");
