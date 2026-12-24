@@ -1,0 +1,27 @@
+.catalog { margin: auto; max-width: 1280px; padding: clamp(20px, 4vw, 64px); color: var(--foreground); }
+.catalog nav, .catalog .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.catalog nav { margin: 32px 0; gap: 24px; font-size: 14px; color: var(--primary); }
+.catalog nav a:hover { text-decoration: underline; }
+.catalog section { border-top: 1px solid var(--control-border); padding: 24px 0 40px; scroll-margin-top: 16px; }
+.catalog h2, .catalog h3 { font: 400 30px/1.15 var(--font-display); }
+.catalog h2 { margin-bottom: 24px; }
+.catalog h3 { font-size: 24px; }
+.samples, .fields { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.samples { grid-template-columns: 2fr 1fr; }
+.samples .editorial-heading { margin: 8px 0; }
+.caption, .catalog code, .swatches span { font-size: 12px; color: var(--muted); }
+.control-type { font-size: 14px; font-weight: 700; margin: 24px 0 4px; }
+.measure { display: flex; gap: 16px; align-items: center; margin-top: 4px; }
+.measure code { width: 44px; }
+.measure span { height: 8px; background: var(--primary); }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 12px; margin-top: 32px; }
+.swatches div { height: 60px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+.swatches code { display: block; color: var(--foreground); overflow-wrap: anywhere; }
+.catalog form, #states { display: grid; gap: 20px; }
+.catalog form [role=status]:empty { display: none; }
+#states h2 { margin: 0; }
+#states > div:has(select) { max-width: 360px; }
+@media (max-width: 760px) {
+  .samples, .fields { grid-template-columns: minmax(0, 1fr); }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

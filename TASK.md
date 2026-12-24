@@ -1,3 +1,25 @@
+# Fase 3 — Sistema de design editorial
+
+Base em develop após o [PR 128](https://github.com/rafaelpacinii/my-book-writer/pull/128)
+da Fase 2, merge 3676718. Branch local `feature/mbw-design-system`.
+
+Objetivo — consolidar escalas, densidade, famílias de páginas e interações em
+um [catálogo executável](docs/design-system/README.md), sem alterar páginas,
+moldura global ou dependências do produto.
+
+- Catálogo em docs/design-system com componentes e estilos do aplicativo.
+  Cópia offline e capturas locais em docs/testes. Dados fictícios em memória.
+- Aceite da primeira versão — temas, cores lidas do CSS, exemplos editáveis,
+  validação, diálogo com Escape e retorno de foco, carregamento, vazio,
+  busca sem resultados e recuperação de erro.
+- Verificações — geração com build.mjs, TypeScript do catálogo e check.mjs
+  em Chromium offline nos dois temas e três dimensões. Revisão visual por
+  amostragem em 800 e 1440 px. Sem validação no WebView2.
+- Próximo passo — revisar o ritmo proposto e escolher a composição dos pilotos
+  antes de aplicar mudanças nas rotas da Biblioteca e do Códice.
+
+---
+
 # Fase 2 — Ferramentas e identidade editorial
 
 24/12/2026 · Concluída localmente sobre a beta 0.2.0-beta.1 (e828d13).
