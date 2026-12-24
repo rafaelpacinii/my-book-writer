@@ -47,6 +47,23 @@ Essa configuração é administrativa e **não foi aplicada** por estes arquivos
 Conforme a [documentação do GitHub](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks),
 filtrar um workflow inteiro pode deixar checks obrigatórios pendentes.
 
+## Release automatizada (Windows & Linux)
+
+`.github/workflows/release.yml` automatiza a publicação de instaladores no
+**GitHub Releases** para **Windows** (NSIS `.exe`) e **Linux** (`.deb` e
+`.AppImage`) com Chromium local embutido e checksums em `SHA256SUMS.txt`:
+
+- **Gatilhos:** push de tag SemVer `v*` (ex.: `v0.2.0-beta.1`) ou execução manual
+  via `workflow_dispatch`.
+- **Qualidade obrigatória:** chama `.github/workflows/verify.yml` antes de
+  compilar os instaladores; qualquer falha bloqueia a publicação.
+- **Alinhamento de versão:** valida `scripts/check_versions.py --tag <tag>`
+  (suportando versões estáveis e pré-releases como `0.2.0-beta.1`).
+- **Pre-release automático:** tags com sufixo `-*` (como `-beta.1`) são marcadas
+  automaticamente como *Pre-release* no GitHub Releases.
+- **Permissão restrita:** apenas o job final `publish-release` recebe
+  `contents: write`; os jobs de verificação e compilação usam `contents: read`.
+
 ## Artefato Windows para revisão
 
 `windows-artifact.yml` aceita somente `workflow_dispatch`. Primeiro chama a
