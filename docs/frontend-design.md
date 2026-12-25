@@ -239,3 +239,27 @@ Com `prefers-reduced-motion: reduce`, remover transições e animações decorat
 ## Relação com documentos anteriores
 
 Este contrato define o processo atual de desenvolvimento e decisão visual. [UI Quality](ui-quality.md) contém critérios de aceite e verificação; o [guia de implementação original](guia-implementacao-ui.md) e o [protótipo](prototipo-ui/README.md) preservam o histórico e as referências de composição. Em caso de divergência, aplicar a decisão explícita mais recente e atualizar o contrato afetado, sem reescrever requisitos de domínio para imitar uma referência.
+
+## Livro, capítulos e Quadro de Trama · 25/12/2026
+
+Na [Fase 6](ux/06-livro.md) o usuário escolheu **B**, com a capa do Início
+junto à identidade da obra em `/books/view`. A capa usa o mesmo `BookObject`
+da Biblioteca. Título em EB Garamond, autoria, formato e fonte precedem os
+atalhos de cronologia, páginas iniciais, configurações e exportação. A moldura
+global permanece compartilhada. Em janelas estreitas as ações passam para
+baixo da capa, conforme a largura disponível na página.
+
+- A grade segue a ordem do manuscrito. “Novo capítulo” acompanha o seletor
+  de vista e, quando a obra está vazia, aparece no convite para começar.
+  O primeiro cartão é o primeiro texto. Capítulos especiais exibem o tipo
+  sem consumir a numeração regular. O título abre o editor. O botão de
+  opções é independente e oferece comandos equivalentes ao arraste.
+- O quadro usa a mesma identificação editorial e agrupa por estágio. Cabeçalhos
+  e contagens acompanham cada grupo em quatro, duas ou uma coluna. Uma troca
+  de estágio mantém a ordem e os vínculos do capítulo. A edição completa
+  preserva a sinopse e os vínculos no diálogo quando o salvamento falha.
+- O detalhe aceita `bookId` e o alias `id`. Os atalhos usam `bookId` e o
+  editor também recebe `chapterId`. Na navegação interna, a vista e o último
+  capítulo usado ficam em memória por obra. Se ele tiver sido excluído,
+  recuperar o vizinho pela posição ou o comando de criação na obra vazia.
+  Reabrir o aplicativo inicia uma nova sessão.

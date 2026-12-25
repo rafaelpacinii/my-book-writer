@@ -4,7 +4,7 @@ export interface ChapterCardProps {
   chapter: ChapterSummary;
   bookId: string;
   index: number;
-  standardIndex: number;
+  label: string;
   totalChapters: number;
   onRename: () => void;
   onDelete: () => void;

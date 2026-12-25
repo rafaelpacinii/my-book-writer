@@ -1,0 +1,95 @@
+.workspace { container: book / inline-size; overflow-wrap: anywhere; }
+.intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 22px;
+  align-items: center;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+.intro :global(.book-object) { grid-row: span 2; width: 76px; padding: 0; }
+.title { font: 400 38px/1.1 var(--font-display); letter-spacing: -.02em; }
+.actions, .toolbar, .switcher { display: flex; align-items: center; flex-wrap: wrap; }
+.actions { gap: 5px; margin-left: -8px; }
+.actions a, .switcher button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  min-height: 34px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.actions a:last-child { background: var(--surface); border: 1px solid var(--border); padding-inline: 13px; }
+.actions svg { color: var(--muted); }
+.actions a:hover, .switcher button:hover { background: var(--primary-soft); color: var(--primary); }
+.toolbar { gap: 10px; margin: 20px 0 16px; }
+.toolbar h2 { font: 500 27px/1.2 var(--font-display); }
+.switcher {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2px;
+  border-radius: 9px;
+}
+.switcher button { min-height: 32px; padding-inline: 10px; color: var(--muted); }
+.switcher button[aria-pressed=true] { color: var(--foreground); background: var(--surface-hover); }
+.workspace .create { min-height: 38px; font-size: 12px; padding-inline: 14px; }
+.grid, .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr)); gap: 14px; }
+.card {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+  min-height: 144px;
+  padding: 13px 18px 15px;
+}
+.card:hover, .card:focus-within { border-color: var(--primary); }
+.card h3, .board article a { font: 500 24px/1.15 var(--font-display); margin-top: 5px; }
+.card a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.card a:focus-visible::after { outline: 2px solid var(--primary); }
+.card button, .card :global(.lucide-grip-vertical) { position: relative; z-index: 1; }
+.card[data-target] { border-color: var(--primary); outline: 2px solid var(--primary); }
+.board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.board article a { font-size: 21px; margin: 0; }
+.board select { min-width: 0; }
+@container book (max-width: 970px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container book (max-width: 810px) {
+  .intro { gap: 7px 15px; padding-bottom: 12px; }
+  .intro :global(.book-object) { width: 62px; }
+  .title { font-size: 31px; }
+  .actions { gap: 1px; margin-left: -6px; }
+  .actions a { padding-inline: 6px; }
+  .toolbar { gap: 7px; margin: 14px 0; }
+  .toolbar h2 { font-size: 23px; }
+  .card { min-height: 133px; padding: 10px 14px; }
+}
+@container book (max-width: 560px) {
+  .intro :global(.book-object) { grid-row: auto; }
+  .actions { grid-column: 1/-1; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .switcher { margin-left: 0; }
+  .toolbar > span { margin-right: 50%; }
+  .toolbar .create { margin-left: auto; }
+}
+
+.notice:not(:empty) {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  max-width: min(360px, 85vw);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  z-index: 10;
+  pointer-events: none;
+}

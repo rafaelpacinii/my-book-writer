@@ -1,3 +1,4 @@
+import { useChapterSubmit } from "./useChapterSubmit";
 import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -9,10 +10,11 @@ import { getDefaultTitleForType } from "@/utils/chapterType";
 interface Props {
   chapter: ChapterSummary | null;
   onClose: () => void;
-  onConfirm: (newTitle: string, type: ChapterType, customName?: string) => void;
+  onConfirm: (newTitle: string, type: ChapterType, customName?: string) => Promise<void>;
 }
 
 export function RenameChapterModal({ chapter, onClose, onConfirm }: Props) {
+  const { busy, failed, submit } = useChapterSubmit();
   const [type, setType] = useState<ChapterType>("standard");
   const [title, setTitle] = useState("");
   const [customName, setCustomName] = useState("");
@@ -34,13 +36,13 @@ export function RenameChapterModal({ chapter, onClose, onConfirm }: Props) {
         ? customName.trim()
         : getDefaultTitleForType(type);
     if (!finalTitle) return;
-    onConfirm(finalTitle, type, type === "custom" ? customName.trim() : undefined);
+    void submit(() => onConfirm(finalTitle, type, type === "custom" ? customName.trim() : undefined));
   };
 
   const isInvalid = type === "standard" ? !title.trim() : type === "custom" ? !customName.trim() : false;
 
   return (
-    <Modal isOpen={Boolean(chapter)} onClose={onClose} title="Editar capítulo">
+    <Modal isOpen={Boolean(chapter)} onClose={() => { if (!busy) onClose(); }} title="Editar capítulo">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <ChapterTypeSelector value={type} onChange={setType} />
         {type === "standard" && (
@@ -54,9 +56,10 @@ export function RenameChapterModal({ chapter, onClose, onConfirm }: Props) {
             Título fixo: <strong className="text-foreground">{getDefaultTitleForType(type)}</strong>.
           </p>
         )}
+        {failed && <p role="alert" className="text-danger">Não foi possível concluir. Tente novamente.</p>}
         <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border mt-1">
-          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" disabled={isInvalid}>Salvar alteração</Button>
+          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Cancelar</Button>
+          <Button type="submit" isLoading={busy} disabled={isInvalid}>Salvar alteração</Button>
         </div>
       </form>
     </Modal>

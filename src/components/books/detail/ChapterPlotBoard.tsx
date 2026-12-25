@@ -1,3 +1,5 @@
+import { labelChapters } from "./chapterLabels";
+import styles from "./book.module.css";
 import { ChapterPlotCard } from "./ChapterPlotCard";
 import { PLOT_STATUS_LABELS, PLOT_STATUS_ORDER, type ChapterPlotMetadata, type ChapterPlotStatus } from "@/types/worldbuilding";
 import type { ChapterSummary } from "@/types/chapter";
@@ -13,13 +15,14 @@ interface Props {
 }
 
 export function ChapterPlotBoard({ bookId, chapters, byChapter, entityMap, onEditPlot, onStatusChange }: Props) {
+  const labeled = labelChapters(chapters);
   return (
-    <div aria-label="Quadro de trama" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div aria-label="Quadro de trama" className={styles.board}>
       {PLOT_STATUS_ORDER.map((status) => {
-        const items = chapters.filter((ch) => (byChapter.get(ch.id)?.plot_status ?? "draft") === status);
+        const items = labeled.filter(({ chapter }) => (byChapter.get(chapter.id)?.plot_status ?? "draft") === status);
         return (
           <section key={status} aria-label={PLOT_STATUS_LABELS[status]}
-            className="flex min-h-[220px] flex-col gap-3 rounded-xl border border-border bg-background/60 p-3">
+            className="flex min-w-0 flex-col gap-3">
             <header className="flex items-center justify-between border-b border-border pb-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {PLOT_STATUS_LABELS[status]}
@@ -30,9 +33,10 @@ export function ChapterPlotBoard({ bookId, chapters, byChapter, entityMap, onEdi
             </header>
             {items.length === 0 ? (
               <p className="py-6 text-center text-xs text-muted">Nenhum capítulo nesta etapa.</p>
-            ) : items.map((chapter) => (
+            ) : items.map(({ chapter, heading }) => (
               <ChapterPlotCard
                 key={chapter.id}
+                heading={heading}
                 bookId={bookId}
                 chapter={chapter}
                 meta={byChapter.get(chapter.id)}

@@ -92,6 +92,41 @@ Data: 25/12/2026. Branch `feature/ux-09-formularios` em worktree isolado
 
 ---
 
+# Fase 6 · Livro, capítulos e trama
+
+25/12/2026 · `feature/ux-06-livro` · base `3006020`.
+[Plano e critérios](docs/ux/06-livro.md) · [Decisão visual](docs/frontend-design.md).
+
+O usuário escolheu **B** após comparar a composição compacta e a composição
+com capa em 54 capturas locais. Referências apresentadas incluem o
+[Corkboard do Scrivener](https://www.literatureandlatte.com/blog/organize-your-scrivener-project-with-the-corkboard)
+e os [cartões do Plottr](https://docs.plottr.com/article/57-timeline-scene-cards).
+
+- 6.1 e 6.2 implementadas no detalhe da obra. Mesma capa do Início, quatro
+  atalhos, criação junto da vista e grade com menus independentes dos links.
+  Em 800 × 600, com menu recolhido e a mesma obra sintética, quatro capítulos
+  completos aparecem onde antes cabia um.
+- 6.3 implementada em `useBookDetail` e `useChapters`. Teste de teclado e
+  arraste com IDs c0,c1,c2 → c0,c2,c1 → c2,c1,c0, conferidos após recarga.
+  Falha simulada de reordenação recupera a ordem, sem antecipar sucesso.
+- 6.4 e 6.5 implementadas com quadro responsivo, identificação editorial,
+  recuperação de falhas e memória de vista e foco por obra durante a sessão.
+  O teste de dois volumes confere POV, local, aparição e remoção de vínculo.
+  A rota aceita `bookId` e `id` legado. Ações usam `bookId` e o editor recebe
+  também `chapterId`. Fase 9 em árvore separada, sem alterações nestas entradas.
+- Evidência local em `docs/testes/livro-implementado/index.html` com dados
+  fictícios, dois temas e janelas de 800, 1440 e 1920 px. Axe em Chromium
+  a 800 × 600 sem violações nos recortes da página e diálogo de trama.
+  A auditoria completa apontou `label-content-name-mismatch` no botão de
+  perfil global. O caminho global exibe “Livro” com o alias legado. Ambos
+  ficam registrados para a revisão da moldura, preservada neste lote.
+- Governança aprovada (26 testes) e Playwright aprovado (74 testes em
+  Chromium e Firefox nas sete suítes da fase, incluindo bookWorkspace).
+  Verificação frontend aprovada com TypeScript, ESLint, 117 Vitest,
+  check:ui, build e script de testes WebDriver. Testes de navegador usam
+  armazenamento simulado. Tauri com SQLite real e Windows WebView2 ficam
+  para a Fase 10.
+
 # Fase 7 · Fichas e construção de mundo (Dossiê Editorial Opção A + Linha do Tempo)
 
 Data: 25/12/2026. Branch `feature/ux-07-fichas` em worktree isolado
