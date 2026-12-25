@@ -4,9 +4,19 @@
 
 **Objetivo** — ao abrir o aplicativo, identificar a obra mais recente e chegar ao destino correto com uma ação. Sem livros, oferecer a primeira criação. Usar a Biblioteca como referência para capa, títulos e ações.
 
+## Decisão e passagem para a Fase 6
+
+O usuário escolheu B em 25/12/2026. A composição compacta tem capa à esquerda,
+metas opcionais e até três outras obras recentes. [Contrato do Início](../frontend-design.md).
+O destino segue sendo `/books/view?bookId=…`. Ao voltar pelo histórico, preservar a
+entrada de origem para o Início recuperar o foco pelo link. Evitar substituir o
+histórico da obra por uma navegação nova para `/home`. A obra mais recente segue
+o critério de atualização da Biblioteca, inclusive para datas SQLite e desempates.
+Testes em [homeResume.spec.ts](../../src/tests/e2e/homeResume.spec.ts).
+
 ## Escopo e fronteiras
 
-- Reservar [home](../../src/components/home/), incluindo `Main`, `Greeting`, `ContinueCard`, `ContinueCover`, `ContinueArtwork`, `EmptyHomeCard`, `HomeWritingGoalsCard`, `ActionCards`, `PersistenceNotice` e `HomeSkeleton`. Preferir CSS local. Conferir consumidores antes de alterar uma classe global.
+- Reservar [home](../../src/components/home/), incluindo `Main`, `Greeting`, `ContinueCard`, `BookObject`, `ContinueArtwork`, `EmptyHomeCard`, `HomeWritingGoalsCard`, `RecentBooks`, `PersistenceNotice` e `HomeSkeleton`. Preferir CSS local. Conferir consumidores antes de alterar uma classe global.
 - [Main](../../src/components/home/Main.tsx) seleciona a obra pelo maior `updated_at`. [ContinueCard](../../src/components/home/ContinueCard.tsx) abre `/books/view?bookId=…`. Não há evidência de sessão do capítulo nesse cálculo. Usar “Retomar meu livro” e evitar prometer o ponto exato de escrita.
 - O Início consome metas, perfil e livros. Configuração pertence à [Fase 9](09-preparacao.md), capítulos à [6](06-livro.md). Preservar os destinos Biblioteca e Novo livro e o aviso sobre persistência. A lista de recentes da Biblioteca continua disponível por lá.
 
