@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
 import { loadBookCoverUrl, saveBookCoverImage } from "@/lib/api/images";
 import { useSeries } from "@/hooks/useSeries";
+import { useUniverses } from "@/hooks/useUniverses";
 import { useBooks } from "@/hooks/useBooks";
 import { useCatalog } from "@/hooks/useCatalog";
 import type { Book } from "@/types/book";
@@ -11,6 +12,8 @@ import { useUnsavedNavigation } from "@/hooks/useUnsavedNavigation";
 
 export function useBookSettings(bookId: string) {
   const navigate = useNavigate();
+  const titleRef = useRef<HTMLInputElement>(null);
+  const layoutRef = useRef<HTMLInputElement>(null);
   const [book, setBook] = useState<Book | null>(null);
   const [isLoadingBook, setIsLoadingBook] = useState(true);
 
@@ -18,19 +21,22 @@ export function useBookSettings(bookId: string) {
   const { editBook, removeBook } = useBooks(book?.profile_id);
 
   const seriesData = useSeries(book?.profile_id);
+  const universeData = useUniverses(book?.profile_id);
   const [seriesId, setSeriesId] = useState("");
-  const [title, setTitle] = useState("");
+  const [chosenUniverse, setUniverseId] = useState("");
+  const [title, setTitleState] = useState("");
   const [titleError, setTitleError] = useState<string | null>(null);
   const [layoutError, setLayoutError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [author, setAuthor] = useState("");
-  const [formatId, setFormatId] = useState("");
+  const [formatId, setFormatIdState] = useState("");
   const [fontId, setFontId] = useState("");
-  const [fontSize, setFontSize] = useState(11);
-  const [lineHeight, setLineHeight] = useState(1.4);
-  const [marginTopMm, setMarginTopMm] = useState(20);
-  const [marginBottomMm, setMarginBottomMm] = useState(20);
-  const [marginLeftMm, setMarginLeftMm] = useState(20);
-  const [marginRightMm, setMarginRightMm] = useState(20);
+  const [fontSize, setFontSizeState] = useState(11);
+  const [lineHeight, setLineHeightState] = useState(1.4);
+  const [marginTopMm, setMarginTopMmState] = useState(20);
+  const [marginBottomMm, setMarginBottomMmState] = useState(20);
+  const [marginLeftMm, setMarginLeftMmState] = useState(20);
+  const [marginRightMm, setMarginRightMmState] = useState(20);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [originalCoverUrl, setOriginalCoverUrl] = useState<string | null>(null);
 
@@ -38,23 +44,37 @@ export function useBookSettings(bookId: string) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+  const setTitle = (val: string) => { setTitleState(val); if (titleError) setTitleError(null); };
+  const setFormatId = (val: string) => { setFormatIdState(val); if (layoutError) setLayoutError(null); };
+  const setFontSize = (val: number) => { setFontSizeState(val); if (layoutError) setLayoutError(null); };
+  const setLineHeight = (val: number) => { setLineHeightState(val); if (layoutError) setLayoutError(null); };
+  const setMarginTopMm = (val: number) => { setMarginTopMmState(val); if (layoutError) setLayoutError(null); };
+  const setMarginBottomMm = (val: number) => { setMarginBottomMmState(val); if (layoutError) setLayoutError(null); };
+  const setMarginLeftMm = (val: number) => { setMarginLeftMmState(val); if (layoutError) setLayoutError(null); };
+  const setMarginRightMm = (val: number) => { setMarginRightMmState(val); if (layoutError) setLayoutError(null); };
+
+  const inheritedUniverse = seriesData.series.find((item) => item.id === seriesId)?.universe_id;
+  const universeId = inheritedUniverse || chosenUniverse;
+  const isUniverseInherited = Boolean(inheritedUniverse);
+
   useEffect(() => {
     let isMounted = true;
     void getBookById(bookId).then((b) => {
       if (!isMounted) return;
       if (b) {
         setBook(b);
-        setTitle(b.title);
+        setTitleState(b.title);
         setSeriesId(b.series_id ?? "");
+        setUniverseId(b.universe_id ?? "");
         setAuthor(b.author_name);
-        setFormatId(b.format_id);
+        setFormatIdState(b.format_id);
         setFontId(b.font_preset_id);
-        setFontSize(b.font_size_pt);
-        setLineHeight(b.line_height_ratio);
-        setMarginTopMm(b.margin_top_um / 1000);
-        setMarginBottomMm(b.margin_bottom_um / 1000);
-        setMarginLeftMm(b.margin_left_um / 1000);
-        setMarginRightMm(b.margin_right_um / 1000);
+        setFontSizeState(b.font_size_pt);
+        setLineHeightState(b.line_height_ratio);
+        setMarginTopMmState(b.margin_top_um / 1000);
+        setMarginBottomMmState(b.margin_bottom_um / 1000);
+        setMarginLeftMmState(b.margin_left_um / 1000);
+        setMarginRightMmState(b.margin_right_um / 1000);
 
         void loadBookCoverUrl(bookId, b.card_image_asset_id).then((url) => {
           if (isMounted) {
@@ -78,6 +98,7 @@ export function useBookSettings(bookId: string) {
       coverUrl !== originalCoverUrl ||
       title !== book.title ||
       seriesId !== (book.series_id ?? "") ||
+      universeId !== (book.universe_id ?? "") ||
       author !== book.author_name ||
       formatId !== book.format_id ||
       fontId !== book.font_preset_id ||
@@ -89,16 +110,18 @@ export function useBookSettings(bookId: string) {
       marginRightMm !== book.margin_right_um / 1000
     );
   }, [
-    book, coverUrl, originalCoverUrl, title, author, seriesId, formatId, fontId, fontSize, lineHeight,
+    book, coverUrl, originalCoverUrl, title, author, seriesId, universeId, formatId, fontId, fontSize, lineHeight,
     marginTopMm, marginBottomMm, marginLeftMm, marginRightMm,
   ]);
   const navigation = useUnsavedNavigation(isDirty, `/books/view?bookId=${encodeURIComponent(bookId)}`);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
       setTitleError("O título do livro é obrigatório.");
+      titleRef.current?.focus();
       return;
     }
     setTitleError(null);
@@ -107,7 +130,10 @@ export function useBookSettings(bookId: string) {
       [marginTopMm, marginRightMm, marginBottomMm, marginLeftMm],
     );
     setLayoutError(error);
-    if (error) return;
+    if (error) {
+      layoutRef.current?.focus();
+      return;
+    }
     setIsSubmitting(true);
     try {
       let currentAssetId = book?.card_image_asset_id ?? null;
@@ -123,11 +149,15 @@ export function useBookSettings(bookId: string) {
         }
       }
 
+      const universePatch = !isUniverseInherited && universeId !== (book?.universe_id ?? "")
+        ? universeId ? { universe_id: universeId } : { clear_universe: true }
+        : {};
       await editBook(bookId, {
         title: trimmedTitle,
         ...(seriesId !== (book?.series_id ?? "")
           ? seriesId ? { series_id: seriesId } : { clear_series: true }
           : {}),
+        ...universePatch,
         author_name: author.trim() || "Autor",
         format_id: formatId,
         font_preset_id: fontId,
@@ -148,13 +178,19 @@ export function useBookSettings(bookId: string) {
   };
 
   const handleConfirmDelete = async () => {
+    if (isDeleting) return;
+    setDeleteError(null);
     setIsDeleting(true);
     try {
       await removeBook(bookId);
       setIsDeleteModalOpen(false);
       void navigate("/library");
-    } catch {
-      // handled by hook
+    } catch (failure: unknown) {
+      setDeleteError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : "Não foi possível excluir este livro. Tente novamente.",
+      );
     } finally {
       setIsDeleting(false);
     }
@@ -163,8 +199,10 @@ export function useBookSettings(bookId: string) {
   return {
     book,
     isLoading: isLoadingBook || isCatalogLoading,
-    title, setTitle, titleError, layoutError,
+    titleRef, layoutRef,
+    title, setTitle, titleError, layoutError, deleteError,
     seriesData, seriesId, setSeriesId,
+    universeData, universeId, setUniverseId, isUniverseInherited,
     author, setAuthor,
     formatId, setFormatId, formats,
     fontId, setFontId, fonts,
@@ -178,7 +216,7 @@ export function useBookSettings(bookId: string) {
     isDirty,
     isSubmitting,
     isDeleting,
-    isDeleteModalOpen, setIsDeleteModalOpen,
+    isDeleteModalOpen, setIsDeleteModalOpen: (open: boolean) => { if (!open) setDeleteError(null); setIsDeleteModalOpen(open); },
     isDiscardModalOpen: navigation.isOpen,
     closeDiscardModal: navigation.close,
     handleSave,

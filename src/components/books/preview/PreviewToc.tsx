@@ -31,7 +31,7 @@ export function PreviewToc({
                 if (item.kind === "blank") return null;
                 const active = isFrontMatter && idx === activeFrontMatterIndex;
                 return (
-                  <button key={item.pageNumber} type="button" onClick={() => onSelectFrontMatter?.(idx)} className={itemClass(active)}>
+                  <button key={item.pageNumber} type="button" aria-current={active ? "page" : undefined} onClick={() => onSelectFrontMatter?.(idx)} className={itemClass(active)}>
                     <span className={`text-xs truncate ${active ? "text-primary font-bold" : "text-foreground font-normal"}`}>
                       {item.label}
                     </span>
@@ -49,7 +49,7 @@ export function PreviewToc({
               const active = !isFrontMatter && index === activeIndex;
               const hasNum = Boolean(chapter.number);
               return (
-                <button key={chapter.id} type="button" onClick={() => onSelect(index)} className={itemClass(active)}>
+                <button key={chapter.id} type="button" aria-current={active ? "page" : undefined} onClick={() => onSelect(index)} className={itemClass(active)}>
                   {hasNum && (
                     <span className={`text-[11px] font-bold truncate ${active ? "text-primary" : "text-muted"}`}>
                       {chapter.number}

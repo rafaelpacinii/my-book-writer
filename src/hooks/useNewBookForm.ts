@@ -16,18 +16,27 @@ export function useNewBookForm() {
   const collections = useNewBookCollections(profile?.id);
 
   const pendingBook = useRef<string | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const layoutRef = useRef<HTMLInputElement>(null);
+  const [layoutOpen, setLayoutOpen] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
+  const [title, setTitleState] = useState("");
   const [titleError, setTitleError] = useState<string | null>(null);
   const [layoutError, setLayoutError] = useState<string | null>(null);
   const [author, setAuthor] = useState("");
-  const [formatId, setFormatId] = useState("");
+  const [formatId, setFormatIdState] = useState("");
   const [fontId, setFontId] = useState("");
-  const [fontSize, setFontSize] = useState(11);
-  const [lineHeight, setLineHeight] = useState(1.4);
-  const [marginMm, setMarginMm] = useState(20);
+  const [fontSize, setFontSizeState] = useState(11);
+  const [lineHeight, setLineHeightState] = useState(1.4);
+  const [marginMm, setMarginMmState] = useState(20);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const setTitle = (val: string) => { setTitleState(val); if (titleError) setTitleError(null); };
+  const setFormatId = (val: string) => { setFormatIdState(val); if (layoutError) setLayoutError(null); };
+  const setFontSize = (val: number) => { setFontSizeState(val); if (layoutError) setLayoutError(null); };
+  const setLineHeight = (val: number) => { setLineHeightState(val); if (layoutError) setLayoutError(null); };
+  const setMarginMm = (val: number) => { setMarginMmState(val); if (layoutError) setLayoutError(null); };
 
   useEffect(() => {
     if (profile?.display_name && !author) {
@@ -36,15 +45,17 @@ export function useNewBookForm() {
   }, [profile, author]);
 
   useEffect(() => {
-    if (formats.length > 0 && !formatId) setFormatId(formats[0].id);
+    if (formats.length > 0 && !formatId) setFormatIdState(formats[0].id);
     if (fonts.length > 0 && !fontId) setFontId(fonts[0].id);
   }, [formats, fonts, formatId, fontId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
       setTitleError("O título do livro é obrigatório.");
+      titleRef.current?.focus();
       return;
     }
     setTitleError(null);
@@ -53,7 +64,11 @@ export function useNewBookForm() {
       [marginMm, marginMm, marginMm, marginMm],
     );
     setLayoutError(error);
-    if (error) return;
+    if (error) {
+      setLayoutOpen(true);
+      requestAnimationFrame(() => layoutRef.current?.focus());
+      return;
+    }
     setSubmitError(null);
     setIsSubmitting(true);
     try {
@@ -97,6 +112,7 @@ export function useNewBookForm() {
     isLoading: isProfileLoading || isCatalogLoading || collections.isCollectionsLoading,
     retry: () => { void refreshProfile(); void refreshCatalog(); collections.refreshCollections(); },
     submitError, ...collections,
+    titleRef, layoutRef, layoutOpen, setLayoutOpen,
     title, setTitle, titleError, layoutError,
     author, setAuthor,
     formatId, setFormatId, formats,

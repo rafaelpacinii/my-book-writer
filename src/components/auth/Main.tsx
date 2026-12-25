@@ -1,7 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { useProfile } from "@/hooks/useProfile";
-import { setCompletedOnboarding } from "@/utils/onboarding";
+import { useOfflineOnboarding } from "@/hooks/useOfflineOnboarding";
 import { AuthHeader } from "./AuthHeader";
 import { AuthArtwork } from "./AuthArtwork";
 import { WelcomeView } from "./WelcomeView";
@@ -9,23 +6,7 @@ import { AuthForm } from "./AuthForm";
 import { OfflineProfileView } from "./OfflineProfileView";
 
 export function Main() {
-  const navigate = useNavigate();
-  const { updateDisplayName } = useProfile();
-  const [view, setView] = useState<"welcome" | "auth" | "offline">("welcome");
-  const [isSaving, setIsSaving] = useState(false);
-
-  const handleOfflineSubmit = async (name: string) => {
-    setIsSaving(true);
-    try {
-      await updateDisplayName(name);
-    } catch {
-      // continues even if error
-    } finally {
-      setIsSaving(false);
-      setCompletedOnboarding(true);
-      void navigate("/home");
-    }
-  };
+  const onboarding = useOfflineOnboarding();
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -37,23 +18,18 @@ export function Main() {
           </div>
 
           <div className="flex items-center justify-center lg:justify-start w-full">
-            {view === "welcome" && (
-              <WelcomeView
-                onGoToAuth={() => setView("auth")}
-                onContinueOffline={() => setView("offline")}
-              />
+            {onboarding.view === "welcome" && (
+              <WelcomeView onGoToAuth={onboarding.openAuth} onContinueOffline={onboarding.openOffline} />
             )}
-            {view === "auth" && (
-              <AuthForm
-                onBack={() => setView("welcome")}
-                onContinueOffline={() => setView("offline")}
-              />
+            {onboarding.view === "auth" && (
+              <AuthForm onBack={onboarding.backToWelcome} onContinueOffline={onboarding.openOffline} />
             )}
-            {view === "offline" && (
+            {onboarding.view === "offline" && (
               <OfflineProfileView
-                onBack={() => setView("welcome")}
-                onSubmit={handleOfflineSubmit}
-                isLoading={isSaving}
+                onBack={onboarding.backToWelcome}
+                onSubmit={onboarding.submitOffline}
+                isLoading={onboarding.isSaving}
+                saveError={onboarding.saveError}
               />
             )}
           </div>

@@ -29,6 +29,7 @@ export function CoverDropZone({ onFileLoaded }: Props) {
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) processFile(file);
+          e.currentTarget.value = "";
         }}
         className="sr-only"
       />
