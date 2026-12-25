@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Fase 9 · Criação, configurações e preparação do livro (Opção A implementada)
 
 Data: 25/12/2026. Branch `feature/ux-09-formularios` em worktree isolado
@@ -91,7 +92,7 @@ Data: 25/12/2026. Branch `feature/ux-09-formularios` em worktree isolado
   documentos comuns).
 
 ---
-
+=======
 # Fase 6 · Livro, capítulos e trama
 
 25/12/2026 · `feature/ux-06-livro` · base `3006020`.
@@ -126,6 +127,7 @@ e os [cartões do Plottr](https://docs.plottr.com/article/57-timeline-scene-card
   check:ui, build e script de testes WebDriver. Testes de navegador usam
   armazenamento simulado. Tauri com SQLite real e Windows WebView2 ficam
   para a Fase 10.
+>>>>>>> origin/develop
 
 # Fase 7 · Fichas e construção de mundo (Dossiê Editorial Opção A + Linha do Tempo)
 
