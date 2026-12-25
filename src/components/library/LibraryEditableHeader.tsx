@@ -21,7 +21,7 @@ export function LibraryEditableHeader({ scope, onSave }: Props) {
   const label = isSeries ? "Série" : "Universo";
 
   return (
-    <div className="min-w-0 flex-1">
+    <div className={styles.editableHeader}>
       <div className="flex items-center gap-2">
         <p className="editorial-eyebrow">{label}</p>
         {saveStatus === "saving" && (

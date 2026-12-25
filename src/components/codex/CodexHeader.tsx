@@ -5,7 +5,7 @@ import type { CodexHub } from "@/hooks/useCodexHub";
 export function CodexHeader({ hub }: { hub: CodexHub }) {
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Códice" eyebrow="Construção de mundo"
+      <PageHeader inline title="Códice"
         description="Personagens, lugares e conceitos que dão vida às suas histórias."
       />
       {hub.context?.is_archived && (

@@ -108,6 +108,17 @@ Observar as imagens das interfaces dos aplicativos, não a estrutura comercial d
 
 ## Composição aprovada para Biblioteca e Códice
 
+Na Fase 4, a grade adaptável (A) é a composição inicial. O seletor de lista (B)
+mantém a busca, o contexto e os resultados. A Biblioteca respeita a preferência
+salva. No Códice, abrir uma ficha e voltar preserva a visualização da sessão.
+A lista de resultados e o navegador “Ver fichas” do dossiê têm funções distintas.
+
+As duas páginas usam título local compacto, contagem junto ao título dos
+resultados e criação na primeira posição, com borda tracejada. A grade usa
+360 px de lateral e recolhe os filtros até 952 px de largura útil. A lista usa
+320 px e recolhe até 740 px. Medir depois do menu global. Em 800 × 600 com
+menu compacto, o primeiro título deve aparecer sem rolar nos dois modos.
+
 Em 25/10/2026, o usuário escolheu o explorador da Biblioteca inspirado no [Eagle](https://en.eagle.cool/) e a lista com ficha ao lado para o Códice inspirada no [Bear](https://bear.app/). A revisão de 27/10 removeu o painel redundante de detalhes da Biblioteca. Essas composições preservam a direção editorial acolhedora já aprovada.
 
 - **Biblioteca:** navegação contextual por Universos e Séries, acervo em grade/lista e lateral com filtros e livros recentes. Capa e título abrem o livro diretamente. Informações e ações ficam nos cards convencionais, sem painel adicional. Mover/reordenar permanece disponível.

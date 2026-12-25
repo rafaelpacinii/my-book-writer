@@ -7,7 +7,7 @@ export function LibraryHeader({ lib }: { lib: ReturnType<typeof useLibrary> }) {
   const scoped = scope.kind === "series" || scope.kind === "universe";
 
   if (!scoped) return (
-    <PageHeader title="Biblioteca" eyebrow="Suas histórias, seu tempo"
+    <PageHeader inline title="Biblioteca"
       description="Um espaço para tudo o que você ainda vai escrever." />
   );
 

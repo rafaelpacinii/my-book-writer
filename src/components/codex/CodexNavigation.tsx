@@ -11,9 +11,10 @@ export function CodexNavigation({ hub, filtersOpen, toggleFilters }: {
   return (
     <section id="codex-navigation" className={`${panels.navigation} ${styles.navigation}`}
       aria-label="Navegador de fichas" data-filters-open={filtersOpen}>
-      <button type="button" className={styles.filtersToggle} onClick={toggleFilters}
+      <button type="button" className={hub.selectedId ? styles.filtersToggle : panels.filterToggle} onClick={toggleFilters}
         aria-expanded={filtersOpen} aria-controls="codex-filters">
         <SlidersHorizontal size={15} aria-hidden="true" />Contexto e filtros<ChevronDown size={14} aria-hidden="true" />
+        {!hub.selectedId && hub.context && <span className="ml-auto truncate text-muted">{hub.context.name}</span>}
       </button>
       <div id="codex-filters" className={styles.filters}><CodexFilters hub={hub} /></div>
       {hub.selectedId && <div id="codex-panel" role="tabpanel" aria-labelledby={`codex-tab-${hub.kind}`}

@@ -1,3 +1,46 @@
+# Planejamento compartilhado de UX · continuidade da Fase 4
+
+Objetivo e aceite — disponibilizar um [índice para Codex e Antigravity](docs/ux/README.md)
+e um plano por fase restante com fronteiras, dependências, critérios de paridade
+e regressões. Somente documentação. A divisão de trabalho e as alternativas
+da [Fase 7](docs/ux/07-fichas.md) são propostas, sem delegação ou escolha presumida.
+
+- Inspeção de rotas e componentes, pesquisa em fontes primárias e medição
+  do dossiê no Chromium com a fixture Aurora, uma personagem e zero/uma imagem.
+  Seis cenários medidos no build local em 800, 1440 e 1920 px. Em 800 × 600
+  o primeiro campo começa em 1.550 px sem imagem e 1.966 px com uma.
+- Governança aprovada em 26 testes e 69 destinos locais verificados no conjunto.
+  Versões portáteis em `docs/testes/plano-ux-completo.md` e `.html`. No HTML,
+  conferidos no Chromium a navegação até a Fase 7, seis imagens e as larguras
+  de 390, 800 e 1440 px. Os arquivos em docs/testes são locais e ignorados.
+- Próximas decisões — integrar a Fase 4 quando autorizado e comparar as opções
+  de ficha antes de aplicar uma nova composição. Preservar todo o trabalho local
+  dos catálogos. Nenhum teste nativo ou mudança no produto nesta tarefa.
+
+# Fase 4 · Catálogos adaptáveis
+
+Branch `feature/catalogos-adaptaveis` a partir de `develop` em 196886e.
+Objetivo e aceite — Biblioteca e Códice começam pela grade A e oferecem a
+lista B no seletor, com busca preservada, criação primeiro e primeiro título
+visível em 800 × 600 com menu compacto. Manter menu e barra superior globais.
+
+- Cabeçalho local compacto, barra de resultados, criação e regras de largura
+  compartilhadas. A grade recolhe filtros até 952 px úteis, a lista até 740 px.
+  A preferência da Biblioteca continua salva. O Códice mantém a vista ao voltar
+  do dossiê e separa os controles de filtros da ficha e do catálogo.
+- Escopo limitado ao frontend, testes e documentação. Sem mudanças de dados,
+  IPC ou dependências. A correção Tauri do PR #130 já integra a base.
+- Verificação de frontend aprovada, incluindo 114 testes Vitest, lint, TypeScript,
+  contrato de UI e build. Comparadas 16 referências Chromium em claro e escuro.
+  Capturas locais com dados fictícios em `docs/testes/catalogos-implementados/`.
+- Governança aprovada em 26 testes. Playwright no build final com dados
+  fictícios e servidores isolados, 138 aprovados em Chromium e 134 em Firefox.
+  Quatro comparações visuais exclusivas do Chromium ignoradas em Firefox.
+  Galeria local conferida nas 24 combinações. Sem execução nativa nesta fase.
+  Windows/WebView2 permanece pendente para a validação de release.
+
+---
+
 # Eliminação das versões transitivas vulneráveis de `zip` e resiliência no boot Windows
 
 Data: 24/12/2026. Branch `fix/zip-transitive-alerts` (worktree separado a partir
