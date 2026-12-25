@@ -5,8 +5,6 @@ interface Props {
   onReset100: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
-  isFocusMode: boolean;
-  onExitFocus: () => void;
 }
 
 export function EditorPagedZoomControls(props: Props) {
@@ -30,11 +28,6 @@ export function EditorPagedZoomControls(props: Props) {
       <button type="button" onClick={props.onZoomIn} className={button} aria-label="Aumentar zoom">
         +
       </button>
-      {props.isFocusMode && (
-        <button type="button" onClick={props.onExitFocus} className={button}>
-          Sair do foco
-        </button>
-      )}
     </div>
   );
 }

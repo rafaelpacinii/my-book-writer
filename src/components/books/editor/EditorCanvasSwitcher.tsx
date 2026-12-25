@@ -20,8 +20,6 @@ interface Props {
   onSelectionChange: () => void;
   prevChapter: ChapterSummary | null;
   nextChapter: ChapterSummary | null;
-  isFocusMode: boolean;
-  onExitFocus: () => void;
   isFitMode: boolean;
   onFitModeChange: (fit: boolean) => void;
 }
@@ -32,7 +30,7 @@ export function EditorCanvasSwitcher(p: Props) {
       <EditorPagedSheet
         book={p.book} format={p.format} font={p.font} chapterNumber={p.chapterNumber} title={p.title}
         contentRef={p.contentRef} initialContent={p.text} onContentChange={p.onTextChange}
-        onSelectionChange={p.onSelectionChange} isFocusMode={p.isFocusMode} onExitFocus={p.onExitFocus}
+        onSelectionChange={p.onSelectionChange}
         isFitMode={p.isFitMode} onFitModeChange={p.onFitModeChange}
       />
     );
@@ -44,7 +42,7 @@ export function EditorCanvasSwitcher(p: Props) {
       contentRef={p.contentRef} initialContent={p.text} onContentChange={p.onTextChange}
       onSelectionChange={p.onSelectionChange} bookId={p.bookId}
       prevChapter={p.prevChapter} nextChapter={p.nextChapter}
-      isFocusMode={p.isFocusMode} onExitFocus={p.onExitFocus}
+
     />
   );
 }

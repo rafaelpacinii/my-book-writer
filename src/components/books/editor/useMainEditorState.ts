@@ -1,3 +1,4 @@
+import { useCodexSelection } from "./useCodexSelection";
 import React, { useState } from "react";
 import { useChapterEditor } from "./useChapterEditor";
 import { useReview } from "@/hooks/useReview";
@@ -17,7 +18,16 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
   const isCodexOpen = panel === "codex";
   const setIsReviewOpen = (open: boolean) => setPanel((current) => open ? "review" : current === "review" ? null : current);
   const setIsVersionOpen = (open: boolean) => setPanel((current) => open ? "versions" : current === "versions" ? null : current);
-  const setIsCodexOpen = (open: boolean) => setPanel((current) => open ? "codex" : current === "codex" ? null : current);
+  const restoreSelection = useCodexSelection(ed.contentRef, chapterId);
+  const returning = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!panel && returning.current) restoreSelection();
+    returning.current = false;
+  }, [panel, restoreSelection]);
+  const setIsCodexOpen = (open: boolean) => {
+    returning.current = isCodexOpen && !open;
+    setPanel((current) => open ? "codex" : current === "codex" ? null : current);
+  };
 
   React.useEffect(() => {
     if (ed.lastSavedAt && ver.trackChanges) {

@@ -1,5 +1,7 @@
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
+import { EditorSaveIndicator } from "@/components/books/editor/EditorSaveIndicator";
+import { usePanelOverlay } from "@/components/books/editor/usePanelOverlay";
 import { CodexEditorHeader } from "./CodexEditorHeader";
 import { CodexEditorCanvas } from "./CodexEditorCanvas";
 import { CodexDocVersionPanel } from "./CodexDocVersionPanel";
@@ -15,14 +17,11 @@ interface Props {
 
 export function Main(props: Props) {
   const ed = useCodexDocumentEditor(props);
+  const surface = usePanelOverlay(ed.historyOpen, 980);
   useSaveBeforeNavigation(Boolean(ed.doc && !ed.archived), ed.saveNow);
 
   if (ed.error && !ed.doc) {
-    return (
-      <div className="p-6">
-        <ErrorState message={ed.error} onRetry={ed.retry} />
-      </div>
-    );
+    return <div className="p-6"><ErrorState message={ed.error} onRetry={ed.retry} /></div>;
   }
 
   return (
@@ -30,16 +29,19 @@ export function Main(props: Props) {
       skeleton={<div className="h-full w-full p-8"><div className="skeleton-pulse h-96 rounded-xl" /></div>}>
       <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
         <CodexEditorHeader ed={ed} entityId={props.entityId} />
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          <CodexEditorCanvas ed={ed} />
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+          <div ref={surface} className="flex min-w-0 flex-1"><CodexEditorCanvas ed={ed} /></div>
           <CodexDocVersionPanel ed={ed} />
         </div>
-        <footer className="flex items-center justify-between border-t border-border bg-surface px-4 py-2 text-xs text-muted">
+        <footer role="region" aria-label="Status do documento"
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-4 py-2 text-xs text-muted select-none">
           <span>
             <strong className="font-medium text-foreground">{ed.wordCount.toLocaleString("pt-BR")}</strong>{" "}
             {ed.wordCount === 1 ? "palavra" : "palavras"} · {ed.readingTime}
           </span>
-          <span>Dossiê narrativo do Códice</span>
+          {!ed.archived ? (
+            <EditorSaveIndicator status={ed.saveStatus} autosaveEnabled={ed.autosaveEnabled} onSave={() => void ed.saveNow()} />
+          ) : <span>Somente leitura (arquivado)</span>}
         </footer>
       </div>
     </LoadingRegion>

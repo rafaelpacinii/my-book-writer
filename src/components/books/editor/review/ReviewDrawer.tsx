@@ -10,8 +10,14 @@ import type { ReviewController } from "@/components/books/editor/review/types";
 import styles from "@/components/books/editor/review/review.module.css";
 
 export function ReviewDrawer({ review, onClose }: { review: ReviewController; onClose: () => void }) {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (event.currentTarget.querySelector("details[open]") || document.querySelector('[role="dialog"]')) return;
+    event.preventDefault();
+    onClose();
+  };
   return (
-    <aside aria-label="Revisão do capítulo" className={styles.drawer}>
+    <aside aria-label="Revisão do capítulo" onKeyDown={handleKeyDown} className={styles.drawer}>
       <ReviewDrawerHeader openCommentsCount={review.openCommentsCount} onClose={onClose} />
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
         {review.error ? <ErrorState message={review.error} onRetry={() => void review.reload()} /> : (

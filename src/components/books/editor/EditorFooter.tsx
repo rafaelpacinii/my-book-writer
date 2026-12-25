@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function EditorFooter(props: Props) {
-  if (props.isFocusMode && props.saveStatus !== "error") return null;
+  if (props.isFocusMode && props.saveStatus === "saved") return null;
   return (
     <footer role="region" aria-label="Status do editor" className={`${styles.footer} border-t border-border bg-surface text-xs text-muted select-none`}>
       {!props.isFocusMode && (

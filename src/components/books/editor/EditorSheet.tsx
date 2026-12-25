@@ -2,7 +2,6 @@ import React from "react";
 import { EditorTitleInput } from "./EditorTitleInput";
 import { EditorCanvas } from "./EditorCanvas";
 import { EditorNav } from "./EditorNav";
-import { EditorFocusHeader } from "./EditorFocusHeader";
 import { useContinuousZoom } from "./useContinuousZoom";
 import type { ChapterSummary } from "@/types/chapter";
 
@@ -17,8 +16,6 @@ interface Props {
   bookId: string;
   prevChapter: ChapterSummary | null;
   nextChapter: ChapterSummary | null;
-  isFocusMode: boolean;
-  onExitFocus: () => void;
 }
 
 export function EditorSheet(props: Props) {
@@ -26,9 +23,6 @@ export function EditorSheet(props: Props) {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden relative">
-      {props.isFocusMode && (
-        <EditorFocusHeader title={props.title} onExitFocus={props.onExitFocus} />
-      )}
       <section aria-label="Área de escrita" className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center">
         <div
           style={{

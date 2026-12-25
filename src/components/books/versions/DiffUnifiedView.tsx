@@ -25,10 +25,11 @@ export function DiffUnifiedView({ parts, activeChangeIndex }: Props) {
             <ins
               key={idx}
               data-change-id={part.changeIndex ? `change-${part.changeIndex}` : undefined}
-              className={`bg-success-soft text-success no-underline rounded-[2px] transition-all ${
-                isActive ? "ring-2 ring-emerald-600 ring-offset-2 bg-emerald-500/35" : ""
+              className={`bg-success-soft text-success underline decoration-success/70 decoration-dotted underline-offset-2 rounded-[2px] transition-colors duration-150 ${
+                isActive ? "ring-2 ring-primary ring-offset-2" : ""
               }`}
             >
+              <span className="sr-only">Adicionado: </span>
               {part.value}
             </ins>
           );
@@ -39,10 +40,11 @@ export function DiffUnifiedView({ parts, activeChangeIndex }: Props) {
             <del
               key={idx}
               data-change-id={part.changeIndex ? `change-${part.changeIndex}` : undefined}
-              className={`bg-danger-soft text-danger line-through rounded-[2px] transition-all ${
-                isActive ? "ring-2 ring-rose-600 ring-offset-2 bg-rose-500/35" : ""
+              className={`bg-danger-soft text-danger line-through rounded-[2px] transition-colors duration-150 ${
+                isActive ? "ring-2 ring-danger ring-offset-2" : ""
               }`}
             >
+              <span className="sr-only">Removido: </span>
               {part.value}
             </del>
           );

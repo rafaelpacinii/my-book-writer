@@ -34,6 +34,7 @@ test("Days 8 & 9: codex narrative document editor with version history, diff and
   await page.getByRole("button", { name: /Rascunho v1/ }).click();
   await expect(page.getByText(/Comparando Versão/)).toBeVisible();
   await page.getByRole("button", { name: "Restaurar versão" }).click();
+  await page.getByRole("dialog", { name: /Restaurar versão #/ }).getByRole("button", { name: "Confirmar restauração" }).click();
   await expect(textbox).toContainText("Primeiro capítulo da biografia de Helena.");
 });
 

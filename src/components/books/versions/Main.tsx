@@ -28,6 +28,8 @@ export function Main({ bookId, chapterId, initialVersionId }: MainProps) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
       <VersionsHeader
+        bookId={bookId}
+        chapterId={chapterId}
         chapterTitle={state.chapterTitle}
         isLoading={state.isLoading || Boolean(state.error)}
         onRefresh={state.reload}

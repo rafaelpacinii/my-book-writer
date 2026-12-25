@@ -1,3 +1,4 @@
+import { EditorFocusHeader } from "./EditorFocusHeader";
 import { EditorHeader } from "./EditorHeader";
 import { EditorHeaderActions } from "./EditorHeaderActions";
 import { EditorToolbar } from "./EditorToolbar";
@@ -5,7 +6,10 @@ import type { MainEditorState } from "./mainTypes";
 
 export function EditorTopBars({ state, bookId }: { state: MainEditorState; bookId: string }) {
   const { ed, rev, ver, isReviewOpen, setIsReviewOpen, isVersionOpen, setIsVersionOpen, isCodexOpen, setIsCodexOpen } = state;
-  if (ed.isFocusMode) return null;
+  if (ed.isFocusMode) return (
+    <EditorFocusHeader title={ed.title} onExitFocus={() => ed.setIsFocusMode(false)}
+      codexOpen={isCodexOpen} toggleCodex={() => setIsCodexOpen(!isCodexOpen)} />
+  );
 
   return (
     <EditorHeader>

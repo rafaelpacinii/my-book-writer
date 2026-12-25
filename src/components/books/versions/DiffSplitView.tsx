@@ -22,7 +22,8 @@ export function DiffSplitView({ parts, leftLabel, rightLabel, activeChangeIndex 
           {leftParts.map((part, idx) => (
             part.type === "removed" ? (
               <del key={idx} data-change-id={`change-${part.changeIndex}`} data-active={part.changeIndex === activeChangeIndex}
-                className="data-[active=true]:ring-2 bg-danger-soft text-danger line-through rounded-[2px]">
+                className="data-[active=true]:ring-2 data-[active=true]:ring-danger bg-danger-soft text-danger line-through rounded-[2px]">
+                <span className="sr-only">Removido: </span>
                 {part.value}
               </del>
             ) : <span key={idx}>{part.value}</span>
@@ -38,7 +39,8 @@ export function DiffSplitView({ parts, leftLabel, rightLabel, activeChangeIndex 
           {rightParts.map((part, idx) => (
             part.type === "added" ? (
               <ins key={idx} data-change-id={`change-${part.changeIndex}`} data-active={part.changeIndex === activeChangeIndex}
-                className="data-[active=true]:ring-2 bg-success-soft text-success no-underline rounded-[2px]">
+                className="data-[active=true]:ring-2 data-[active=true]:ring-primary bg-success-soft text-success underline decoration-success/70 decoration-dotted underline-offset-2 rounded-[2px]">
+                <span className="sr-only">Adicionado: </span>
                 {part.value}
               </ins>
             ) : <span key={idx}>{part.value}</span>
