@@ -31,13 +31,18 @@ scraper = "0.29"
 tempfile = "3"
 tungstenite = "0.30"
 tauri-plugin-dialog = "2"
-epub-builder = "0.8.3"
 docx-rs = "0.4.22"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 quick-xml = "0.42"
 lopdf = "0.47"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
+
+# Upstream docx-rs migrated from zip 8.6.0 to zip 9.0.5 in PRs #944 and #952
+# to fix Dependabot alerts #23-#27, but 0.4.23 is not published on crates.io yet.
+# Remove this patch once docx-rs >= 0.4.23 ships on crates.io.
+[patch.crates-io]
+docx-rs = { git = "https://github.com/bokuweb/docx-rs", rev = "3b959fa73e6ea78a3c96ab50416407b2c3b8fa7a" }
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

@@ -6,31 +6,82 @@ pub mod repositories;
 pub mod services;
 pub mod state;
 
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+use std::path::{Path, PathBuf};
 use tauri::Manager;
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+
+fn write_startup_error_log(preferred_dir: Option<&Path>, error: &str) -> Option<PathBuf> {
+    let log_path = match preferred_dir {
+        Some(dir) if fs::create_dir_all(dir).is_ok() => dir.join("startup-error.log"),
+        _ => std::env::temp_dir().join("my-book-writer-startup-error.log"),
+    };
+    let timestamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_path)
+        .ok()?;
+    let _ = writeln!(file, "[unix:{timestamp}] startup error: {error}");
+    Some(log_path)
+}
+
+fn report_startup_failure(app: &tauri::App, preferred_dir: Option<&Path>, detail: &str) {
+    let log_path = write_startup_error_log(preferred_dir, detail);
+    let log_note = match log_path {
+        Some(path) => format!("\n\nDetalhes gravados em:\n{}", path.display()),
+        None => String::new(),
+    };
+    let message =
+        format!("Não foi possível iniciar o My Book Writer.\n\nCausa: {detail}{log_note}");
+    app.dialog()
+        .message(message)
+        .title("My Book Writer — Erro ao iniciar")
+        .kind(MessageDialogKind::Error)
+        .blocking_show();
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let handle = app.handle().clone();
 
             // Resolve o diretório seguro de armazenamento do app
-            let app_dir = handle
-                .path()
-                .app_data_dir()
-                .expect("Falha ao obter app_data_dir");
+            let app_dir = match handle.path().app_data_dir() {
+                Ok(dir) => dir,
+                Err(error) => {
+                    let detail = format!("Falha ao obter diretório de dados do app: {error}");
+                    report_startup_failure(app, None, &detail);
+                    return Err(detail.into());
+                }
+            };
 
-            tauri::async_runtime::block_on(async move {
-                let pool = database::init_pool(&handle)
-                    .await
-                    .expect("Falha ao inicializar o banco de dados");
+            let pool_result =
+                tauri::async_runtime::block_on(async { database::init_pool(&handle).await });
+            let pool = match pool_result {
+                Ok(pool) => pool,
+                Err(error) => {
+                    let detail = format!("Falha ao inicializar o banco de dados local: {error}");
+                    report_startup_failure(app, Some(&app_dir), &detail);
+                    return Err(detail.into());
+                }
+            };
 
-                app.manage(state::AppState {
-                    db_pool: pool,
-                    storage_dir: app_dir,
-                });
+            app.manage(state::AppState {
+                db_pool: pool,
+                storage_dir: app_dir,
             });
+
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
 
             Ok(())
         })
@@ -141,6 +192,27 @@ pub fn run() {
             commands::worldbuilding_commands::reorder_timeline_events,
             commands::worldbuilding_commands::delete_timeline_event,
         ])
-        .run(tauri::generate_context!())
-        .expect("Erro ao executar aplicação Tauri");
+        .run(tauri::generate_context!());
+
+    if let Err(error) = result {
+        let detail = format!("Erro ao executar aplicação Tauri: {error}");
+        let _ = write_startup_error_log(None, &detail);
+        eprintln!("{detail}");
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod startup_tests {
+    use super::write_startup_error_log;
+
+    #[test]
+    fn startup_error_log_is_written_to_preferred_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("nested-app-data");
+        let log_path = write_startup_error_log(Some(&target), "erro sintetico de boot").unwrap();
+        assert_eq!(log_path, target.join("startup-error.log"));
+        let contents = std::fs::read_to_string(&log_path).unwrap();
+        assert!(contents.contains("erro sintetico de boot"));
+    }
 }

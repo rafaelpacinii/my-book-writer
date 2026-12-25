@@ -52,6 +52,7 @@ async fn prepare_with(pool: &SqlitePool) -> Result<Vec<StoredAsset>, AppError> {
             "O arquivo é um banco SQLite, mas não é um backup do My Book Writer.".into(),
         ));
     }
+    crate::database::connection::reconcile_eol_migration_checksums(pool, &MIGRATOR).await?;
     MIGRATOR.run(pool).await.map_err(migrate_error)?;
     let violations = repo.foreign_key_violations().await?;
     if violations > 0 {

@@ -1,3 +1,85 @@
+# Eliminação das versões transitivas vulneráveis de `zip` e resiliência no boot Windows
+
+Data: 24/12/2026. Branch `fix/zip-transitive-alerts` (worktree separado a partir
+de `origin/develop`, merge `196886e`). Sem issue remota dedicada; referência aos
+alertas Dependabot abertos `#23`, `#24`, `#25`, `#26` e `#27` (todos para crate
+`zip < 9.0.5` em `src-tauri/Cargo.lock`).
+
+## Objetivo e critérios de aceite
+
+- Eliminar completamente versões transitivas vulneráveis de `zip` (`6.0.0` via
+  `epub-builder 0.8.3` e `8.6.0` via `docx-rs 0.4.22`), unificando o grafo em uma
+  única versão segura (`zip 9.10.0`), sem suprimir alertas, sem alterar frontend
+  ou catálogo de design e preservando Tauri Rust `2.13.1` / `@tauri-apps/api 2.13.0`.
+- Preservar operação 100% offline, dados do usuário e fidelidade de exportação
+  DOCX, EPUB 3 e PDF.
+- Corrigir a falha silenciosa de inicialização no Windows (`v0.2.0-beta.1` abre a
+  janela e fecha imediatamente): padronizar fim de linha LF em migrations SQL
+  (`.gitattributes`), reconciliar de forma segura checksums equivalentes LF/CRLF
+  no `sqlx::migrate!` sem flexibilizar adulterações reais, ocultar a janela até a
+  conclusão do `setup` (`visible: false` + `window.show()`) e registrar/exibir
+  erros de inicialização em `startup-error.log` + diálogo nativo.
+
+## Decisões
+
+- **EPUB (`epub-builder` → empacotador nativo em `epub_package.rs`):** mesmo
+  `epub-builder 0.9.0` (20/12/2026) mantém `zip ^6.0.0` e falha ao compilar com
+  `default-features = false` por import incondicional `use libzip::result::ZipError`
+  em `src/lib.rs`. A substituição por `EpubPackage` em `epub_package.rs` usando
+  diretamente `zip 9.10.0` gera EPUB 3.0 válido em passo único (`mimetype`
+  descomprimido primeiro, `META-INF/container.xml`, `OEBPS/content.opf`,
+  `OEBPS/nav.xhtml` com `toc`/`landmarks`, `OEBPS/toc.ncx`, CSS, front matter,
+  capítulos e imagens PNG), removendo `epub-builder` e `zip 6.0.0` (além do
+  reempacotamento posterior).
+- **DOCX (`docx-rs`):** a última versão publicada no crates.io (`0.4.22`,
+  21/07/2026) ainda depende de `zip ^8.6.0`, mas o repositório oficial
+  `bokuweb/docx-rs` já migrou para `zip 9.0.5` nos PRs #944 (`ad7fede6a7`) e #952
+  (`3b959fa73e6ea78a3c96ab50416407b2c3b8fa7a`). Aplicado `[patch.crates-io]`
+  fixado nesse commit imutável do upstream oficial, removendo `zip 8.6.0` e
+  permitindo remoção em 2 linhas assim que `docx-rs >= 0.4.23` for publicado no
+  crates.io.
+- **Boot Windows & migrations:** `.gitattributes` força `*.sql text eol=lf` e
+  `*.sh text eol=lf`. `reconcile_eol_migration_checksums` (usada no boot e no
+  staging de restauração de backup) só atualiza `_sqlx_migrations.checksum` quando
+  o SHA-384 gravado coincide exatamente com a variante LF ou CRLF do SQL embutido.
+  A janela principal inicia com `"visible": false` em `tauri.conf.json` e é
+  exibida em `lib.rs` após `app.manage(AppState)`; falhas gravam
+  `startup-error.log` e exibem `MessageDialogKind::Error` antes de encerrar.
+
+## Escopo afetado
+
+- `.gitattributes`
+- `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/tauri.conf.json`
+- `src-tauri/src/lib.rs`, `src-tauri/src/database/connection.rs`
+- `src-tauri/src/services/backup_service/staging.rs`
+- `src-tauri/src/services/export/epub.rs`, `epub_media.rs`, `epub_package.rs`
+- `TASK.md`
+
+## Evidências executadas
+
+- `python3 scripts/ai_checks.py verify --scope governance`: aprovado (metadados,
+  links locais, versão `0.2.0-beta.1` alinhada e 26 testes Python aprovados,
+  incluindo compatibilidade `@tauri-apps/api 2.13.0` ↔ `tauri 2.13.1`).
+- `python3 scripts/ai_checks.py verify --scope native`: aprovado (`cargo fmt --check`,
+  `cargo check --locked` e `cargo test --locked --lib` com **87 aprovados, 0 falhas,
+  4 ignorados** que requerem Chromium local preparado).
+- `cargo test --locked --lib services::export -- --nocapture`: **32 aprovados,
+  0 falhas, 4 ignorados**, incluindo o novo teste estrutural de EPUB 3.0 e todos os
+  testes de fidelidade DOCX/EPUB/front matter/mídia.
+- `cargo tree -i zip`: apenas `zip v9.10.0` permanece no grafo.
+- `git diff --check`: aprovado.
+
+## Pendências e confirmação pós-merge
+
+- Confirmação do fechamento automático dos alertas Dependabot `#23`–`#27` ocorre
+  no GitHub somente após o merge na branch monitorada (`develop` / `main`).
+- Remover `[patch.crates-io]` de `src-tauri/Cargo.toml` e atualizar para
+  `docx-rs = "0.4.23"` quando a versão for publicada no crates.io.
+- Validar visualmente o instalador Windows NSIS (`v0.2.0-beta.2`) com WebView2
+  real após o merge.
+
+---
+
 # Compatibilidade do Tauri 2.13
 
 Após o PR #124, a CLI bloqueou o build desktop com a API JavaScript 2.13.0
