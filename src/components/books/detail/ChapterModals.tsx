@@ -10,10 +10,10 @@ interface Props {
   onNewCreate: (title: string, type?: ChapterSummary["chapter_type"], customName?: string) => Promise<void>;
   chapterToRename: ChapterSummary | null;
   onRenameClose: () => void;
-  onRenameConfirm: (newTitle: string, type: ChapterSummary["chapter_type"], customName?: string) => void;
+  onRenameConfirm: (newTitle: string, type: ChapterSummary["chapter_type"], customName?: string) => Promise<void>;
   chapterToDelete: ChapterSummary | null;
   onDeleteClose: () => void;
-  onDeleteConfirm: () => void;
+  onDeleteConfirm: () => Promise<void>;
 }
 
 export function ChapterModals({
@@ -34,12 +34,12 @@ export function ChapterModals({
         onClose={onNewClose}
         onCreate={onNewCreate}
       />
-      <RenameChapterModal
+      <RenameChapterModal key={chapterToRename?.id}
         chapter={chapterToRename}
         onClose={onRenameClose}
         onConfirm={onRenameConfirm}
       />
-      <ChapterDeleteConfirmModal
+      <ChapterDeleteConfirmModal key={chapterToDelete?.id}
         chapter={chapterToDelete}
         onClose={onDeleteClose}
         onConfirm={onDeleteConfirm}

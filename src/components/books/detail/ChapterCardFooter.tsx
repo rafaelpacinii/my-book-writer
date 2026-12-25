@@ -13,9 +13,9 @@ export function ChapterCardFooter({
   review,
 }: Props) {
   return (
-    <div className="border-t border-border pt-3 mt-4 flex items-center justify-between gap-2">
-      <p className="text-xs text-muted truncate">
-        Última edição {formatLastEdited(updatedAt)}
+    <div className="border-t border-border pt-2.5 mt-3.5 flex flex-wrap items-center justify-between gap-2">
+      <p title={formatLastEdited(updatedAt)} className="text-xs text-muted truncate">
+        Editado {formatLastEdited(updatedAt).split(",")[0]}
       </p>
 
       <ChapterReviewBadges review={review} />

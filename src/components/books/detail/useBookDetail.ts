@@ -1,3 +1,5 @@
+import { useBookPlotBoard } from "@/hooks/useBookPlotBoard";
+import { useBookWorkspace, focusChapter } from "./useBookWorkspace";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
@@ -14,10 +16,16 @@ export function useBookDetail(bookId: string) {
   const [chapterToRename, setChapterToRename] = useState<ChapterSummary | null>(null);
   const [chapterToDelete, setChapterToDelete] = useState<ChapterSummary | null>(null);
 
+  const [bookFailed, setBookFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState(false);
   const { formats, fonts } = useCatalog();
   const {
     chapters,
     isLoading: isChaptersLoading,
+    loadFailed, refreshChapters,
     addChapter,
     renameChapter,
     changeChapterType,
@@ -25,19 +33,36 @@ export function useBookDetail(bookId: string) {
     removeChapter,
   } = useChapters(bookId);
 
+  const plot = useBookPlotBoard(bookId, book?.profile_id);
+  const isLoading = isBookLoading || isChaptersLoading;
+  const workspace = useBookWorkspace(bookId, chapters, !isLoading && !!book && !loadFailed, plot.ready);
+  useEffect(() => {
+    if (!notice || moveError || moving) return;
+    const timer = window.setTimeout(() => setNotice(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [notice, moveError, moving]);
+
+  const retry = () => {
+    setBookFailed(false);
+    setIsBookLoading(true);
+    setAttempt(value => value + 1);
+    void refreshChapters();
+  };
+
   useEffect(() => {
     let isMounted = true;
     void getBookById(bookId)
       .then((b) => {
         if (isMounted) setBook(b);
       })
+      .catch(() => { if (isMounted) setBookFailed(true); })
       .finally(() => {
         if (isMounted) setIsBookLoading(false);
       });
     return () => {
       isMounted = false;
     };
-  }, [bookId]);
+  }, [bookId, attempt]);
 
   const formatName = formats.find((f) => f.id === book?.format_id)?.name;
   const fontName = fonts.find((f) => f.id === book?.font_preset_id)?.name;
@@ -48,6 +73,7 @@ export function useBookDetail(bookId: string) {
     customName?: string
   ) => {
     const chapter = await addChapter(title, type, customName);
+    workspace.remember(chapter.id, chapters.length);
     void navigate(
       `/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapter.id)}`
     );
@@ -62,12 +88,21 @@ export function useBookDetail(bookId: string) {
     reordered.splice(targetIndex, 0, moved);
 
     const newOrderIds = reordered.map((c) => c.id);
-    await reorderChaptersList(newOrderIds);
-  };
-
-  const handleMoveChapter = async (index: number, direction: "up" | "down") => {
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    await handleDropReorder(index, targetIndex);
+    if (moving) return;
+    setMoving(true);
+    setNotice("Salvando ordem…");
+    setMoveError(false);
+    try {
+      await reorderChaptersList(newOrderIds);
+      workspace.remember(moved.id, targetIndex);
+      setNotice(moved.title + " movido para a posição " + (targetIndex + 1) + ".");
+    } catch {
+      setMoveError(true);
+      setNotice("Não foi possível salvar a ordem. Confira os capítulos e tente novamente.");
+    } finally {
+      setMoving(false);
+      requestAnimationFrame(() => focusChapter(moved.id));
+    }
   };
 
   const handleConfirmRename = async (
@@ -81,7 +116,7 @@ export function useBookDetail(bookId: string) {
     }
     if (
       chapterToRename.chapter_type !== type ||
-      chapterToRename.custom_type_name !== customName
+      (chapterToRename.custom_type_name ?? undefined) !== customName
     ) {
       await changeChapterType(chapterToRename.id, type, customName);
     }
@@ -90,7 +125,10 @@ export function useBookDetail(bookId: string) {
 
   const handleConfirmDelete = async () => {
     if (!chapterToDelete) return;
+    const index = chapters.findIndex(c => c.id === chapterToDelete.id);
+    const neighbor = chapters[index + 1] ?? chapters[index - 1];
     await removeChapter(chapterToDelete.id);
+    requestAnimationFrame(() => focusChapter(neighbor?.id));
     setChapterToDelete(null);
   };
 
@@ -99,7 +137,8 @@ export function useBookDetail(bookId: string) {
     formatName,
     fontName,
     chapters,
-    isLoading: isBookLoading || isChaptersLoading,
+    ...workspace, plot, isLoading, retry, failed: bookFailed || loadFailed,
+    moving, moveError, notice,
     isModalOpen,
     setIsModalOpen,
     chapterToRename,
@@ -107,7 +146,6 @@ export function useBookDetail(bookId: string) {
     chapterToDelete,
     setChapterToDelete,
     handleCreateChapter,
-    handleMoveChapter,
     handleDropReorder,
     handleConfirmRename,
     handleConfirmDelete,

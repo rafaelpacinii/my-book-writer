@@ -31,20 +31,23 @@ export function ChapterCardMenu(props: Props) {
     e.preventDefault();
     e.stopPropagation();
     setIsOpen(false);
+    menuRef.current?.querySelector("button")?.focus();
     action();
   };
 
-  const toggle = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsOpen(!isOpen);
-  };
-
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative" ref={menuRef}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsOpen(false); }}
+      onKeyDown={(e) => {
+        if (isOpen && e.key === "Escape") {
+          e.preventDefault();
+          setIsOpen(false);
+          menuRef.current?.querySelector("button")?.focus();
+        }
+      }}>
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen}
         className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
         title="Opções do capítulo"
       >

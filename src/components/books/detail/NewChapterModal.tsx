@@ -35,11 +35,11 @@ export function NewChapterModal({ isOpen, onClose, onCreate }: Props) {
     try {
       await onCreate(finalTitle, type, type === "custom" ? customName.trim() : undefined);
       setTitle(""); setType("standard"); setCustomName(""); onClose();
-    } catch { /* erro tratado pelo chamador */ } finally { setIsSubmitting(false); }
+    } catch { setError("Não foi possível criar o capítulo. Tente novamente."); } finally { setIsSubmitting(false); }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Novo capítulo">
+    <Modal isOpen={isOpen} onClose={() => { if (!isSubmitting) onClose(); }} title="Novo capítulo">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <ChapterTypeSelector value={type} onChange={setType} />
         {type === "standard" && (
@@ -53,6 +53,7 @@ export function NewChapterModal({ isOpen, onClose, onCreate }: Props) {
             O capítulo será criado com o título <strong className="text-foreground">{getDefaultTitleForType(type)}</strong>.
           </p>
         )}
+        {error && type !== "standard" && type !== "custom" && <p role="alert">{error}</p>}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-border mt-1">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
           <Button type="submit" variant="primary" isLoading={isSubmitting}>Criar e escrever</Button>
