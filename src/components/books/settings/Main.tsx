@@ -51,6 +51,7 @@ export function Main({ bookId }: Props) {
         onConfirm={s.handleConfirmDelete}
         bookTitle={s.book.title}
         isDeleting={s.isDeleting}
+        error={s.deleteError}
       />
       <DiscardChangesModal
         isOpen={s.isDiscardModalOpen}

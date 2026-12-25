@@ -11,7 +11,7 @@ export function SettingsFooter({ onCancel, isSubmitting, isDirty = true }: Props
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-border mt-4">
       <p className="text-xs text-muted">
-        Seus livros ficam neste dispositivo, mesmo sem internet.
+        {isDirty ? "Há alterações pendentes. Salve para aplicar a esta obra." : "Seus livros ficam neste dispositivo, mesmo sem internet."}
       </p>
 
       <div className="flex items-center gap-3 w-full sm:w-auto justify-end">

@@ -1,3 +1,98 @@
+<<<<<<< HEAD
+# Fase 9 · Criação, configurações e preparação do livro (Opção A implementada)
+
+Data: 25/12/2026. Branch `feature/ux-09-formularios` em worktree isolado
+(`/home/rafael/dev/projetos/pessoais/my-book-writer-ux-09`) a partir de
+`origin/develop` (`3006020`). Trabalhado em paralelo ao Codex (Fase 6 em
+`feature/ux-06-livro`, porta `32551`), com porta de prévia dedicada `32571`.
+
+## Objetivo e critérios de aceite
+
+- Implementar a **Opção A — Caderno Editorial por Seções com Coluna de Resumo**
+  aprovada pelo usuário nos lotes **9.1 a 9.6** (perfil/entrada offline,
+  criação de livro/série/universo, configurações da obra, configurações do
+  aplicativo, páginas iniciais, prévia e exportação).
+- Deixar explícito em cada bloco se a alteração afeta **este dispositivo**,
+  **este perfil**, **esta obra** ou **apenas esta saída**, e se aplica
+  imediatamente ou ao confirmar salvamento.
+- Harmonizar **Novo livro** (`/books/new`) e **Configurações do livro**
+  (`/books/settings`), exibir pendências não salvas, direcionar foco ao
+  primeiro campo inválido, isolar meta da obra e zona de perigo do formulário
+  principal e sinalizar a dependência entre Copyright e Folha de rosto.
+- Preservar integralmente menu lateral global, barra superior, detalhe do livro
+  (`/books/view`), quadro de trama, editor, rotas, contratos IPC, Rust, SQLite,
+  `src/components/shared/`, `src/components/ui/`, `src/styles/`, testes
+  compartilhados e documentos comuns (`docs/frontend-design.md`,
+  `docs/ui-quality.md`, `docs/ux/README.md`).
+
+## Escopo afetado
+
+- Utilitários e hooks: `src/utils/preparationScope.ts`,
+  `src/utils/preparationScope.test.ts`, `src/hooks/useOfflineOnboarding.ts`,
+  `src/hooks/useNewBookForm.ts`.
+- Lote 9.1 (Perfil e entrada): `src/components/auth/Main.tsx`,
+  `WelcomeView.tsx`, `OfflineProfileHeader.tsx`, `OfflineProfileView.tsx`.
+- Lote 9.2 (Criação): `src/components/books/new/NewBookForm.tsx`,
+  `BookInfoFields.tsx`, `NewBookCollections.tsx`, `LayoutSettingsFields.tsx`,
+  `NewBookSummaryCard.tsx`, `CoverDropZone.tsx`; `src/components/library/CollectionForm.tsx`
+  (consumido por `SeriesDialog.tsx` e `UniverseDialog.tsx`).
+- Lote 9.3 (Configurações da obra): `src/components/books/settings/useBookSettings.ts`,
+  `Main.tsx`, `SettingsForm.tsx`, `SettingsInfoFields.tsx`,
+  `SettingsCollections.tsx`, `SettingsLayoutFields.tsx`, `SettingsSummaryCard.tsx`,
+  `BookGoalField.tsx`, `SettingsDangerZone.tsx`, `DeleteBookModal.tsx`,
+  `SettingsFooter.tsx`.
+- Lote 9.4 (Aplicativo): `src/components/settings/SettingsTabs.tsx`,
+  `BackupSettingsSection.tsx`, `BackupFeedbackBanner.tsx`,
+  `ThemePreferencesCard.tsx`, `WritingGoalsSettingsCard.tsx`,
+  `EditorPreferencesSection.tsx`, `SettingsScopeGuide.tsx`,
+  `KeyboardShortcutsSection.tsx`.
+- Lote 9.5 (Páginas iniciais): `src/components/books/frontMatter/FrontMatterForm.tsx`,
+  `FrontMatterTabContent.tsx`, `CopyrightSection.tsx`, `FrontMatterSummary.tsx`.
+- Lote 9.6 (Prévia e exportação): `src/components/books/preview/PreviewHeader.tsx`,
+  `PreviewWorkspace.tsx`, `PreviewToc.tsx`; `src/components/books/export/Main.tsx`,
+  `ExportReviewCard.tsx`.
+- Testes E2E: novo `src/tests/e2e/preparationForms.spec.ts` (zero alterações em
+  testes compartilhados ou snapshots de `uiVisual.spec.ts`).
+
+## Contratos de navegação preservados
+
+- Entradas com `bookId`: `/books/settings?bookId=...`,
+  `/books/front-matter?bookId=...`, `/books/preview?bookId=...` (e opcional
+  `chapterId`), `/books/export?bookId=...`.
+- Retornos preservados: Configurações e Páginas iniciais retornam para
+  `/books/view?bookId=...`; Prévia retorna para `/books/editor?bookId=...&chapterId=...`
+  e avança para `/books/export?bookId=...`; Exportação mantém links contextuais
+  para `/books/preview?bookId=...`, `/books/front-matter?bookId=...`,
+  `/books/settings?bookId=...`, `/books/view?bookId=...` e
+  `/books/editor?bookId=...&chapterId=...`.
+
+## Verificações executadas (browser/fixture sintética)
+
+- `python3 scripts/ai_checks.py verify --scope governance`: aprovado (26/26 testes).
+- `python3 scripts/ai_checks.py verify --scope frontend`: aprovado (`tsc`,
+  `eslint --max-warnings=0`, 119/119 Vitest em 28 arquivos, `npm run check:ui`
+  com todos os `.tsx <= 70` linhas, `vite build` e 4/4 testes webdriver).
+- Playwright (`dist-e2e`, porta isolada `32571`):
+  - `uiVisual.spec.ts` (Chromium): **4/4 aprovados** (sem alteração de baselines).
+  - `preparationForms.spec.ts`: **10/10 aprovados** (5 Chromium + 5 Firefox).
+  - `uiAppearance`, `uiStates`, `bookSettings`, `bookSections`, `libraryUniverses`,
+    `bookPreview`, `exportAudit`, `pdfExport`, `uiBookNavigation`:
+    **71/71 Chromium + 71/71 Firefox = 142/142 aprovados** (total **156/156**
+    testes Playwright aprovados, 0 falhas, 0 pulados).
+- `git diff --check`: aprovado.
+
+## Pendências e coordenação
+
+- Validação desktop nativa (Tauri + SQLite real + geração real de PDF/EPUB/DOCX
+  em perfil descartável + restauração física de backup + leitores externos e
+  Windows WebView2) permanece pendente para a Fase 10 / validação desktop.
+- Coordenação pós-merge com o Codex: incorporar o registro datado da escolha
+  **Opção A (Fase 9)** em `docs/frontend-design.md` e atualizar o índice
+  `docs/ux/README.md` (não editados aqui para respeitar a fronteira de
+  documentos comuns).
+
+---
+=======
 # Fase 6 · Livro, capítulos e trama
 
 25/12/2026 · `feature/ux-06-livro` · base `3006020`.
@@ -32,6 +127,7 @@ e os [cartões do Plottr](https://docs.plottr.com/article/57-timeline-scene-card
   check:ui, build e script de testes WebDriver. Testes de navegador usam
   armazenamento simulado. Tauri com SQLite real e Windows WebView2 ficam
   para a Fase 10.
+>>>>>>> origin/develop
 
 # Fase 7 · Fichas e construção de mundo (Dossiê Editorial Opção A + Linha do Tempo)
 

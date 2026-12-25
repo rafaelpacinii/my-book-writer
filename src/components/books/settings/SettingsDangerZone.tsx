@@ -1,32 +1,29 @@
-import React from "react";
 import { Trash2 } from "lucide-react";
 
 interface Props {
+  bookTitle: string;
   onDeleteClick: () => void;
 }
 
-export function SettingsDangerZone({ onDeleteClick }: Props) {
+export function SettingsDangerZone({ bookTitle, onDeleteClick }: Props) {
   return (
-    <div className="pt-5 border-t border-border select-none">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-danger/30 bg-danger-soft/20">
-        <div>
-          <h3 className="font-bold text-sm text-foreground">
-            Excluir este livro
-          </h3>
-          <p className="text-xs text-muted mt-0.5">
-            Remove o livro e seus capítulos deste dispositivo.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onDeleteClick}
-          className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-surface border border-danger text-danger hover:bg-danger hover:text-white font-bold text-xs transition-colors shrink-0 cursor-pointer shadow-xs"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span>Excluir livro</span>
-        </button>
+    <div className="flex flex-col justify-between gap-4 rounded-xl border border-danger/35 bg-danger-soft/20 p-5 sm:flex-row sm:items-center">
+      <div>
+        <h2 className="text-sm font-bold text-foreground">
+          Excluir “{bookTitle}”
+        </h2>
+        <p className="mt-1 text-xs text-muted">
+          Move este livro e seus capítulos para a lixeira deste dispositivo. Outras obras não são afetadas.
+        </p>
       </div>
+      <button
+        type="button"
+        onClick={onDeleteClick}
+        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-danger bg-surface px-4 text-xs font-bold text-danger shadow-xs transition-colors hover:bg-danger hover:text-danger-foreground"
+      >
+        <Trash2 className="h-4 w-4" aria-hidden="true" />
+        <span>Excluir livro</span>
+      </button>
     </div>
   );
 }

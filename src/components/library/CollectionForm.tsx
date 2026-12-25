@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useCollectionForm } from "@/hooks/useCollectionForm";
@@ -15,11 +16,18 @@ interface Props {
 }
 
 export function CollectionForm({ manager, item, label }: Props) {
+  const nameRef = useRef<HTMLInputElement>(null);
   const form = useCollectionForm(item, manager.save, label);
   return (
-    <form onSubmit={form.submit} className="flex flex-col gap-4" aria-busy={manager.busy}>
+    <form onSubmit={(event) => {
+      if (!form.name.trim()) nameRef.current?.focus();
+      void form.submit(event);
+    }} className="flex flex-col gap-4" aria-busy={manager.busy}>
+      <p className="text-xs text-muted">
+        Escopo: catálogo da biblioteca deste perfil · salva ao confirmar.
+      </p>
       <fieldset disabled={manager.busy} className="flex min-w-0 flex-col gap-4">
-        <Input label={`Nome ${label === "série" ? "da série" : "do universo"}`} value={form.name} error={form.error}
+        <Input ref={nameRef} label={`Nome ${label === "série" ? "da série" : "do universo"}`} value={form.name} error={form.error}
           onChange={(event) => form.setName(event.target.value)} />
         <label className="flex flex-col gap-1.5 text-xs font-bold">
           Descrição (opcional)
