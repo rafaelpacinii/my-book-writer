@@ -1,4 +1,57 @@
-<<<<<<< HEAD
+# Fase 8 · Escrita, consulta, revisão e versões (Opção A completa · 8.1 a 8.5)
+
+Data: 25/12/2026. Branch `feature/ux-08-escrita` a partir de `6456d6c` (após
+[PR #135](https://github.com/rafaelpacinii/my-book-writer/pull/135); Fase 9 já
+integrada em `develop` via [PR #136](https://github.com/rafaelpacinii/my-book-writer/pull/136)).
+[Plano da Fase 8](docs/ux/08-escrita.md). Escolha aprovada pelo usuário:
+**Opção A** (ferramentas diretas na barra em largura ampla, `Mais` compacto em
+janelas estreitas e estado de salvamento/modo de visualização no rodapé).
+Nenhuma mudança no menu global, barra de título, rotas, IPC ou Rust.
+
+- **8.1–8.3 (iniciados pelo Codex):** preservação de seleção, cursor, texto e
+  retorno de foco em consultas ao Códice (`useCodexSelection`,
+  `useMainEditorState`), barra de ferramentas direta na Opção A com `Mais`
+  compacto (`EditorHeaderActions`, `EditorSecondaryActions`, `LayoutAction`,
+  `EditorFooter`, `EditorFocusHeader`, `editorChrome.module.css`) e consulta
+  rápida do Códice com identidade visual da Fase 7, `inert` em sobreposição
+  estreita (`usePanelOverlay`) e `Escape` em camadas (`EditorQuickPeekPanel`,
+  `QuickPeekIdentity`, `QuickPeekEntityList`, `QuickPeekSheetDetail`,
+  `useQuickPeekCodex`).
+- **8.4 (Revisão e versões — concluído pelo Antigravity):** proteção de
+  sobreposição (`usePanelOverlay`) estendida aos painéis de Revisão e Histórico
+  em larguras estreitas (`EditorWorkspace`); `Escape` em camadas em
+  `ReviewDrawer` (respeita menus `<details open>` de anotações e diálogos) e
+  `VersionDrawer`; marcadores de diff independentes de cor (`underline` pontilhado
+  + `sr-only` em `<ins>`, `line-through` + `sr-only` em `<del>`, tokens
+  semânticos de foco) em `DiffUnifiedView` e `DiffSplitView`; cabeçalho de
+  versões com link direto `Voltar ao editor` e número da versão ativa
+  (`VersionsHeader`, `Main`); confirmação de restauração explicando cópia de
+  segurança e recuperação de conflito (`RestoreVersionButton`).
+- **8.5 (Documento narrativo `/codex/editor` — concluído pelo Antigravity):**
+  alinhamento à convenção Opção A com `EditorToolbar` no cabeçalho e
+  `EditorSaveIndicator` no rodapé de status (`CodexEditorHeader`, `Main`),
+  sobreposição estreita com `usePanelOverlay`, `Escape` em camadas em
+  `CodexDocVersionPanel`, lista extraída (`CodexDocVersionList`), marcadores de
+  diff independentes de cor (`CodexDocDiffView`) e modais de confirmação com
+  aviso de cópia de segurança para restaurar e excluir versões
+  (`CodexDocVersionActions`).
+- **Verificações executadas (browser / fixtures sintéticas):**
+  - `python3 scripts/ai_checks.py verify --scope governance`: aprovado (26/26 testes).
+  - `python3 scripts/ai_checks.py verify --scope frontend`: aprovado (`tsc`,
+    `eslint --max-warnings=0`, 119/119 Vitest em 28 arquivos após conciliação
+    com Fase 9, `check:ui` com todos os `.tsx <= 70` linhas, `vite build` e
+    4/4 webdriver).
+  - Playwright (`dist-e2e`, porta `32551`): **88/88 aprovados** em Chromium +
+    Firefox nas 10 suítes da Fase 8 (`editorChrome`, `editorCodexReturn`,
+    `caretNavigation`, `lineBreakNavigation`, `pagedCaret`, `pagedEditor`,
+    `review`, `versionHistory`, `phases34Worldbuilding`, `historyNavigation`),
+    incluindo consulta no modo foco com `Escape` em camadas e restauração com
+    confirmação e cópia de segurança no documento narrativo.
+- **Pendente:** validação desktop nativa Tauri + SQLite real + IME e WebView2
+  no Windows (Fase 10).
+
+---
+
 # Fase 9 · Criação, configurações e preparação do livro (Opção A implementada)
 
 Data: 25/12/2026. Branch `feature/ux-09-formularios` em worktree isolado
@@ -86,13 +139,9 @@ Data: 25/12/2026. Branch `feature/ux-09-formularios` em worktree isolado
 - Validação desktop nativa (Tauri + SQLite real + geração real de PDF/EPUB/DOCX
   em perfil descartável + restauração física de backup + leitores externos e
   Windows WebView2) permanece pendente para a Fase 10 / validação desktop.
-- Coordenação pós-merge com o Codex: incorporar o registro datado da escolha
-  **Opção A (Fase 9)** em `docs/frontend-design.md` e atualizar o índice
-  `docs/ux/README.md` (não editados aqui para respeitar a fronteira de
-  documentos comuns).
 
 ---
-=======
+
 # Fase 6 · Livro, capítulos e trama
 
 25/12/2026 · `feature/ux-06-livro` · base `3006020`.
@@ -127,7 +176,6 @@ e os [cartões do Plottr](https://docs.plottr.com/article/57-timeline-scene-card
   check:ui, build e script de testes WebDriver. Testes de navegador usam
   armazenamento simulado. Tauri com SQLite real e Windows WebView2 ficam
   para a Fase 10.
->>>>>>> origin/develop
 
 # Fase 7 · Fichas e construção de mundo (Dossiê Editorial Opção A + Linha do Tempo)
 

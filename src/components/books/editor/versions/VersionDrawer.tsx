@@ -35,8 +35,15 @@ export function VersionDrawer(props: VersionDrawerProps) {
     setVersionToDelete(null);
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (versionToDelete || document.querySelector('[role="dialog"]')) return;
+    event.preventDefault();
+    onClose();
+  };
+
   return (
-    <aside aria-label="Histórico de versões" className="absolute inset-y-0 right-0 w-full max-w-sm min-[1100px]:static min-[1100px]:w-96 border-l border-border bg-surface flex flex-col shrink-0 h-full z-20">
+    <aside aria-label="Histórico de versões" onKeyDown={handleKeyDown} className="absolute inset-y-0 right-0 w-full max-w-sm min-[1100px]:static min-[1100px]:w-96 border-l border-border bg-surface flex flex-col shrink-0 h-full z-20">
       <VersionDrawerHeader
         count={versions.length}
         onClose={onClose}

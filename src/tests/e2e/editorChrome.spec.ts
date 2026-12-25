@@ -120,7 +120,9 @@ test("compact editor keeps formatting, layout and focus accessible without horiz
     const header = page.getByRole("region", { name: "Editor do livro" });
     await expect(header.getByRole("button", { name: "Diagramação", exact: true })).toBeVisible();
     expect(await header.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await page.getByLabel("Mais opções do editor").click();
+    const more = page.getByLabel("Mais opções do editor");
+    if (width === 390) await more.click();
+    else await expect(more).toBeHidden();
     await page.getByRole("button", { name: "Modo foco", exact: true }).click();
     await expect(page.locator("[data-app-sidebar]")).toBeHidden();
     await page.getByRole("button", { name: "Sair do foco", exact: true }).click();

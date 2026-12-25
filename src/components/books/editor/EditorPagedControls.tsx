@@ -11,8 +11,6 @@ interface Props {
   onReset100: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
-  isFocusMode: boolean;
-  onExitFocus: () => void;
 }
 
 export function EditorPagedControls(props: Props) {

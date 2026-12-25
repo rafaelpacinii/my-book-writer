@@ -17,8 +17,14 @@ export function RestoreVersionButton({ versionNumber, disabled, onRestore }: Pro
         <RotateCcw className="h-4 w-4" />Restaurar versão #{versionNumber}
       </Button>
       <Modal isOpen={restore.isOpen} onClose={restore.close} title={`Restaurar versão #${versionNumber}`}>
-        <p className="text-sm text-muted">O texto atual será preservado em uma versão de segurança antes da restauração do conteúdo selecionado.</p>
-        {restore.error && <p role="alert" className="mt-4 text-sm text-danger">{restore.error}</p>}
+        <p className="text-sm text-muted">
+          O texto atual será preservado em uma versão de segurança (“Antes de restaurar versão #{versionNumber}”) antes da restauração do conteúdo selecionado.
+        </p>
+        {restore.error && (
+          <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
+            {restore.error} Feche este diálogo e use “Atualizar comparação” para revisar a versão mais recente.
+          </p>
+        )}
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" disabled={restore.isPending} onClick={restore.close}>Cancelar</Button>
           <Button isLoading={restore.isPending} onClick={() => void restore.confirm()}>Confirmar restauração</Button>

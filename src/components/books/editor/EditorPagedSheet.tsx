@@ -19,8 +19,6 @@ export function EditorPagedSheet(props: PagedEditorProps) {
         onReset100={editor.handleReset100}
         onZoomIn={editor.handleZoomIn}
         onZoomOut={editor.handleZoomOut}
-        isFocusMode={props.isFocusMode}
-        onExitFocus={props.onExitFocus}
       />
       <EditorPagedPaper props={props} editor={editor} />
       <EditorPageLayoutInfo book={props.book} dimensions={editor.dim} />

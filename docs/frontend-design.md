@@ -34,6 +34,18 @@ Encerre a prévia com Ctrl+C. Ferramentas pessoais são opcionais para compilar
 e usar o aplicativo. A análise do Impeccable é manual, sem hooks automáticos.
 Revise recomendações contra as decisões aprovadas antes de aceitar mudanças.
 
+## Fase 8 — Escrita, consulta, revisão e versões — 25/12/2026
+
+O usuário aprovou a **Opção A** para `/books/editor`, `/books/versions` e `/codex/editor`, mantendo as ferramentas diretas na barra em largura ampla, `Mais` compacto em janelas estreitas e estado de salvamento/modo de visualização no rodapé.
+
+- **`/books/editor`:** barra única com formatação e ações diretas (`Códice`, `Revisão`, `Histórico`, `Diagramação`, `Ver livro`, `Modo foco`) em largura ampla e menu `Mais` em estreita; rodapé concentra contagem, meta discreta, `EditorSaveIndicator` e alternância `Contínuo`/`Paginado`. A consulta rápida do Códice preserva texto, seleção e retorno de foco (inclusive no modo foco), aplica `inert` sobre a área coberta em sobreposição estreita (`< 980 px`) e fecha camadas por `Escape` (detalhe → busca → painel).
+- **Revisão e versões (`/books/editor`, `/books/versions`):** proteção de sobreposição e `Escape` em camadas nos painéis de Revisão (sem fechar quando um menu `<details open>` ou diálogo está aberto) e Histórico; diff legível sem depender apenas de cor (`underline` pontilhado + `sr-only` em adições, `line-through` + `sr-only` em remoções); cabeçalho de versões com retorno direto ao editor e confirmação explícita de restauração preservando cópia de segurança.
+- **Documento narrativo (`/codex/editor`):** reutiliza `EditorToolbar` no cabeçalho e `EditorSaveIndicator` no rodapé de status, histórico com sobreposição estreita e `Escape` em camadas, marcadores de diff independentes de cor e confirmação modal para restauração (com cópia de segurança) e exclusão de versões.
+
+## Fase 9 — Criação, configurações e preparação do livro — 25/12/2026
+
+Integrada em `develop` via PR #136 com aprovação da **Opção A — Caderno Editorial por Seções com Coluna de Resumo** para `/`, `/auth`, `/books/new`, diálogos de Série/Universo, `/books/settings`, `/settings`, `/books/front-matter`, `/books/preview` e `/books/export`. Cada bloco informa escopo (`Este dispositivo`, `Este perfil`, `Esta obra`, `Apenas esta saída`) e momento de gravação (imediato vs. confirmação), harmoniza `Novo livro` e `Configurações do livro`, isola meta da obra e zona de perigo, sinaliza a dependência Copyright/Folha de rosto e preserva `bookId` em todas as entradas e retornos.
+
 ## Fase 7 — Dossiê editorial e Linha do Tempo — 25/12/2026
 
 O usuário aprovou a **Opção A — Dossiê Editorial com Resumo e Referências Laterais** (com as 5 melhorias de UX propostas e o layout cronológico em 2 colunas da Fase 7.5), substituindo a coluna esquerda fixa de Galeria + Identidade em `/codex/sheet` e mantendo intactos a moldura global, os catálogos da Fase 4 (`/library`, `/codex`) e `/codex/editor`.

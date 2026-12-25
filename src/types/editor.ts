@@ -12,8 +12,6 @@ export interface PagedEditorProps {
   initialContent: string;
   onContentChange: (html: string) => void;
   onSelectionChange?: () => void;
-  isFocusMode: boolean;
-  onExitFocus: () => void;
   isFitMode: boolean;
   onFitModeChange: (fit: boolean) => void;
 }
