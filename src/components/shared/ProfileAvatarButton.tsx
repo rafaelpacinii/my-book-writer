@@ -11,12 +11,13 @@ export function ProfileAvatarButton() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
         title={profile?.display_name || "Configurações do Autor"}
         aria-label="Abrir configurações do perfil"
-        className="w-9 h-9 rounded-full bg-primary-soft text-primary font-bold text-xs flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-primary/40 transition-all shrink-0"
+        className="w-9 h-9 rounded-full bg-primary-soft text-primary font-bold text-xs flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-primary/40 transition-shadow duration-150 shrink-0"
       >
-        {initials}
+        <span aria-hidden="true">{initials}</span>
       </button>
 
       <ProfileModal isOpen={isOpen} onClose={() => setIsOpen(false)} />

@@ -25,7 +25,7 @@ export function useTitleBarCrumbs(): TitleBarCrumb[] {
   const [searchParams] = useSearchParams();
   const codex = useCodexSheetPage(pathname === "/codex/sheet" || pathname === "/codex/editor");
   const libraryCrumbs = useLibraryCrumbs(pathname === "/library", searchParams.get("seriesId"), searchParams.get("universeId"));
-  const bookId = searchParams.get("bookId") ?? "";
+  const bookId = searchParams.get("bookId") || (pathname === "/books/view" ? searchParams.get("id") ?? "" : "");
   const chapterId = searchParams.get("chapterId") ?? "";
   const [book, setBook] = useState<Book | null>(null);
 

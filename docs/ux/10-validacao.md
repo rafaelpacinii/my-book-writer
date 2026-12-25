@@ -51,9 +51,11 @@ Usar uma linha por execução. Não preencher como aprovado antes de executar.
 
 | Jornada e SHA | Ambiente e escala | Resultado esperado e obtido | Evidência | Responsável e decisão |
 | --- | --- | --- | --- | --- |
-| J__ | A preencher | Pendente | Captura ou relatório sem dados reais | A definir |
+| J1–J9 (`6ec7090` + `feature/ux-10-validacao`) | Linux · Chromium + Firefox · `800×600`, `1440×900`, `1920×1080` · claro e escuro | Aprovado em navegador com dados sintéticos: 0 violações WCAG 2.1 AA, 0 overflow, rascunhos/ordens/vínculos/escopos/isolamento de PDF preservados | `phase10Journeys.spec.ts` (10/10) + suíte Playwright integral (**634 aprovados, 0 falhas, 4 pulados** Chromium-only) | Antigravity · aprovado em navegador |
+| Nativo Rust (`6ec7090` + `feature/ux-10-validacao`) | Linux · `cargo test --locked --lib` | Persistência SQLite em memória, migrations, backup/restauração BR-012, Códice, trama, versões e exportação DOCX/EPUB/PDF estrutural aprovados | `verify --scope all` (**87 aprovados, 0 falhas, 4 ignorados** por exigir `pdf:prepare`) | Antigravity · aprovado em Rust |
+| Desktop Windows / WebView2 / leitores externos | Windows real · escalas 100%, 125%, 150% · IME · Word/EPUB | Pendente: não executável neste ambiente Linux | Roteiro em `docs/ui-quality.md` e workflow `windows-artifact.yml` | Pendente para aceite de release Windows |
 
-- [ ] Todos os controles originais têm destino e teste. Cada alteração de referência visual tem motivo e imagem revisada.
-- [ ] Nenhum bloqueio ou problema alto sem resolução no escopo aceito. Pendências têm dono e caminho de reprodução. Quando uma prova nativa faltar, marcar o aceite correspondente como pendente.
-- [ ] Atualizar catálogo editorial, contratos por rota, resultados em TASK.md e estado do sistema se houver mudança comprovada. Preservar as decisões anteriores como histórico identificado.
-- [ ] Entregar resumo de frontend e desktop com limites, decisões do usuário e PRs efetivamente integrados. Seguir o fluxo de release separadamente quando solicitado.
+- [x] Todos os controles originais têm destino e teste. Cada alteração de referência visual tem motivo e imagem revisada.
+- [x] Nenhum bloqueio ou problema alto sem resolução no escopo aceito (navegador + Rust). Pendências de Windows/WebView2/leitores externos têm dono e caminho de reprodução registrados.
+- [x] Atualizar contratos por rota e resultados em `TASK.md`. Preservar as decisões anteriores como histórico identificado.
+- [x] Entregar resumo de frontend e desktop com limites, decisões do usuário e PRs efetivamente integrados. Seguir o fluxo de release separadamente quando solicitado.

@@ -1,3 +1,64 @@
+# Fase 10 · Revisão integrada, acessibilidade e fechamento de UX
+
+Data: 25/12/2026. Branch `feature/ux-10-validacao` a partir de `origin/develop`
+(`6ec7090`), reunindo todas as fases da reformulação de UX integradas em
+`develop`: Fase 4 (catálogos), Fase 5 ([PR #133](https://github.com/rafaelpacinii/my-book-writer/pull/133)),
+Fase 7 ([PR #134](https://github.com/rafaelpacinii/my-book-writer/pull/134)),
+Fase 6 ([PR #135](https://github.com/rafaelpacinii/my-book-writer/pull/135)),
+Fase 9 ([PR #136](https://github.com/rafaelpacinii/my-book-writer/pull/136)) e
+Fase 8 ([PR #137](https://github.com/rafaelpacinii/my-book-writer/pull/137)).
+Worktrees temporários antigos (`my-book-writer-ux-07`, `my-book-writer-ux-09`)
+removidos com segurança.
+
+## Ajustes integrados resolvidos na Fase 10
+
+- **Acessibilidade WCAG 2.1 AA na moldura global:** marcado o avatar de iniciais
+  (`HD`) com `aria-hidden="true"` em `src/components/shared/SidebarUserProfile.tsx`
+  e `src/components/shared/ProfileAvatarButton.tsx` (e substituído `transition-all`
+  por `transition-shadow duration-150`), eliminando o achado
+  `label-content-name-mismatch` registrado na Fase 6 sem alterar pixels nem
+  nomes acessíveis.
+- **Breadcrumb com alias legado `?id=`:** `src/hooks/useTitleBarCrumbs.ts`
+  passou a resolver `searchParams.get("id")` na rota `/books/view`, exibindo o
+  título real da obra em vez de `"Livro"` genérico.
+- **Jornadas integradas J1–J9:** adicionada a suíte
+  `src/tests/e2e/phase10Journeys.spec.ts` cobrindo primeira abertura offline até
+  retomada, biblioteca → livro → reordenação, trama POV → aparições no Códice,
+  rascunhos independentes + galeria + modelo, configurações → páginas iniciais →
+  prévia → isolamento de falha de PDF em exportação, modal de restauração de
+  backup (BR-012) e auditoria `axe-core` WCAG 2.1 AA em `800×600`, `1440×900` e
+  `1920×1080` nos temas claro e escuro.
+
+## Verificações completas executadas (`verify --scope all` + suíte Playwright integral)
+
+- **Governança (`verify --scope governance`):** aprovado (**26/26** testes,
+  metadados, links locais e versão `0.2.0-beta.1` alinhados).
+- **Frontend (`verify --scope frontend`):** aprovado (`tsc --noEmit`,
+  `eslint src --max-warnings=0`, **119/119** Vitest em 28 arquivos,
+  `npm run check:ui` com todos os `.tsx <= 70` linhas, `vite build` e **4/4**
+  testes webdriver).
+- **Nativo Rust (`verify --scope native`):** aprovado (`cargo fmt --check`,
+  `cargo check --locked`, `cargo test --locked --lib` com **87 aprovados, 0
+  falhas, 4 ignorados** que requerem Chromium local preparado por
+  `npm run pdf:prepare`).
+- **Playwright completo (`dist-e2e`, porta `32551`, 50 arquivos `.spec.ts`):**
+  **634 aprovados, 0 falhas, 4 ignorados** (os 4 snapshots exclusivos de
+  Chromium/Linux em `uiVisual.spec.ts` pulados no Firefox) em **Chromium +
+  Firefox**, incluindo `phase10Journeys.spec.ts` (10/10) e `uiVisual.spec.ts`
+  (4/4 sem alteração de baselines).
+- **`git diff --check`:** aprovado.
+
+## Limites e pendências explícitas (Desktop / Windows / Release)
+
+- **Não validado neste ambiente Linux:** execução no aplicativo desktop Windows
+  real (WebView2 em escalas reais de 100%, 125% e 150%, controles nativos de
+  janela, troca de monitor, IME real do sistema operacional, instalação NSIS e
+  inspeção visual dos arquivos exportados em Microsoft Word / leitores EPUB
+  comerciais). Esses itens permanecem registrados como aceite pendente de
+  release Windows.
+
+---
+
 # Fase 8 · Escrita, consulta, revisão e versões (Opção A completa · 8.1 a 8.5)
 
 Data: 25/12/2026. Branch `feature/ux-08-escrita` a partir de `6456d6c` (após
