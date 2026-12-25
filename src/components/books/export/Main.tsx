@@ -16,13 +16,21 @@ export function Main({ bookId }: { bookId: string }) {
       {state.info && (
         <BookSectionColumns>
           <BookSectionCard className="min-w-0 lg:col-span-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-foreground">
+                {state.info.title} <span className="font-normal text-muted">· {state.info.author || "Autor"}</span>
+              </p>
+              <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                Apenas esta saída
+              </span>
+            </div>
             <ExportFormatSelector format={state.format} onChange={state.setFormat} />
             <ExportIssues bookId={bookId} info={state.info} format={state.format}
               disabled={state.isExporting} onReload={state.reload} />
             <ExportFormatPanel info={state.info} format={state.format} pendingFormat={state.pendingFormat}
               onExport={() => void state.exportBook()} />
           </BookSectionCard>
-          <ExportReviewCard bookId={bookId} />
+          <ExportReviewCard bookId={bookId} info={state.info} />
         </BookSectionColumns>
       )}
       {state.error && (state.loadError ? <ErrorState message={state.error} onRetry={state.reload} />

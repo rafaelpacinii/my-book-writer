@@ -26,23 +26,23 @@ export function WelcomeView({ onGoToAuth, onContinueOffline }: WelcomeViewProps)
         <Button
           type="button"
           variant="primary"
-          onClick={onGoToAuth}
+          onClick={onContinueOffline}
           className="w-full !h-[44px] !text-[13px] !font-bold rounded-[8px]"
         >
-          Entrar ou criar conta
+          Continuar offline
         </Button>
 
         <Button
           type="button"
           variant="outline"
-          onClick={onContinueOffline}
+          onClick={onGoToAuth}
           className="w-full !h-[44px] !text-[13px] !font-bold rounded-[8px] bg-surface border-control-border"
         >
-          Continuar offline
+          Entrar ou criar conta
         </Button>
 
         <p className="text-[13px] text-muted text-center sm:text-left mt-2">
-          Você pode conectar uma conta depois.
+          Funciona 100% offline. Seus livros e perfil ficam salvos neste dispositivo.
         </p>
       </div>
     </div>

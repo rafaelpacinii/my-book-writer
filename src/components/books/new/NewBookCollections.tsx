@@ -6,7 +6,7 @@ import type { useNewBookForm } from "@/hooks/useNewBookForm";
 export function NewBookCollections({ form }: { form: ReturnType<typeof useNewBookForm> }) {
   const unavailable = Boolean(form.universeId && !form.universeData.universes.some((item) => item.id === form.universeId));
   return (
-    <>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <BookSeriesSelect series={form.seriesData.series} value={form.seriesId} onChange={form.setSeriesId}
         isLoading={form.seriesData.isLoading} error={form.seriesData.error}
         onRetry={() => { void form.seriesData.refreshSeries(); }} />
@@ -17,6 +17,6 @@ export function NewBookCollections({ form }: { form: ReturnType<typeof useNewBoo
         {unavailable && <option value={form.universeId}>Universo indisponível</option>}
         {form.universeData.universes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </Select>
-    </>
+    </div>
   );
 }

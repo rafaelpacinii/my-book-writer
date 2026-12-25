@@ -36,7 +36,7 @@ export function SettingsTabs({ activeTab, onSelectTab }: Props) {
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelectTab(tab.id)}
-            className={`flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors duration-150 cursor-pointer ${
               isActive
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted hover:text-foreground hover:bg-surface-elevated"

@@ -1,4 +1,4 @@
-import React from "react";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatShortcutLabel } from "@/utils/keyboardShortcuts";
@@ -18,28 +18,36 @@ const SHORTCUT_LABELS: Array<{ key: keyof EditorShortcuts; label: string; desc: 
 ];
 
 export function KeyboardShortcutsSection({ shortcuts, onReset }: Props) {
+  const [restored, setRestored] = useState(false);
+
   return (
-    <div className="flex flex-col gap-5 w-full select-none">
-      <div className="p-5 rounded-xl border border-border bg-surface flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+    <div className="flex w-full flex-col gap-5 select-none">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-foreground">Atalhos do Editor</h3>
-            <p className="text-xs text-muted">Comandos rápidos para aumentar sua produtividade.</p>
+            <p className="text-xs text-muted">Comandos rápidos aplicados neste dispositivo.</p>
           </div>
-          <Button variant="outline" onClick={onReset} className="flex items-center gap-1.5 !h-8 text-xs">
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Restaurar padrões</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+              Este dispositivo · aplica na hora
+            </span>
+            <Button variant="outline" onClick={() => { onReset(); setRestored(true); }} className="flex items-center gap-1.5 !h-8 text-xs">
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Restaurar padrões</span>
+            </Button>
+          </div>
         </div>
+        {restored && <p role="status" className="text-xs font-medium text-success">Atalhos restaurados para o padrão.</p>}
 
         <div className="divide-y divide-border">
           {SHORTCUT_LABELS.map((item) => (
-            <div key={item.key} className="py-3 flex items-center justify-between first:pt-0 last:pb-0">
+            <div key={item.key} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
               <div>
                 <p className="text-xs font-bold text-foreground">{item.label}</p>
                 <p className="text-[11px] text-muted">{item.desc}</p>
               </div>
-              <kbd className="px-2.5 py-1 text-xs font-mono font-bold rounded-lg border border-border bg-surface-elevated text-foreground shadow-2xs">
+              <kbd className="rounded-lg border border-border bg-surface-elevated px-2.5 py-1 font-mono text-xs font-bold text-foreground shadow-2xs">
                 {formatShortcutLabel(shortcuts[item.key])}
               </kbd>
             </div>

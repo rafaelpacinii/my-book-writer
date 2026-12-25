@@ -5,6 +5,7 @@ import { CopyrightCreditsFields } from "./CopyrightCreditsFields";
 
 interface Props {
   enabled: boolean;
+  titlePageEnabled: boolean;
   onToggle: (v: boolean) => void;
   copyright: string;
   onCopyrightChange: (v: string) => void;
@@ -34,6 +35,12 @@ export function CopyrightSection(p: Props) {
           </p>
         </div>
       </div>
+
+      {p.enabled && !p.titlePageEnabled && (
+        <p className="rounded-lg border border-warning/40 bg-warning-soft px-3.5 py-2.5 text-xs font-medium text-warning">
+          A página de Copyright aparece no verso da Folha de rosto. Ative a Folha de rosto para incluí-la na prévia e na exportação.
+        </p>
+      )}
 
       {p.enabled && (
         <div className="space-y-3 pt-1">
