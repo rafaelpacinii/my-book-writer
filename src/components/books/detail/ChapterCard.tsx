@@ -1,55 +1,44 @@
-import React from "react";
 import { Link } from "react-router";
 import { ChapterCardHeader } from "./ChapterCardHeader";
 import { ChapterCardFooter } from "./ChapterCardFooter";
 import { useChapterReviewStatus } from "@/hooks/useChapterReviewStatus";
-import { formatChapterBadge } from "@/utils/chapterType";
 import type { ChapterCardProps } from "./chapterCardTypes";
+import styles from "./book.module.css";
 
 export function ChapterCard(props: ChapterCardProps) {
-  const {
-    chapter, bookId, index, standardIndex, totalChapters,
-    onRename, onDelete, onMoveUp, onMoveDown, isDragging,
-    isDragOver, onDragStart, onDragOver, onDragLeave, onDrop, onDragEnd,
-  } = props;
+  const { chapter, bookId, index, label, totalChapters, isDragging, isDragOver } = props;
   const review = useChapterReviewStatus(chapter.id, chapter.content_revision);
-  const chapterNumber = formatChapterBadge(chapter, index, standardIndex).badge;
-  const dragClass = isDragging
-    ? "opacity-35 scale-95 border-dashed border-primary"
-    : isDragOver
-      ? "border-primary ring-2 ring-primary/20 scale-[1.02]"
-      : "border-border hover:border-primary/40";
+  const query = new URLSearchParams({ bookId, chapterId: chapter.id });
 
   return (
-    <Link
-      to={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapter.id)}`}
+    <article
+      data-chapter-id={chapter.id}
+      data-target={isDragOver || undefined}
+      aria-label={chapter.title}
       draggable
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
-      onDragEnd={onDragEnd}
-      className={`flex flex-col justify-between p-6 sm:p-7 rounded-xl bg-surface border transition-all shadow-xs group cursor-grab active:cursor-grabbing min-h-52 relative select-none ${dragClass}`}
+      onDragStart={props.onDragStart}
+      onDragOver={props.onDragOver}
+      onDragLeave={props.onDragLeave}
+      onDrop={props.onDrop}
+      onDragEnd={props.onDragEnd}
+      className={styles.card}
+      style={{ opacity: isDragging ? 0.45 : 1 }}
     >
       <div>
         <ChapterCardHeader
-          chapterNumber={chapterNumber}
-          onRename={onRename}
-          onMoveUp={onMoveUp}
-          onMoveDown={onMoveDown}
-          onDelete={onDelete}
+          chapterNumber={isDragOver ? "Soltar na posição " + (index + 1) : label}
+          onRename={props.onRename}
+          onMoveUp={props.onMoveUp}
+          onMoveDown={props.onMoveDown}
+          onDelete={props.onDelete}
           canMoveUp={index > 0}
           canMoveDown={index < totalChapters - 1}
         />
-        <h3 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors mt-2 line-clamp-2">
-          {chapter.title}
-        </h3>
+        <Link draggable={false} to={"/books/editor?" + query} title={chapter.title}>
+          <h3 className="line-clamp-2">{chapter.title}</h3>
+        </Link>
       </div>
-
-      <ChapterCardFooter
-        updatedAt={chapter.updated_at}
-        review={review}
-      />
-    </Link>
+      <ChapterCardFooter updatedAt={chapter.updated_at} review={review} />
+    </article>
   );
 }

@@ -11,11 +11,12 @@ interface Props {
   initial?: ChapterPlotMetadata;
   entities: CodexEntity[];
   isSaving: boolean;
+  error?: string;
   onClose: () => void;
   onSave: (input: UpdateChapterPlotInput) => void;
 }
 
-export function ChapterPlotModal({ isOpen, chapterTitle, initial, entities, isSaving, onClose, onSave }: Props) {
+export function ChapterPlotModal({ isOpen, chapterTitle, initial, entities, isSaving, error, onClose, onSave }: Props) {
   const [status, setStatus] = useState<ChapterPlotStatus>(initial?.plot_status ?? "draft");
   const [act, setAct] = useState(initial?.plot_act ?? "Ato 1");
   const [synopsis, setSynopsis] = useState(initial?.synopsis ?? "");
@@ -30,7 +31,7 @@ export function ChapterPlotModal({ isOpen, chapterTitle, initial, entities, isSa
     <Modal isOpen={isOpen} onClose={onClose} title={`Trama e vínculos — ${chapterTitle}`}>
       <form className="flex flex-col gap-3.5" onSubmit={(e) => {
         e.preventDefault();
-        onSave({ plot_status: status, plot_act: act, synopsis, pov_entity_id: povId || null, location_entity_id: locId || null, linked_entity_ids: linked });
+        if (!isSaving) onSave({ plot_status: status, plot_act: act, synopsis, pov_entity_id: povId || null, location_entity_id: locId || null, linked_entity_ids: linked });
       }}>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1 text-xs font-bold text-foreground">Status
@@ -50,6 +51,7 @@ export function ChapterPlotModal({ isOpen, chapterTitle, initial, entities, isSa
         </label>
         <ChapterPlotEntityFields entities={entities} povId={povId} onPovChange={setPovId}
           locId={locId} onLocChange={setLocId} linked={linked} onToggleLinked={toggleLinked} />
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
           <Button type="submit" disabled={isSaving}>{isSaving ? "Salvando..." : "Salvar trama"}</Button>

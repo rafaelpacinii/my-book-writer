@@ -9,10 +9,10 @@ interface Props {
 
 export function ChapterTypeSelector({ value, onChange }: Props) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold text-foreground">
+    <label className="flex flex-col gap-1.5">
+      <span className="text-xs font-semibold text-foreground">
         Tipo de capítulo
-      </label>
+      </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as ChapterType)}
@@ -24,6 +24,6 @@ export function ChapterTypeSelector({ value, onChange }: Props) {
           </option>
         ))}
       </select>
-    </div>
+    </label>
   );
 }

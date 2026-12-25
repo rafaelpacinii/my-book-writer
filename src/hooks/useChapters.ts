@@ -13,6 +13,7 @@ export interface UseChaptersReturn {
   chapters: ChapterSummary[];
   isLoading: boolean;
   error: string | null;
+  loadFailed: boolean;
   refreshChapters: () => Promise<void>;
   addChapter: (title: string, chapterType?: ChapterSummary["chapter_type"], customTypeName?: string | null) => Promise<Chapter>;
   renameChapter: (id: string, newTitle: string) => Promise<Chapter>;
@@ -24,6 +25,7 @@ export interface UseChaptersReturn {
 export function useChapters(bookId?: string | null): UseChaptersReturn {
   const [chapters, setChapters] = useState<ChapterSummary[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(bookId));
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refreshChapters = useCallback(async () => {
@@ -32,12 +34,14 @@ export function useChapters(bookId?: string | null): UseChaptersReturn {
       setIsLoading(false);
       return;
     }
+    setLoadFailed(false);
     setIsLoading(true);
     setError(null);
     try {
       const data = await listChapters(bookId);
       setChapters(data);
     } catch (err) {
+      setLoadFailed(true);
       const message = err instanceof Error ? err.message : String(err);
       setError(message);
     } finally {
@@ -138,23 +142,17 @@ export function useChapters(bookId?: string | null): UseChaptersReturn {
     async (newOrderIds: string[]): Promise<void> => {
       if (!bookId) return;
       setError(null);
-      // Otimisticamente atualiza as posições no estado local
-      setChapters((prev) => {
-        const map = new Map(prev.map((c) => [c.id, c]));
-        return newOrderIds
-          .map((id, index) => {
-            const item = map.get(id);
-            return item ? { ...item, position: index } : null;
-          })
-          .filter((c): c is ChapterSummary => c !== null);
-      });
-
       try {
         await reorderChapters(bookId, newOrderIds);
+        setChapters((prev) => {
+          const byId = new Map(prev.map(chapter => [chapter.id, chapter]));
+          return newOrderIds.flatMap((id, position) => {
+            const chapter = byId.get(id);
+            return chapter ? [{ ...chapter, position }] : [];
+          });
+        });
       } catch (err) {
-        void refreshChapters();
-        const message = err instanceof Error ? err.message : String(err);
-        setError(message);
+        await refreshChapters();
         throw err;
       }
     },
@@ -180,7 +178,7 @@ export function useChapters(bookId?: string | null): UseChaptersReturn {
   return {
     chapters,
     isLoading,
-    error,
+    error, loadFailed,
     refreshChapters,
     addChapter,
     renameChapter,

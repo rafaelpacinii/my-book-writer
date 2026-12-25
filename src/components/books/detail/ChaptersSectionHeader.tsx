@@ -1,46 +1,44 @@
-import { LayoutGrid, Columns3 } from "lucide-react";
+import { LayoutGrid, Columns3, Plus } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import styles from "./book.module.css";
 
 interface Props {
+  busy: boolean;
   chaptersCount: number;
-  estimatedPages?: number;
-  viewMode?: "grid" | "board";
-  onViewModeChange?: (mode: "grid" | "board") => void;
+  viewMode: "grid" | "board";
+  onViewModeChange: (mode: "grid" | "board") => void;
+  onNewChapter: () => void;
 }
 
-export function ChaptersSectionHeader({
-  chaptersCount,
-  estimatedPages = 0,
-  viewMode = "grid",
-  onViewModeChange,
-}: Props) {
-  const subtitle =
-    chaptersCount === 0
-      ? "Seu livro começa aqui"
-      : `${chaptersCount} ${chaptersCount === 1 ? "capítulo" : "capítulos"}${
-          estimatedPages > 0 ? ` · ${estimatedPages} páginas estimadas` : ""
-        }`;
+const modes = [["grid", "Grade", LayoutGrid], ["board", "Quadro de Trama", Columns3]] as const;
 
+export function NewChapterButton({ onClick }: { onClick: () => void }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 select-none">
-      <div className="flex items-center gap-3">
-        <h2 className="text-xl font-bold text-foreground">Capítulos</h2>
-        <p className="text-xs font-medium text-muted">{subtitle}</p>
-      </div>
-      {onViewModeChange && chaptersCount > 0 && (
-        <div role="group" aria-label="Modo de visualização dos capítulos" className="inline-flex rounded-lg border border-border bg-surface p-0.5">
-          <button type="button" onClick={() => onViewModeChange("grid")} aria-pressed={viewMode === "grid"}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold ${
-              viewMode === "grid" ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground"
-            }`}>
-            <LayoutGrid size={14} aria-hidden="true" />Grade
-          </button>
-          <button type="button" onClick={() => onViewModeChange("board")} aria-pressed={viewMode === "board"}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold ${
-              viewMode === "board" ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground"
-            }`}>
-            <Columns3 size={14} aria-hidden="true" />Quadro de Trama
-          </button>
-        </div>
+    <Button type="button" data-new-chapter className={styles.create} onClick={onClick}>
+      <Plus size={16} aria-hidden="true" /> Novo capítulo
+    </Button>
+  );
+}
+
+export function ChaptersSectionHeader({ busy, chaptersCount, viewMode, onViewModeChange, onNewChapter }: Props) {
+  return (
+    <div className={styles.toolbar} inert={busy}>
+      <h2>{viewMode === "grid" ? "Capítulos" : "Trama"}</h2>
+      {chaptersCount > 0 && (
+        <>
+          <span className="rounded-md bg-surface-hover px-2 py-0.5 text-xs font-semibold text-muted">
+            {chaptersCount}
+          </span>
+          <div role="group" aria-label="Modo de visualização dos capítulos" className={styles.switcher}>
+            {modes.map(([mode, label, Icon]) => (
+              <button key={mode} type="button" aria-pressed={viewMode === mode}
+                onClick={() => onViewModeChange(mode)}>
+                <Icon size={14} aria-hidden="true" />{label}
+              </button>
+            ))}
+          </div>
+          <NewChapterButton onClick={onNewChapter} />
+        </>
       )}
     </div>
   );

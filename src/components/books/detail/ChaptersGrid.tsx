@@ -1,9 +1,9 @@
-import React from "react";
 import type { ChapterSummary } from "@/types/chapter";
-import { NewChapterCard } from "./NewChapterCard";
 import { ChapterCard } from "./ChapterCard";
 import { EmptyChaptersNotice } from "./EmptyChaptersNotice";
 import { useChapterDragDrop } from "./useChapterDragDrop";
+import { labelChapters } from "./chapterLabels";
+import styles from "./book.module.css";
 
 interface Props {
   chapters: ChapterSummary[];
@@ -11,52 +11,36 @@ interface Props {
   onNewChapter: () => void;
   onRename: (chapter: ChapterSummary) => void;
   onDelete: (chapter: ChapterSummary) => void;
-  onMoveUp: (index: number) => void;
-  onMoveDown: (index: number) => void;
   onDropReorder: (sourceIndex: number, targetIndex: number) => void;
 }
 
-export function ChaptersGrid(props: Props) {
-  const { chapters, bookId, onNewChapter, onRename, onDelete, onMoveUp, onMoveDown, onDropReorder } = props;
+export function ChaptersGrid({ chapters, bookId, onNewChapter, onRename, onDelete, onDropReorder }: Props) {
   const dnd = useChapterDragDrop(onDropReorder);
-  const isEmpty = chapters.length === 0;
+  if (!chapters.length) return <EmptyChaptersNotice onCreate={onNewChapter} />;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <NewChapterCard onClick={onNewChapter} />
-
-      {isEmpty ? (
-        <div className="sm:col-span-1 lg:col-span-2">
-          <EmptyChaptersNotice />
-        </div>
-      ) : (
-        chapters.map((chapter, idx) => {
-          const standardIndex = chapters
-            .slice(0, idx)
-            .filter((c) => (c.chapter_type || "standard") === "standard").length;
-          return (
-            <ChapterCard
-              key={chapter.id}
-              chapter={chapter}
-              bookId={bookId}
-              index={idx}
-              standardIndex={standardIndex}
-              totalChapters={chapters.length}
-              onRename={() => onRename(chapter)}
-              onDelete={() => onDelete(chapter)}
-              onMoveUp={() => onMoveUp(idx)}
-              onMoveDown={() => onMoveDown(idx)}
-              isDragging={dnd.draggedIndex === idx}
-              isDragOver={dnd.dragOverIndex === idx}
-              onDragStart={(e) => dnd.handleDragStart(e, idx)}
-              onDragOver={(e) => dnd.handleDragOver(e, idx)}
-              onDragLeave={dnd.handleDragLeave}
-              onDrop={(e) => dnd.handleDrop(e, idx)}
-              onDragEnd={dnd.handleDragEnd}
-            />
-          );
-        })
-      )}
+    <div className={styles.grid}>
+      {labelChapters(chapters).map(({ chapter, label }, index) => (
+        <ChapterCard
+          key={chapter.id}
+          chapter={chapter}
+          bookId={bookId}
+          index={index}
+          label={label}
+          totalChapters={chapters.length}
+          onRename={() => onRename(chapter)}
+          onDelete={() => onDelete(chapter)}
+          onMoveUp={() => onDropReorder(index, index - 1)}
+          onMoveDown={() => onDropReorder(index, index + 1)}
+          isDragging={dnd.draggedIndex === index}
+          isDragOver={dnd.draggedIndex !== null && dnd.dragOverIndex === index && dnd.draggedIndex !== index}
+          onDragStart={(e) => dnd.handleDragStart(e, index)}
+          onDragOver={(e) => dnd.handleDragOver(e, index)}
+          onDragLeave={dnd.handleDragLeave}
+          onDrop={(e) => dnd.handleDrop(e, index)}
+          onDragEnd={dnd.handleDragEnd}
+        />
+      ))}
     </div>
   );
 }
