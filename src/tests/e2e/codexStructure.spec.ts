@@ -90,19 +90,23 @@ test("dynamic fields support creation, type change, reordering, scale, tags and 
   await expect(page.getByText("85 / 100")).toBeVisible();
 
   // Link reference
+  const fieldsRegion = page.getByRole("region", { name: "Dados da ficha" });
   await page.getByLabel("Vincular ficha em Local de Origem").selectOption({ label: "Cidade de Luz · Lugar" });
   await page.getByRole("button", { name: "Adicionar vínculo em Local de Origem" }).click();
-  await expect(page.getByRole("link", { name: "Cidade de Luz" })).toBeVisible();
+  await expect(fieldsRegion.getByRole("link", { name: "Cidade de Luz", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Vínculos entre fichas" })).toContainText("Local de Origem");
 
   // Save fields
   await page.getByRole("button", { name: "Salvar campos", exact: true }).click();
   await expect(page.getByText("Categorias e campos salvos.", { exact: true })).toBeVisible();
 
-  // Reload and verify persistence
+  // Reload: populated dossier opens in clean consultation mode, and Edit reveals inputs
   await page.reload();
+  await expect(fieldsRegion).toContainText("Ayla Ventania");
+  await expect(fieldsRegion.getByText("85 / 100")).toBeVisible();
+  await expect(fieldsRegion.getByRole("link", { name: "Cidade de Luz", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Editar campos", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Nome de nascimento", exact: true })).toHaveValue("Ayla Ventania");
-  await expect(page.getByText("85 / 100")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Cidade de Luz" })).toBeVisible();
 });
 
 test("templates save sheet structure and allow instantiating new sheets without content duplication", async ({ page }) => {
@@ -189,6 +193,8 @@ test("context menus edit, reorder and remove fields while preserving their saved
   await expect(page.getByText("Categorias e campos salvos.", { exact: true })).toBeVisible();
   await page.reload();
   await tabs.getByRole("tab", { name: "Dados gerais", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Dados da ficha" })).toContainText("Ayla Ventania");
+  await page.getByRole("button", { name: "Editar campos", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Nome original", exact: true })).toHaveValue("Ayla Ventania");
   await expect(page.locator("[data-codex-field]").first()).toContainText("Idade");
   await page.getByRole("button", { name: "Ações do campo Nome original", exact: true }).click();

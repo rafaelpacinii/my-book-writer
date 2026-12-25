@@ -40,6 +40,7 @@ test("codex keeps its list, search and scroll while changing sheets and protects
   expect(await list.evaluate((element) => element.scrollTop)).toBe(previousScroll);
   await expect(page.getByLabel("Buscar fichas")).toHaveValue("Aurora");
   await expect(page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 14", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Editar identidade", exact: true }).click();
   await page.getByLabel("Status", { exact: true }).fill("Rascunho preservado");
   await page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 15", exact: true }).click();
   const discard = page.getByRole("dialog", { name: "Descartar alterações?" });
@@ -60,7 +61,7 @@ test("codex keeps its list, search and scroll while changing sheets and protects
   await page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 15", exact: true }).click();
   await discard.getByRole("button", { name: "Descartar e voltar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Personagem de Aurora 15", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Status", { exact: true })).toHaveValue("Em jornada");
+  await expect(page.getByRole("region", { name: "Resumo da ficha" })).toContainText("Em jornada");
   await page.reload();
   await page.getByRole("button", { name: "Ver fichas", exact: true }).click();
   await expect(page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 15", exact: true })).toHaveAttribute("aria-current", "page");

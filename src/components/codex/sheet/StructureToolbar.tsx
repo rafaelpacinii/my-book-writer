@@ -7,14 +7,14 @@ import styles from "@/components/codex/sheet/dossier.module.css";
 export function StructureToolbar({ editor }: { editor: CodexStructureEditor }) {
   return (
     <div className={styles.structureToolbar}>
-      <h2 className="text-sm font-bold">Dados da ficha</h2>
+      <h2 className="text-sm font-bold text-foreground">Dados da ficha</h2>
       <div className="flex flex-wrap items-center gap-2">
         {!editor.readOnly && <>
           <Button variant="outline" disabled={editor.busy || editor.items.length >= 64} onClick={() => editor.open({ kind: "category" })}>
-            <Plus size={16} aria-hidden="true" />Nova categoria
+            <Plus size={15} aria-hidden="true" />Nova categoria
           </Button>
           <Button onClick={() => void editor.save()} disabled={!editor.dirty} isLoading={editor.busy} loadingLabel="Salvando campos…">
-            <Save size={16} aria-hidden="true" />Salvar campos
+            <Save size={15} aria-hidden="true" />Salvar campos
           </Button>
         </>}
         <ActionPopover label="Opções da ficha">

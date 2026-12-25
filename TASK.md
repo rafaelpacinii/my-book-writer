@@ -1,3 +1,96 @@
+# Fase 7 · Fichas e construção de mundo (Dossiê Editorial Opção A + Linha do Tempo)
+
+Data: 25/12/2026. Branch `feature/ux-07-fichas` em worktree isolado
+(`/home/rafael/dev/projetos/pessoais/my-book-writer-ux-07`) a partir de
+`origin/develop` (`9194f53`). Trabalhado em paralelo ao Codex (Fases 5 e 6 em
+`feature/ux-05-inicio`), com porta de prévia dedicada `32571`.
+
+## Objetivo e critérios de aceite
+
+- Implementar a **Opção A — Dossiê Editorial com Resumo e Referências Laterais**
+  aprovada pelo usuário para `/codex/sheet` (personagens, lugares e conceitos)
+  e o layout cronológico em 2 colunas da **Fase 7.5** em `/codex/timeline`.
+- Preservar 100% do mapa de paridade funcional da Fase 7 (identidade, galeria,
+  categorias até 64, campos até 256 nos 6 tipos, modelos, vínculos, aparições
+  no manuscrito, modo arquivado, navegador "Ver fichas", proteção contra
+  descarte de rascunhos, linha do tempo com eras livres e reordenação manual).
+- Manter intactos menu lateral global, barra superior, catálogos da Fase 4
+  (`/library`, `/codex`), `/codex/editor`, `src/components/shared/`,
+  `src/components/ui/`, `src/styles/`, `src-tauri/` e `package*.json`.
+- Em `800 × 600` (fixture sintética Ayla), nome da ficha, acesso à galeria,
+  categoria ativa e primeiro valor devem ficar visíveis na viewport sem rolar,
+  com variação `<= 24 px` entre 0 e 1 imagem.
+- Todos os arquivos `.tsx` com no máximo 70 linhas (`npm run check:ui`), zero
+  `any` explícito e conformidade WCAG 2.1 AA nos temas claro e escuro.
+
+## Escopo afetado
+
+- Hooks e utilitários: `src/utils/codexDossier.ts`, `src/utils/codexDossier.test.ts`,
+  `src/hooks/useCodexDossier.ts`, `src/hooks/useCodexIdentity.ts`,
+  `src/hooks/useEntityAppearances.ts`.
+- Dossiê (`/codex/sheet`): `src/components/codex/sheet/dossier.module.css`,
+  `SheetContent.tsx`, `SheetHeaderSummary.tsx`, `SheetPendingBadges.tsx`,
+  `SheetNarrowShortcuts.tsx`, `SheetLocalDrawer.tsx`, `SheetGalleryPreview.tsx`,
+  `SheetRelationsCard.tsx`, `EntityAppearancesCard.tsx`, `IdentityForm.tsx`,
+  `Gallery.tsx`, `CategoryTabs.tsx`, `CategoryJumpMenu.tsx`, `FieldReadRow.tsx`,
+  `CategoryPanel.tsx`, `StructureToolbar.tsx`, `SheetFields.tsx`.
+- Linha do Tempo (`/codex/timeline`): `src/components/codex/timeline/timeline.module.css`,
+  `Main.tsx`, `TimelineEventCard.tsx`.
+- Testes E2E e snapshots: novos `src/tests/e2e/codexDossierLayout.spec.ts` e
+  `src/tests/e2e/codexTimelineLayout.spec.ts`; atualizados
+  `src/tests/e2e/codexSheet.spec.ts` (+ 4 baselines `codex-sheet-*.png`
+  revisados visualmente), `src/tests/e2e/codexStructure.spec.ts`; ajustes
+  mínimos de abertura do painel de identidade em `src/tests/e2e/codexCatalog.spec.ts`
+  (1 linha) e `src/tests/e2e/panelWorkspaces.spec.ts` (2 linhas) — sinalizados
+  para coordenação com Codex.
+- Documentação: `docs/frontend-design.md`, `docs/codex-sheet.md`,
+  `docs/codex-tabs.md`, `TASK.md`.
+
+## Decisões relevantes
+
+- **Estado hoisted único (`useCodexDossier`):** identidade, galeria, estrutura,
+  aparições e catálogo vivem em uma única instância na ficha para evitar perda
+  de rascunhos ao alternar painéis ou redimensionar; `Escape` em camadas
+  verifica `event.defaultPrevented`, estados de modal e `:popover-open` /
+  `[role="dialog"]` / `[role="menu"]` para fechar modais e popovers internos
+  antes de fechar o painel local.
+- **Modo consulta vs. edição:** fichas com valores salvos abrem em leitura limpa
+  (`FieldReadRow` + botão `Editar campos`), enquanto fichas recém-criadas/vazias
+  abrem diretamente prontas para preenchimento.
+- **Índice de categorias sem alterar `ActionPopover.tsx`:** `CategoryJumpMenu`
+  reaproveita `useLibraryCreateMenu` diretamente e aparece quando a ficha tem
+  mais de 6 categorias, mantendo `src/components/shared/` inalterado.
+- **Falha explícita em Aparições:** `useEntityAppearances` descarta respostas
+  obsoletas com contador monotônico (`seqRef`) e expõe erro com botão
+  `Tentar novamente` em vez de mascarar falhas como lista vazia.
+
+## Verificações executadas (browser/fixture sintética)
+
+- `python3 scripts/ai_checks.py verify --scope frontend`: aprovado (`tsc --noEmit`,
+  `eslint`, 117 testes Vitest em 27 arquivos, `npm run check:ui` com todos os
+  `.tsx <= 70` linhas, `vite build` e 4 testes webdriver).
+- `python3 scripts/ai_checks.py verify --scope governance`: aprovado.
+- Playwright (`MBW_STATIC_PORT=32571`, `dist-e2e`):
+  - `uiVisual.spec.ts` (Chromium): **4/4 aprovados** (sem regressão em Início,
+    Biblioteca, Códice e Configurações).
+  - Suítes da Fase 7 (`codex`, `codexCatalog`, `codexSheet`, `codexStructure`,
+    `panelWorkspaces`, `phases34Worldbuilding`, `adaptiveCatalog`,
+    `codexDossierLayout`, `codexTimelineLayout`): **122/122 aprovados** em
+    Chromium + Firefox (0 falhas, 0 pulados), com `axe-core` WCAG 2.1 AA limpo
+    nos temas claro/escuro em 320–2560 px.
+- `git diff --check`: aprovado.
+
+## Pendências
+
+- Validação desktop nativa (Tauri + SQLite real + WebView2 no Windows) permanece
+  pendente para a Fase 10 / integração final.
+- Coordenar no merge com `feature/ux-05-inicio` (Codex) os ajustes mínimos nos
+  testes compartilhados `panelWorkspaces.spec.ts` (2 linhas) e
+  `codexCatalog.spec.ts` (1 linha), além da consolidação em `TASK.md` e
+  `docs/frontend-design.md`.
+
+---
+
 # Planejamento compartilhado de UX · continuidade da Fase 4
 
 Objetivo e aceite — disponibilizar um [índice para Codex e Antigravity](docs/ux/README.md)

@@ -1,27 +1,54 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { listEntityAppearances } from "@/lib/api/worldbuilding";
 import { subscribeDataChanges } from "@/lib/data/changes";
 import type { CodexScopeInput } from "@/types/codex";
 import type { EntityAppearance } from "@/types/worldbuilding";
 
-export function useEntityAppearances(scope: CodexScopeInput, entityId: string) {
-  const [appearances, setAppearances] = useState<EntityAppearance[]>([]);
+export interface EntityAppearancesState {
+  items: EntityAppearance[];
+  isLoading: boolean;
+  error: string | null;
+  retry: () => void;
+}
+
+export function useEntityAppearances(scope: CodexScopeInput, entityId: string): EntityAppearancesState {
+  const [items, setItems] = useState<EntityAppearance[]>([]);
+  const [isLoading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const seqRef = useRef(0);
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
   const scopeKey = `${scope.profile_id}:${scope.book_id ?? ""}:${scope.universe_id ?? ""}`;
 
+  const load = useCallback(() => {
+    const requestId = ++seqRef.current;
+    setLoading(true);
+    setError(null);
+    void listEntityAppearances(scopeRef.current, entityId)
+      .then((list) => {
+        if (seqRef.current !== requestId) return;
+        setItems(list);
+        setLoading(false);
+      })
+      .catch((failure: unknown) => {
+        if (seqRef.current !== requestId) return;
+        setError(failure instanceof Error && failure.message
+          ? failure.message
+          : "Não foi possível carregar as aparições no manuscrito.");
+        setLoading(false);
+      });
+  }, [entityId]);
+
   useEffect(() => {
-    let active = true;
-    const load = () => {
-      void listEntityAppearances(scope, entityId)
-        .then((list) => { if (active) setAppearances(list); })
-        .catch(() => { if (active) setAppearances([]); });
-    };
     load();
     const unsub = subscribeDataChanges((change) => {
       if (change === "books" || change === "codex" || change === "restore") load();
     });
-    return () => { active = false; unsub(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scopeKey, entityId]);
+    return () => {
+      seqRef.current += 1;
+      unsub();
+    };
+  }, [scopeKey, load]);
 
-  return appearances;
+  return { items, isLoading, error, retry: load };
 }

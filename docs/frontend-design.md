@@ -34,6 +34,15 @@ Encerre a prévia com Ctrl+C. Ferramentas pessoais são opcionais para compilar
 e usar o aplicativo. A análise do Impeccable é manual, sem hooks automáticos.
 Revise recomendações contra as decisões aprovadas antes de aceitar mudanças.
 
+## Fase 7 — Dossiê editorial e Linha do Tempo — 25/12/2026
+
+O usuário aprovou a **Opção A — Dossiê Editorial com Resumo e Referências Laterais** (com as 5 melhorias de UX propostas e o layout cronológico em 2 colunas da Fase 7.5), substituindo a coluna esquerda fixa de Galeria + Identidade em `/codex/sheet` e mantendo intactos a moldura global, os catálogos da Fase 4 (`/library`, `/codex`) e `/codex/editor`.
+
+- **`/codex/sheet` (Resumo compacto no topo):** retrato (`56 × 72 px` para personagem) ou miniatura (`80 × 56 px` para lugar/conceito) clicável para abrir a galeria sem empurrar o conteúdo (deslocamento `<= 24 px` entre 0 e 1 imagem), título único `<h1>` em EB Garamond, tipo/papel/status/tags em uma faixa coesa, resumo com leitura expansível (`Ler resumo` / `Ocultar resumo`), indicadores independentes de rascunhos não salvos (`Identidade não salva` e `Campos não salvos`) e botão `Editar identidade` sob demanda.
+- **`/codex/sheet` (Dados da ficha como eixo principal):** fichas preenchidas abrem em modo de consulta limpa (pares rótulo/valor com badges de tags, barra de escala e links clicáveis) com alternância explícita `Editar campos` / `Concluir edição` preservada entre trocas de aba; fichas recém-criadas/vazias iniciam prontas para preenchimento. Quando há mais de 6 categorias (até 64), o botão `Todas (N)` abre o índice filtrável com retorno de foco.
+- **`/codex/sheet` (Referências laterais e modo estreito):** em container `>= 1040 px`, a trilha direita (`288 px`) reúne prévia da Galeria, Aparições no manuscrito (com estado de erro e `Tentar novamente` distinto de vazio) e Vínculos entre fichas; abaixo de `1040 px`, o dossiê passa para 1 coluna com faixa compacta de atalhos (`Galeria`, `Aparições`, `Vínculos`) abrindo um painel local único com `Escape` em camadas (fecha modais e popovers internos antes do painel) e preservação integral de rascunhos.
+- **`/codex/timeline` (Fase 7.5):** grade cronológica em 2 colunas (`152 px` para Era/Data ficcional livre à esquerda + eixo vertical contínuo e card editorial à direita com título em EB Garamond, descrição limitada a `66 ch`, chips navegáveis de entidades e reordenação manual preservada); abaixo de `760 px`, a Era empilha acima do título sem overflow horizontal.
+
 ## Códice: catálogo visual e dossiê — 27/10/2026
 
 O usuário aprovou a **opção A — catálogo visual + dossiê**, orientada pela [galeria do Craft](https://www.craft.do/blog/craft-update-3-3-9). Esta decisão substitui a lista permanentemente aberta aprovada em 25/10, preservando as cores, serifas e superfícies editoriais da aplicação.
