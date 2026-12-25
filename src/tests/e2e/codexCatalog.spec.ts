@@ -30,6 +30,7 @@ test("catalog restores its search, view and scroll after a dossier and history n
 test("opening and closing the navigator preserves drafts and menu actions remain usable by keyboard", async ({ page }) => {
   await seedDesktop(page);
   await page.goto("/codex/sheet?universeId=world&entityId=desktop-person-0");
+  await page.getByRole("button", { name: "Editar identidade", exact: true }).click();
   const status = page.getByLabel("Status", { exact: true });
   await status.fill("Rascunho local");
   await page.getByRole("button", { name: "Ver fichas", exact: true }).click();

@@ -2,12 +2,18 @@ import { ImagePlus, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CodexImageView } from "@/components/codex/CodexImageView";
 import { GalleryActions } from "@/components/codex/sheet/GalleryActions";
-import { useCodexGallery } from "@/hooks/useCodexGallery";
+import type { CodexGallery } from "@/hooks/useCodexGallery";
 import type { CodexScopeInput, CodexSheet } from "@/types/codex";
 import styles from "@/components/codex/sheet/dossier.module.css";
 
-export function Gallery({ sheet, scope, archived }: { sheet: CodexSheet; scope: CodexScopeInput; archived: boolean }) {
-  const gallery = useCodexGallery(scope, sheet);
+interface Props {
+  sheet: CodexSheet;
+  scope: CodexScopeInput;
+  archived: boolean;
+  gallery: CodexGallery;
+}
+
+export function Gallery({ sheet, scope, archived, gallery }: Props) {
   return (
     <section aria-label="Galeria da ficha" className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
       <div className="flex items-center justify-between gap-2 px-4 py-3">
@@ -16,13 +22,13 @@ export function Gallery({ sheet, scope, archived }: { sheet: CodexSheet; scope: 
       <div className={styles.galleryImage} data-empty={!gallery.current}>
         {gallery.current ? <CodexImageView scope={scope} entity={sheet.entity.id} image={gallery.current.id}
           alt={gallery.current.caption || `Imagem de ${sheet.entity.name}`} contain retry /> : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-primary">
-            <UserRound size={64} strokeWidth={1} aria-hidden="true" /><p className="text-sm">Adicione referências para dar vida à sua ficha.</p>
+          <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-primary">
+            <UserRound size={40} strokeWidth={1.2} aria-hidden="true" /><p className="text-xs">Adicione referências para dar vida à sua ficha.</p>
           </div>
         )}
       </div>
       <div className="flex flex-col gap-4 p-4">
-        {sheet.images.length > 0 && <div role="group" aria-label="Miniaturas da galeria" className="grid grid-cols-4 gap-2">
+        {sheet.images.length > 0 && <div role="group" aria-label="Miniaturas da galeria" className="grid grid-cols-4 gap-2 sm:grid-cols-6">
           {sheet.images.map((image, index) => (
             <button key={image.id} type="button" aria-label={`Ver imagem ${index + 1}${image.is_primary ? " (principal)" : ""}`}
               aria-pressed={gallery.current?.id === image.id} onClick={() => gallery.select(image.id)} disabled={gallery.busy}

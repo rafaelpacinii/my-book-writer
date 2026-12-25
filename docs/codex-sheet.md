@@ -4,13 +4,13 @@ A rota estática `/codex/sheet` recebe `entityId` e exatamente um `bookId` ou `u
 
 ## Interface e identidade
 
-O layout apresenta galeria e identidade à esquerda, com os dados das categorias à direita. Em janelas estreitas, as colunas se empilham. Cores, ícones locais e controles seguem os tokens dos temas claro/escuro.
+O dossiê apresenta no topo um resumo compacto da ficha (retrato/miniatura clicável, nome em EB Garamond, tipo, papel, status, resumo expansível, badges independentes de rascunho e acesso sob demanda a **Editar identidade**). Abaixo, **Dados da ficha** ocupa o eixo principal com modo de consulta limpa e alternância explícita para **Editar campos** (fichas recém-criadas sem valores iniciam em edição). Em larguras úteis a partir de `1040 px`, uma trilha lateral direita (`288 px`) exibe resumo da Galeria, Aparições no manuscrito e Vínculos entre fichas; em janelas estreitas, a página assume uma coluna única com atalhos rápidos que abrem o painel local sem desmontar rascunhos. Cores, ícones locais e controles seguem os tokens dos temas claro/escuro.
 
-O formulário de identidade permite editar nome, papel, status, título/arquétipo, resumo e tags. Papel e status oferecem sugestões e aceitam texto personalizado. Tags são separadas por vírgulas e exibidas como emblemas. **Salvar identidade** persiste os metadados e atualiza título, breadcrumbs e cards.
+O formulário de identidade (aberto sob demanda pelo botão **Editar identidade** ou pelo indicador de rascunho) permite editar nome, papel, status, título/arquétipo, resumo e tags. Papel e status oferecem sugestões e aceitam texto personalizado. Tags são separadas por vírgulas e exibidas como emblemas. **Salvar identidade** persiste os metadados e atualiza título, breadcrumbs e cards.
 
-Alterações não salvas são preservadas durante atualizações da galeria. Sair por links ou controles de histórico exige uma decisão de descarte; recarregar/fechar a página também usa a proteção do navegador. Falhas de gravação mantêm os valores e permitem repetir o envio.
+Alterações não salvas de identidade e de campos permanecem independentes e preservadas durante trocas de aba, abertura/fechamento de painéis e atualizações da galeria. Sair por links ou controles de histórico exige uma decisão de descarte; recarregar/fechar a página também usa a proteção do navegador. Falhas de gravação mantêm os valores e permitem repetir o envio.
 
-As categorias e os campos existentes são apresentados para consulta. Gerenciamento e edição desses campos continuam previstos no Dia 7; o editor narrativo, no Dia 8, e as aparições no manuscrito, no Dia 10.
+Categorias, campos customizáveis, modelos, documentos narrativos (`/codex/editor`), aparições no manuscrito (com diferenciação entre carregamento, vazio e falha com nova tentativa) e vínculos entre fichas integram o mesmo dossiê.
 
 ## Galeria
 

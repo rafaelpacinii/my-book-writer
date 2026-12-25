@@ -27,3 +27,4 @@ export function useCodexIdentity(scope: CodexScopeInput, entity: CodexEntity) {
   };
   return { values, change, submit, dirty, busy, error, saved };
 }
+export type CodexIdentityForm = ReturnType<typeof useCodexIdentity>;

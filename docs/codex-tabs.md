@@ -1,6 +1,6 @@
 # Abas customizáveis, campos dinâmicos e modelos — Dia 7
 
-A coluna direita da ficha em `/codex/sheet` permite ao autor organizar livremente as informações de personagens, lugares e conceitos, combinando categorias em abas, campos de múltiplos tipos e salvamento de modelos (*templates*) reutilizáveis.
+O eixo principal do dossiê em `/codex/sheet` permite ao autor consultar e organizar livremente as informações de personagens, lugares e conceitos, combinando modo de consulta/edição explícito, categorias em abas (com índice filtrável `Todas (N)` acima de 6 categorias), campos de múltiplos tipos e salvamento de modelos (*templates*) reutilizáveis.
 
 ## Estrutura e gerenciamento de abas (categorias)
 
