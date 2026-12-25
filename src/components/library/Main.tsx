@@ -23,7 +23,7 @@ export function Main() {
       <MoveBookDialog key={lib.move.movingBook?.id ?? "closed"} move={lib.move} collections={lib.collections} />
       <MoveSeriesDialog key={lib.move.movingSeries?.id ?? "no-series"} move={lib.move} collections={lib.collections} />
       <p role="status" className="sr-only">{lib.seriesManager.announcement} {lib.universeManager.announcement} {lib.move.announcement}</p>
-      <div className={`${panels.body} ${styles.layout}`}>
+      <div data-catalog-view={lib.view} className={`${panels.body} ${styles.layout}`}>
         <LibraryCollections lib={lib} />
         <div className={panels.catalog} data-library-catalog role="region" aria-label="Acervo da biblioteca" tabIndex={0}>
           {lib.error && <ErrorState message={lib.error} onRetry={lib.retry} />}

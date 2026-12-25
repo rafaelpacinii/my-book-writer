@@ -2,7 +2,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 export function useCodexPanels(selectedId: string | null, catalogKey: string) {
   const [listFor, setListFor] = useState<string | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [catalogFilters, setCatalogFilters] = useState(false);
+  const [sheetFilters, setSheetFilters] = useState(true);
+  const filtersOpen = selectedId ? sheetFilters : catalogFilters;
+  const setFiltersOpen = selectedId ? setSheetFilters : setCatalogFilters;
   const detailRef = useRef<HTMLElement>(null);
   const positions = useRef(new Map<string, number>());
   const listOpen = Boolean(selectedId && listFor === selectedId);

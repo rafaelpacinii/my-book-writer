@@ -37,6 +37,8 @@ for (const theme of ["light", "dark"]) {
           }
           if (route.startsWith("/codex")) {
             await expect(page.getByRole("article")).toHaveCount(18);
+            const filters = page.getByRole("button", { name: /Contexto e filtros/ });
+            if (await filters.isVisible()) await filters.click();
             await page.getByLabel("Buscar fichas").fill("Aurora 18");
             await expect(page.getByRole("article")).toHaveCount(1);
             await page.getByLabel("Buscar fichas").clear();

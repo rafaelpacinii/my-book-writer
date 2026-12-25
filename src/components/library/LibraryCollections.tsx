@@ -10,7 +10,7 @@ export function LibraryCollections({ lib }: { lib: ReturnType<typeof useLibrary>
   return (
     <nav aria-label="Navegação da biblioteca" className={`${panels.navigation} ${styles.navigation}`}
       data-open={lib.navigation.isOpen}>
-      <button type="button" className={styles.navigationToggle} onClick={lib.navigation.toggle}
+      <button type="button" className={panels.filterToggle} onClick={lib.navigation.toggle}
         aria-expanded={lib.navigation.isOpen} aria-controls="library-navigation">
         <Library size={16} aria-hidden="true" />Navegação e filtros<ChevronDown size={14} aria-hidden="true" />
       </button>

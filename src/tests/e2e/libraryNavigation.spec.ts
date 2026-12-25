@@ -64,7 +64,7 @@ for (const theme of ["light", "dark"]) {
         expect(bounds!.x).toBe(original!.x);
         const heading = header.locator(".editorial-heading");
         expect((await heading.boundingBox())!.y).toBeCloseTo(originalTitle!.y, 0);
-        await expect(heading).toHaveCSS("font-size", width === 390 ? "28px" : "34px");
+        await expect(heading).toHaveCSS("font-size", width === 390 ? "28px" : "32px");
         expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
         expect(await page.locator("main").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
         await page.screenshot({ path: `/tmp/library-${label}-${theme}-${width}-${testInfo.project.name}.png` });

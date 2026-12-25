@@ -2,16 +2,16 @@ import { Plus } from "lucide-react";
 import { LibraryCreateOptions } from "@/components/library/LibraryCreateOptions";
 import { useLibraryCreateMenu } from "@/hooks/useLibraryCreateMenu";
 import type { useLibrary } from "@/hooks/useLibrary";
-import styles from "@/components/library/libraryWorkspace.module.css";
+import panels from "@/components/shared/panelWorkspace.module.css";
 
 export function LibraryCreateMenu({ lib }: { lib: ReturnType<typeof useLibrary> }) {
   const menu = useLibraryCreateMenu();
 
   return (
-    <div className={styles.createItem} data-library-create-card>
+    <div className={panels.createItem} data-library-create-card>
       <button ref={menu.triggerRef} type="button" aria-label="Criar na biblioteca" aria-expanded={menu.isOpen}
         popoverTarget={menu.id} disabled={lib.isLoading || lib.busy}
-        className={styles.createCard}>
+        className={panels.createCard}>
         <Plus aria-hidden="true" size={30} />
         <span className="font-display text-2xl">Adicionar ao acervo</span>
         <span className="text-xs text-muted">{lib.scope.kind === "series" ? "Um novo livro para esta série"

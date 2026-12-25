@@ -27,7 +27,7 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
           : <div className={panels.header}><CodexHeader hub={hub} /></div>}
         <p role="status" className="sr-only">{hub.announcement}</p>
         <div className={`${panels.body} ${styles.layout}`} data-selected={Boolean(hub.selectedId)}
-          data-list-open={view.listOpen}>
+          data-catalog-view={hub.selectedId ? undefined : hub.view} data-list-open={view.listOpen}>
           <CodexNavigation hub={hub} filtersOpen={view.filtersOpen} toggleFilters={view.toggleFilters} />
           <section ref={view.detailRef} className={`${panels.catalog} ${styles.detail}`}
             onScroll={view.rememberScroll} aria-label={hub.selectedId ? "Conteúdo da ficha" : "Catálogo do Códice"}

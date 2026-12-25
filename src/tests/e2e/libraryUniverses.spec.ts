@@ -142,6 +142,7 @@ for (const theme of ["light", "dark"]) {
       expect(await page.locator("main").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     }
     await page.setViewportSize({ width: 800, height: 900 });
+    await page.getByRole("button", { name: "Navegação e filtros" }).click();
     const select = page.getByLabel("Ordenar livros");
     await select.selectOption("title");
     await expect(select).toHaveValue("title");

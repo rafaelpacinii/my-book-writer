@@ -141,6 +141,7 @@ for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width: 440, height: 850 });
     await page.goto("/codex");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.getByRole("button", { name: /Contexto e filtros/ }).click();
     const first = page.getByRole("tab", { name: "Personagens" });
     await first.focus();
     await page.keyboard.press("ArrowRight");

@@ -1,4 +1,3 @@
-.layout { grid-template-columns: 360px minmax(0, 1fr); }
 .editableTitle { height: 1.05em; }
 .layout :global(.book-grid) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 20px; }
 .layout :global(.book-grid .book-stage) { aspect-ratio: 1; }
@@ -13,14 +12,7 @@
 .typeNavigation :global(.library-type-filter button) { flex: 1; gap: 5px; padding-inline: 6px; white-space: nowrap; }
 .typeNavigation :global(.library-type-filter button:disabled) { color: var(--muted); opacity: .45; cursor: not-allowed; }
 .typeNavigation :global(.library-type-filter button:disabled:hover) { background: transparent; color: var(--muted); }
-.createItem { display: flex; min-width: 0; min-height: 360px; }
-.createCard { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; min-width: 0; padding: 24px 12px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--surface); color: var(--foreground); text-align: center; }
-.createCard > svg { color: var(--primary); }
-.createCard:hover { background: var(--primary-soft); }
-.createCard:disabled { opacity: .5; }
-:global(.book-list) > .createItem { min-height: 158px; }
-.seriesGrid > .createItem { margin-bottom: 60px; }
-.navigationToggle { display: none; }
+.seriesGrid > [data-library-create-card] { margin-bottom: 60px; }
 .filters { padding: 0; }
 .filters :global(.library-filters) { margin-bottom: 0; }
 .filters :global(.library-filter-controls) { flex-direction: column; align-items: stretch; gap: 12px; }
@@ -54,10 +46,27 @@
 @container workbench (max-width: 420px) {
   .typeNavigation :global(.library-type-filter svg) { display: none; }
 }
-@container workbench (max-width: 740px) {
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .navigation { max-height: min(60vh, 480px); border-right: 0; border-bottom: 1px solid var(--border); }
-  .navigationContent { max-height: 430px; }
-  .navigationToggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 16px; font-size: 12px; }
-  .navigation[data-open="false"] .navigationContent { display: none; }
+.crumbsNav[data-dragging="false"] .crumbHint { display: none; }
+@container workbench (max-width: 952px) {
+  .layout :global(.book-grid) { gap: 14px; }
+  .layout :global(.book-grid .book-card) { container: cover-card / inline-size; }
+}
+@container cover-card (max-width: 245px) {
+  .layout :global(.book-grid .book-stage) { aspect-ratio: 1.39; }
+  .layout :global(.book-grid .book-stage > .book-object) { width: 42%; }
+  .layout :global(.book-grid .collection-stack) { width: 36%; }
+}
+.layout[data-catalog-view="list"] :global(.library-type-filter svg) { display: none; }
+.editableHeader {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+}
+.editableHeader > div { order: 1; }
+@container workbench (max-width: 600px) {
+  .editableHeader { grid-template-columns: minmax(0, 1fr) auto; }
+  .editableHeader textarea { order: 2; grid-column: 1 / -1; }
 }

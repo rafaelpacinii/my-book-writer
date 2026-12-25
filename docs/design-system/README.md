@@ -37,7 +37,7 @@ na tarefa, na área útil ou na tipografia escolhida para a obra.
 | --- | --- | --- |
 | Identificação curta | Monoespaçada, 10 px, caixa alta, espaçamento 0,13 em | [workspace.css](../../src/components/shared/workspace.css) |
 | Título de página | EB Garamond 400, clamp de 40 a 58 px, entrelinha 1,05 | [PageHeader](../../src/components/shared/PageHeader.tsx) |
-| Título de coleção | Biblioteca usa EB Garamond 25 px. Códice usa Inter 13 px na amostra da Fase 1 | [Biblioteca](../../src/components/library/LibraryResultsBar.tsx) e [Códice](../../src/components/codex/CodexCatalog.tsx) |
+| Título de coleção | EB Garamond 25 px nos dois catálogos, 22 px na lista compacta | [Biblioteca](../../src/components/library/LibraryResultsBar.tsx) e [Códice](../../src/components/codex/CodexCatalog.tsx) |
 | Rótulo e apoio | Inter 12 px, peso forte para rótulos e regular para apoio | [Input](../../src/components/ui/Input.tsx) |
 | Campo de formulário | Inter 14 px, altura 48 px, raio 8 px | [Select](../../src/components/ui/Select.tsx) |
 | Filtro compacto | Inter 12 px, altura 40 px | [select.css](../../src/components/ui/select.css) |
@@ -90,7 +90,11 @@ O limite de largura deste guia serve à leitura da documentação.
   O [Card](../../src/components/ui/Card.tsx) ainda usa transition-all e as variantes de
   botão declaram 150 ms. Verificar a cascata antes de normalizar esses casos.
 
-## Próximo piloto · Biblioteca e Códice
+## Regressão dos catálogos · Biblioteca e Códice
+
+A [composição aprovada](../frontend-design.md#composição-aprovada-para-biblioteca-e-códice)
+começa em grade e oferece a lista pelo seletor. O [teste adaptativo](../../src/tests/e2e/adaptiveCatalog.spec.ts)
+cobre teclado, busca e visibilidade das duas opções.
 
 1. Comparar as duas rotas com um resultado fictício e uma lista extensa, em grade e lista.
 2. Em 800 × 600, observar se o primeiro item é identificável antes de rolar, sem
@@ -99,5 +103,4 @@ O limite de largura deste guia serve à leitura da documentação.
    borda e o nome acessível da criação. Registrar as divergências justificadas.
 4. Alternar temas e menu compacto/expandido. Abrir item, voltar e conferir escopo,
    busca, rolagem e foco. Incluir erro, vazio e teclado.
-5. Apresentar as propostas antes da implementação. As medições da Fase 1 continuam
-   como diagnóstico. O catálogo por si só não demonstra correção nas rotas.
+5. Comparar as rotas com as referências revisadas. As medições da Fase 1 são históricas.
