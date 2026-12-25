@@ -34,6 +34,26 @@ Encerre a prévia com Ctrl+C. Ferramentas pessoais são opcionais para compilar
 e usar o aplicativo. A análise do Impeccable é manual, sem hooks automáticos.
 Revise recomendações contra as decisões aprovadas antes de aceitar mudanças.
 
+## Início · Estúdio de escrita
+
+Na Fase 5, em 25/12/2026, o usuário escolheu a composição B para `/home`.
+Manter a saudação e os atalhos na faixa local. A capa da obra fica à esquerda,
+junto ao título, autoria, última atualização e “Retomar meu livro”. O destino
+é o detalhe da obra por ID. Não inferir o último capítulo pelo horário do livro.
+
+- Usar a ordem de atualização da Biblioteca, com desempate por título e ID.
+  Mostrar a primeira obra em destaque e até três outras em “Outras obras recentes”.
+  O atalho da Biblioteca acompanha a seção ou volta à saudação quando ela não existe.
+- Exibir metas configuradas ao lado da obra em largura útil acima de 1040 px
+  e abaixo dela em janelas menores. Preservar números e indicação visual.
+  Até 660 px úteis, os recentes formam uma lista. Sem livros, oferecer uma
+  única criação, com ilustração de livro aberto e sem capa de obra simulada.
+- Separar recuperação de capa e abertura do livro. Ao voltar pelo histórico,
+  recuperar o foco pelo destino original quando disponível. Após nova tentativa,
+  levar o foco à ação principal ou à recuperação do erro.
+- Comparar menu compacto e expandido nos dois temas com o
+  [plano do Início](ux/05-inicio.md) e [regressões](../src/tests/e2e/homeResume.spec.ts).
+
 ## Códice: catálogo visual e dossiê — 27/10/2026
 
 O usuário aprovou a **opção A — catálogo visual + dossiê**, orientada pela [galeria do Craft](https://www.craft.do/blog/craft-update-3-3-9). Esta decisão substitui a lista permanentemente aberta aprovada em 25/10, preservando as cores, serifas e superfícies editoriais da aplicação.

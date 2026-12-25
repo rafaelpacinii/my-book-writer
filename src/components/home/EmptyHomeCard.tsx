@@ -1,20 +1,19 @@
 import { ArrowUpRight } from "lucide-react";
-import { BookObject } from "@/components/shared/BookObject";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { ContinueArtwork } from "./ContinueArtwork";
+import styles from "./home.module.css";
 
 export function EmptyHomeCard() {
   return (
-    <section className="resume-card">
-      <div className="relative z-10 min-w-0">
-        <p className="editorial-eyebrow">Uma página em branco</p>
-        <h2 className="mt-3 font-display text-[32px] leading-tight">Sua primeira página ainda está por escrever.</h2>
-        <p className="mt-3 text-xs leading-relaxed text-muted">Comece com um título. O resto vem com as palavras.</p>
-        <LinkButton to="/books/new" className="mt-5 !text-[11px]">
-          Criar primeiro livro<ArrowUpRight className="h-3.5 w-3.5" />
+    <section className={styles.lead}>
+      <ContinueArtwork />
+      <div className="min-w-0">
+        <p className="editorial-eyebrow">Primeiro livro</p>
+        <h2>Comece sua primeira história</h2>
+        <p>Dê um título ao livro. Você poderá mudá-lo depois.</p>
+        <LinkButton data-home-primary to="/books/new">
+          Criar primeiro livro <ArrowUpRight size={16} aria-hidden="true" />
         </LinkButton>
-      </div>
-      <div className="resume-visual" aria-hidden="true">
-        <BookObject book={{ id: "blank", title: "Sua próxima história", author_name: "", card_image_asset_id: null }} />
       </div>
     </section>
   );

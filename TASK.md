@@ -1,3 +1,59 @@
+# Fase 5.2 a 5.4 · Início compacto implementado
+
+25/12/2026 · `feature/ux-05-inicio` · Base `9194f53` (Fase 4 integrada).
+Objetivo e aceite — opção B aprovada, retomada por ID com capa à esquerda,
+metas opcionais, até três outras obras e recuperação do foco. Escopo restrito
+ao Início, ordenação reaproveitada da Biblioteca, testes e documentação.
+Menu e barra superior preservados. Sem alterações em dados, IPC ou Fase 7.
+
+- A Biblioteca continua com limite de três. O Início solicita quatro, separa
+  o primeiro e apresenta os restantes. Primeiro acesso, falha e carregamento
+  são distintos. [Passagem para a Fase 6](docs/ux/05-inicio.md).
+- Chromium local com API simulada, troca de destaque após salvar outra obra,
+  navegação e retorno à ação de origem. Comparação de 36 estados implementados
+  sem excesso horizontal ou vertical nas amostras de 800, 1440 e 1920 px.
+  Galeria local em `docs/testes/inicio-implementado/index.html` com 108 capturas
+  verificadas, incluindo as anteriores e a proposta. Quatro referências do
+  Início comparadas e atualizadas. Impeccable apontou raios de borda. Mantidos
+  os 4 px da barra de progresso aprovada e estilos existentes da Biblioteca.
+- Frontend e governança aprovados, com 114 testes Vitest e 26 de governança.
+  Playwright de páginas afetadas
+  com 75 aprovações Chromium e 71 Firefox. Quatro capturas exclusivas de Chromium
+  ignoradas no Firefox. Dois erros de página ausente durante build simultâneo
+  desapareceram ao repetir o lote inteiro do Chromium com o build estável.
+- Pendente integração autorizada. SQLite, Tauri e Windows/WebView2 não testados.
+
+---
+
+# Fase 5.1 · Início e retomada da obra
+
+25/12/2026 · Codex em `feature/ux-05-inicio`, base `9194f53`. Antigravity
+trabalha na Fase 7 em árvore separada. [Plano](docs/ux/05-inicio.md).
+Escopo desta etapa — diagnóstico e alternativas para `/home`. Sem alterações
+no produto. Manter moldura global, aviso local e links de criação e Biblioteca.
+
+- Objetivo e aceite — identificar a obra mais recente pelo dado confirmado,
+  abrir seu detalhe em uma ação e permitir primeira criação sem livro fictício.
+  O destino da Fase 6 continua `/books/view?bookId=…`. Nenhum capítulo presumido.
+- Estudos locais em `docs/testes/ux-fase-5/index.html` (ignorados pelo Git).
+  A destaca a capa à direita. B agrupa capa e título à esquerda. Ambas avaliam
+  até três outras obras sem repetir a principal e metas opcionais.
+  Referências de [retomada](https://support.apple.com/en-tm/guide/books/ibks5f526382/mac)
+  e [metas](https://help.ulysses.app/the-dashboard/goals).
+- Chromium com dados fictícios, 6 cenários locais aprovados com menu compacto e
+  3 comparações com menu expandido. Verificados seletores e 108 capturas em
+  claro/escuro, 800 × 600, 1440 × 900 e 1920 × 1080. Incluem tela atual,
+  duas propostas estáticas, zero, um e quatro livros. Testados na aplicação
+  atual carregamento, erro e nova tentativa, criação, abertura por teclado
+  e troca de destaque após edição confirmada pela API simulada.
+- Em 800 × 600, quatro livros, metas e menu compacto, o limite inferior do
+  link da Biblioteca passou de 814 px na tela atual para 420 px no estudo A
+  e 385 px no B. Navegar de volta do detalhe deixou o foco em body na tela
+  atual. Recuperar foco na retomada e testar com histórico na implementação.
+- A escolha de B com recentes foi implementada nos lotes 5.2 a 5.4 acima.
+
+---
+
 # Planejamento compartilhado de UX · continuidade da Fase 4
 
 Objetivo e aceite — disponibilizar um [índice para Codex e Antigravity](docs/ux/README.md)
