@@ -4,15 +4,15 @@ import { DragHandle } from "@/components/drag/DragHandle";
 import type { EditorSidebarItemProps } from "./editorSidebarTypes";
 
 export function EditorSidebarItem(props: EditorSidebarItemProps) {
-  const { badge, title, isActive, onClick, onDeleteClick, item, handle } = props;
+  const { badge, title, isActive, onClick, onDeleteClick, item, handle, dragId, handleRef } = props;
 
   return (
     <div {...item} className="rounded-lg outline-primary data-[dragging=true]:outline-2">
       <div data-motion="card" onClick={onClick}
         className={`group relative w-full h-16 rounded-lg px-3 py-2 flex items-center gap-2 text-left
-          transition-colors duration-150 cursor-pointer border border-transparent ${isActive
+          transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--motion-ease)] cursor-pointer border border-transparent ${isActive
           ? "bg-primary-soft shadow-2xs" : "bg-transparent hover:bg-surface-hover"}`}>
-        <DragHandle label={`Arrastar ${title || "capítulo sem título"}`} binding={handle} />
+        <DragHandle label={`Arrastar ${title || "capítulo sem título"}`} binding={handle} dragId={dragId} buttonRef={handleRef} />
 
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           {badge ? (

@@ -13,7 +13,7 @@ export function BookSectionTabs<T extends string>({ items, value, onChange, labe
   return (
     <div role="tablist" aria-label={label} className="mb-6 flex flex-wrap gap-1 border-b border-border pb-3">
       {items.map((item) => (
-        <button key={item.id} id={`${panelId}-${item.id}`} type="button" role="tab"
+        <button key={item.id} id={`${panelId}-${item.id}`} type="button" data-motion="tab" role="tab"
           aria-selected={value === item.id} aria-controls={panelId} tabIndex={value === item.id ? 0 : -1}
           onClick={() => onChange(item.id)} onKeyDown={onKeyDown}
           className={`min-h-10 rounded-lg px-3 text-sm font-medium ${value === item.id

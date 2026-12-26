@@ -24,6 +24,8 @@
     "preview:static": "node src/tests/serve-static.mjs"
   },
   "dependencies": {
+    "@dnd-kit/helpers": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
     "@tauri-apps/api": "~2.13.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

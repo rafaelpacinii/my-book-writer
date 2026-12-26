@@ -1,4 +1,4 @@
-/* C01 v1: Shared, interruptible interaction feedback.
+/* C01 v1.1: Shared, interruptible interaction feedback.
    Loading timing remains owned by LoadingRegion; reduced-motion replaces
    spatial animation with immediate color, border, and surface states. */
 :root {
@@ -7,16 +7,18 @@
   --motion-enter: 200ms;
   --motion-ease: cubic-bezier(.2, 0, 0, 1);
   --motion-ease-out: cubic-bezier(.16, 1, .3, 1);
-  --motion-shadow-control: 0 2px 6px color-mix(in srgb, var(--foreground) 14%, transparent);
-  --motion-shadow-card: 0 4px 12px color-mix(in srgb, var(--foreground) 8%, transparent);
-  --motion-shadow-cover: -5px 8px 14px color-mix(in srgb, var(--foreground) 22%, transparent);
+  --motion-shadow-control: 0 4px 12px color-mix(in srgb, var(--foreground) 18%, transparent);
+  --motion-shadow-card: 0 8px 22px color-mix(in srgb, var(--foreground) 12%, transparent);
+  --motion-shadow-cover: -6px 10px 18px color-mix(in srgb, var(--foreground) 26%, transparent);
+  --motion-shadow-overlay: 0 18px 40px color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
 .dark,
 [data-theme="dark"] {
-  --motion-shadow-control: 0 2px 8px color-mix(in srgb, var(--app-chrome) 70%, transparent);
-  --motion-shadow-card: 0 6px 16px color-mix(in srgb, var(--app-chrome) 58%, transparent);
-  --motion-shadow-cover: -5px 9px 16px color-mix(in srgb, var(--app-chrome) 78%, transparent);
+  --motion-shadow-control: 0 4px 14px color-mix(in srgb, var(--app-chrome) 82%, transparent);
+  --motion-shadow-card: 0 8px 24px color-mix(in srgb, var(--app-chrome) 72%, transparent);
+  --motion-shadow-cover: -6px 11px 20px color-mix(in srgb, var(--app-chrome) 86%, transparent);
+  --motion-shadow-overlay: 0 18px 42px color-mix(in srgb, var(--app-chrome) 90%, transparent);
 }
 
 :where(
@@ -45,10 +47,25 @@
 }
 
 :where(
+  [data-motion="primary"],
+  [data-motion="secondary"],
+  [data-motion="outline"],
+  [data-motion="danger"],
+  [data-motion="tab"],
+  [data-motion="filter"]
+) {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+}
+
+:where(
   [data-motion="back"],
   [data-motion="forward"],
   [data-motion="nav"],
-  [data-motion="expand"]
+  [data-motion="expand"],
+  [data-motion="toggle"],
+  [data-motion="icon"]
 ) svg {
   transition: transform var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
 }
@@ -59,17 +76,40 @@
 
 /* Hover and micro-motion guarded for fine-pointer devices only. */
 @media (hover: hover) and (pointer: fine) {
+  /* Universal fallback for raw buttons/controls without explicit data-motion. */
+  :where(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"]):not([data-motion]):not(:disabled):not([aria-disabled="true"]):not(.book-card button):hover {
+    background-color: var(--surface-hover);
+    color: var(--foreground);
+  }
+
+  :where(a, [role="link"]):not([data-motion]):not(.book-card a):not(.workspace-nav-link):hover {
+    color: var(--primary);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 3px;
+  }
+
   [data-motion="primary"]:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
     box-shadow: var(--motion-shadow-control);
+    transform: translateY(-1px);
   }
 
   [data-motion="secondary"]:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
   [data-motion="outline"]:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
-    border-color: color-mix(in srgb, var(--primary) 65%, var(--control-border));
+    border-color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary-soft) 55%, var(--surface));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+
+  [data-motion="ghost"]:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
+  [data-motion="icon"]:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
+    background-color: var(--surface-hover);
+    color: var(--foreground);
   }
 
   [data-motion="danger"]:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
-    box-shadow: 0 2px 6px color-mix(in srgb, var(--danger) 24%, transparent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--danger) 30%, transparent);
+    transform: translateY(-1px);
   }
 
   [data-motion="link"]:hover:not(:disabled):not([aria-disabled="true"]) {
@@ -78,16 +118,32 @@
     text-underline-offset: 3px;
   }
 
-  [data-motion="back"]:hover:not(:disabled):not([aria-disabled="true"]) svg {
-    transform: translateX(-2px);
-  }
-
-  [data-motion="forward"]:hover:not(:disabled):not([aria-disabled="true"]) svg {
+  [data-motion="nav"]:hover:not(:disabled):not([aria-disabled="true"]) svg {
     transform: translateX(2px);
   }
 
+  [data-motion="back"]:hover:not(:disabled):not([aria-disabled="true"]) svg {
+    transform: translateX(-3px);
+  }
+
+  [data-motion="forward"]:hover:not(:disabled):not([aria-disabled="true"]) svg {
+    transform: translateX(3px);
+  }
+
+  [data-motion="expand"]:hover:not(:disabled):not([aria-disabled="true"]) svg,
+  [data-motion="toggle"]:hover:not(:disabled):not([aria-disabled="true"]) svg {
+    transform: scale(1.1);
+  }
+
+  [data-motion="tab"]:hover:not(:disabled):not([aria-selected="true"]):not([aria-pressed="true"]),
+  [data-motion="filter"]:hover:not(:disabled):not([aria-pressed="true"]),
+  [data-motion="list-item"]:hover:not(:disabled):not([aria-current="page"]) {
+    background-color: var(--surface-hover);
+    color: var(--foreground);
+  }
+
   [data-motion="card"]:hover:not([aria-disabled="true"]) {
-    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    border-color: color-mix(in srgb, var(--primary) 70%, var(--border));
     box-shadow: var(--motion-shadow-card);
   }
 
@@ -96,13 +152,21 @@
   }
 
   [data-motion="thumb"]:hover img {
-    transform: scale(1.03);
+    transform: scale(1.045);
   }
 }
 
-/* Tactile press feedback without layout or geometry shift. */
+/* Tactile press feedback without shifting neighboring layout boxes. */
+:where([data-motion="primary"], [data-motion="secondary"], [data-motion="outline"], [data-motion="danger"]):active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
+  transform: scale(0.985);
+}
+
 [data-motion="primary"]:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--app-chrome) 45%, transparent);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--app-chrome) 48%, transparent);
+}
+
+[data-motion="danger"]:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--app-chrome) 54%, transparent);
 }
 
 :where(
@@ -118,19 +182,20 @@
   [data-motion="filter"],
   [data-motion="list-item"]
 ):active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
-  background-color: color-mix(in srgb, var(--primary-soft) 72%, var(--surface-hover));
+  background-color: color-mix(in srgb, var(--primary-soft) 80%, var(--surface-hover));
 }
 
-[data-motion="danger"]:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
-  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--app-chrome) 52%, transparent);
+:where([data-motion="icon"], [data-motion="toggle"], [data-motion="expand"]):active:not(:disabled) svg {
+  transform: scale(0.92);
 }
 
 /* Disabled and busy controls stay visually calm. */
 :where([data-motion]):is(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   box-shadow: none;
+  transform: none;
 }
 
-/* Drag handles (C01 <-> C02). */
+/* Drag handles and @dnd-kit overlay/placeholder (C01 <-> C02). */
 [data-motion="handle"] {
   cursor: grab;
   color: var(--muted);
@@ -145,6 +210,14 @@
 
 [data-motion="handle"]:active:not(:disabled):not([aria-disabled="true"]) {
   cursor: grabbing;
+}
+
+[data-dnd-card="true"] {
+  box-shadow: var(--motion-shadow-overlay);
+  border-color: var(--primary);
+  cursor: grabbing;
+  transform: rotate(1deg) scale(1.02);
+  will-change: transform;
 }
 
 /* Covers: 180ms smooth transition on optical elevation and tilt. */
@@ -177,11 +250,6 @@
   background-color: transparent;
 }
 
-[data-dragging="true"] {
-  opacity: 0.92;
-  z-index: 30;
-}
-
 [data-drop-active="true"] {
   border-color: var(--primary);
   outline: 2px solid var(--primary);
@@ -205,18 +273,32 @@
 }
 
 @keyframes panel-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* Immediate non-spatial equivalents under reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  :where([data-motion], .book-card, .book-stage .book-object, .application-modal > div, .library-create-menu:popover-open) {
+  :where([data-motion], .book-card, .book-stage .book-object, .application-modal > div, .library-create-menu:popover-open, [data-dnd-card="true"]) {
     animation: none !important;
     transition: none !important;
   }
 
-  :where([data-motion="back"], [data-motion="forward"], [data-motion="thumb"] img, .book-card:hover .book-stage .book-object) {
+  :where(
+    [data-motion="primary"],
+    [data-motion="secondary"],
+    [data-motion="outline"],
+    [data-motion="danger"],
+    [data-motion="nav"] svg,
+    [data-motion="back"] svg,
+    [data-motion="forward"] svg,
+    [data-motion="expand"] svg,
+    [data-motion="toggle"] svg,
+    [data-motion="icon"] svg,
+    [data-motion="thumb"] img,
+    .book-card:hover .book-stage .book-object,
+    [data-dnd-card="true"]
+  ) {
     transform: none !important;
   }
 }

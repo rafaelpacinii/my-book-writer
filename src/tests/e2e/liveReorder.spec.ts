@@ -75,6 +75,7 @@ test("keyboard cancellation and a rejected write restore confirmed order and foc
   await expect(handle).toBeFocused();
   await handle.press("Space");
   await page.keyboard.press("ArrowRight");
+  await expect.poll(ids).toEqual(["c1", "c0", "c2"]);
   await page.keyboard.press("Enter");
   await expect(page.getByText("Não foi possível salvar a ordem.", { exact: false })).toBeVisible();
   await expect.poll(ids).toEqual(["c0", "c1", "c2"]);
@@ -103,7 +104,7 @@ test("drop into an empty stage preserves chapter position and metadata", async (
   await page.mouse.down();
   await page.mouse.move(end.x + end.width / 2, end.y + 45, { steps: 10 });
   await expect(destination).toHaveAttribute("data-drop-active", "true");
-  await expect(destination).toContainText("Nenhum capítulo");
+  await expect(destination.getByRole("link", { name: "Farol" })).toBeVisible();
   await page.mouse.up();
   await expect(destination.getByRole("link", { name: "Farol" })).toBeVisible();
   await expect(handle).toBeFocused();

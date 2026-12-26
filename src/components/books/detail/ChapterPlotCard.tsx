@@ -8,7 +8,9 @@ import type { CodexEntity } from "@/types/codex";
 
 interface Props {
   heading: string;
-  handle: DragHandleProps;
+  handle?: DragHandleProps;
+  dragId?: string;
+  handleRef?: (element: Element | null) => void;
   bookId: string;
   chapter: ChapterSummary;
   meta?: ChapterPlotMetadata;
@@ -17,7 +19,7 @@ interface Props {
   onStatusChange: (status: ChapterPlotStatus) => void;
 }
 
-export function ChapterPlotCard({ heading, handle, bookId, chapter, meta, entityMap, onEditPlot, onStatusChange }: Props) {
+export function ChapterPlotCard({ heading, handle, dragId, handleRef, bookId, chapter, meta, entityMap, onEditPlot, onStatusChange }: Props) {
   const pov = meta?.pov_entity_id ? entityMap.get(meta.pov_entity_id) : undefined;
   const loc = meta?.location_entity_id ? entityMap.get(meta.location_entity_id) : undefined;
   const status = meta?.plot_status ?? "draft";
@@ -25,7 +27,7 @@ export function ChapterPlotCard({ heading, handle, bookId, chapter, meta, entity
   return (
     <article data-motion="card" data-chapter-id={chapter.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
       <div className="flex items-center gap-1.5">
-        <DragHandle label={`Arrastar ${chapter.title}`} binding={handle} />
+        <DragHandle label={`Arrastar ${chapter.title}`} binding={handle} dragId={dragId} buttonRef={handleRef} />
         <span className="text-xs font-semibold text-primary">{heading} · {meta?.plot_act || "Ato 1"}</span>
       </div>
       <div className="flex items-start justify-between gap-2">

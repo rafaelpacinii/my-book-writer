@@ -17,6 +17,8 @@ export function ChapterCard(props: ChapterCardProps) {
           <ChapterCardHeader
             chapterNumber={label}
             title={chapter.title}
+            dragId={props.dragId}
+            handleRef={props.handleRef}
             handle={props.handle}
             onRename={props.onRename}
             onMoveUp={props.onMoveUp}
