@@ -12,7 +12,7 @@ export function CollectionCard({ entry, lib }: { entry: LibraryCollection; lib: 
   const label = kind === "series" ? "Série" : "Universo";
   const Icon = kind === "series" ? Layers : Orbit;
   return (
-    <div className="min-w-0 rounded-lg outline-primary data-[dragging=true]:outline-2" {...lib.move.item(collection.id)}>
+    <div className="grid min-w-0 rounded-lg outline-primary data-[dragging=true]:outline-2" {...lib.move.item(collection.id)}>
       <article className="book-card collection-card relative min-w-0 data-[drop-active=true]:outline-2 data-[drop-active=true]:outline-primary" data-collection-id={collection.id}
         data-motion="card" data-collection-kind={kind} draggable={false} {...lib.move.target(entry)}>
         {kind === "series" && (

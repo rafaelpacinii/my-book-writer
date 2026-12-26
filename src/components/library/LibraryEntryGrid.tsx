@@ -12,7 +12,7 @@ export function LibraryEntryGrid({ entries, lib, includeCreate = false }: {
     <div className={lib.view === "grid" ? "book-grid" : "book-list"} data-drag-active={Boolean(lib.move.state) || undefined}>
       {includeCreate && <LibraryCreateMenu lib={lib} />}
       {entries.map((entry, index) => entry.kind === "book" ? (
-        <div key={`book:${entry.book.id}`} {...lib.move.item(entry.book.id)} className="min-w-0 rounded-lg outline-primary data-[dragging=true]:outline-2">
+        <div key={`book:${entry.book.id}`} {...lib.move.item(entry.book.id)} className="grid min-w-0 rounded-lg outline-primary data-[dragging=true]:outline-2">
           <BookCard book={entry.book} index={index}
           formatName={lib.formatMap.get(entry.book.format_id)} fontName={lib.fontMap.get(entry.book.font_preset_id)}
           handle={<DragHandle label={`Arrastar ${entry.book.title}`} binding={lib.move.handle(entry.book.id)}
