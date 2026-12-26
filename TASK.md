@@ -1,3 +1,58 @@
+# Ciclo de UX 2 · Rodada 2 · Central de mundo e estúdio de capas
+
+Estado **em preparação**. A rodada 1 foi integrada em `origin/develop` na ordem
+prevista, [fase 11 (#139)](https://github.com/rafaelpacinii/my-book-writer/pull/139)
+e [fase 12 (#140)](https://github.com/rafaelpacinii/my-book-writer/pull/140).
+A base mínima da rodada 2 é `6e1560ffb63c0af8c6d616a4eeda117138141cc5`.
+Conferir a ponta atual de `develop` e registrar o mesmo SHA nas duas frentes antes
+de criar ou retomar as árvores irmãs.
+
+## Frentes e critérios de aceite
+
+| Frente | Responsável e branch proposta | Aceite |
+| --- | --- | --- |
+| [13 · Central de mundo](docs/ux/ciclo-2/13-central.md) | Codex · `feature/worldbuilding-13-hub` | C03 resolve um único contexto de livro ou universo por perfil. Duas obras de Aurora compartilham o catálogo. A avulsa e o segundo perfil ficam isolados. O universo vazio aceita ficha e o arquivado permanece consultável. A vista Todos reúne tipos legados e personalizados e preserva filtros, posição e retorno à ficha. |
+| [19 · Estúdio de capas](docs/ux/ciclo-2/19-capas.md) | Antigravity · `feature/covers-19-studio` | C05 e C09 preservam original, proporção, enquadramento e camadas ao reabrir. Cancelar conserva a capa anterior e evita registros definitivos em livro novo. Restaurar backup em perfil sintético e verificar inclusão opcional da capa em PDF, EPUB e DOCX. |
+
+## Preparação e ordem de integração
+
+- **Primeiro lote do Codex** · Inventariar tipos, escopos, rotas legadas, permissões
+  e promoção de fichas. Especificar C03 v1, com uma matriz de tipos e capacidades
+  e fixtures de Aurora, obra avulsa, universo vazio, arquivo e segundo perfil.
+  Usar C01 e C02 do `develop`.
+- **Primeiro lote do Antigravity** · Inventariar entradas de capa em Novo livro,
+  Configurações e Biblioteca. Entregar propostas de C05 e C09, com manifesto de
+  ativos, ciclo dos temporários, revisão da receita e casos de restauração.
+- **Reserva conjunta** · Codex coordena rotas, registro de comandos Tauri, IPC,
+  dependências, backup e sequência de migrações. A última migração da base
+  observada é `20261224020000_create_worldbuilding_links_goals_timeline.sql`.
+  Registrar nomes, prefixos livres e tabelas afetadas no canal local antes do
+  primeiro SQL. Integrar os dados comuns da 13 primeiro, depois a 19, e validar
+  o backup conjunto com originais, receitas e compatibilidade legada.
+- **Planejamento visual** · Aplicar Impeccable conforme o
+  [acordo de trabalho](docs/ux/ciclo-2/coordenacao.md). Para novas superfícies,
+  apresentar referências verificadas e duas composições com dados sintéticos.
+  Enquanto a direção visual é escolhida, avançar nos contratos e testes independentes.
+- **Próxima ação** · A árvore principal está em `develop` no SHA `6e1560f`,
+  com os registros das fases 11 e 12 conciliados e o manual local preservado.
+  Atualizar as reservas no canal de coordenação e iniciar 13.1 e 19.1 em árvores
+  separadas.
+
+## Evidência herdada e verificação planejada
+
+- **Rodada 1** · C01 e C02 integrados. A regressão combinada registrou 186
+  aprovados e 4 snapshots ignorados no Firefox. A correção final de altura dos
+  cartões registrou 26/26 nos dois motores. Dois casos de desfazer no Chromium
+  também falharam na base da fase 11. A homologação em Windows/WebView2 com
+  perfil sintético continua pendente.
+- **Rodada 2** · Executar os checks dos escopos afetados. Cobrir navegador em
+  Chromium e Firefox, Rust/SQLite com migração de uma base sintética e
+  restauração em perfil descartável. Registrar testes de desktop separadamente
+  e repetir as jornadas de catálogo e capa no SHA integrado. Casos e filtros
+  estão nas fichas de cada fase. A rodada 2 ainda não tem resultados de aplicação.
+
+---
+
 # Rodada 0 e 1 · Codex · fase 12 · 25/12/2026
 
 Base a5c9b550e2945658d1fc6fb76513f00ad797ace3. R05 e R01, BR-001–004 e 007.
@@ -133,6 +188,21 @@ na Fase 12). Porta de prévia dedicada: `32571`.
 - **Não validado neste ambiente:** aplicativo desktop Tauri/WebView2 real no
   Windows, escalas de DPI reais, IME do SO e hover/arraste integrado com a
   Fase 12 (ainda em paralelo).
+
+---
+
+# Ciclo de UX 2 · Coordenação das fases 11–22
+
+25/12/2026 · Planejamento sobre `develop` em `a5c9b55`. O [manual compartilhado](docs/ux/ciclo-2/README.md)
+distribui os dez requisitos essenciais entre Codex e Antigravity. O escopo desta entrega
+é documental. A Fase 10 e seu histórico permanecem abaixo.
+
+- **Aceite** · Cada pedido tem fases, responsável, dependências, contratos, testes e evidência esperada. Dois prompts iniciam a primeira rodada em árvores separadas.
+- **Decisão** · Usar Impeccable em todas as mudanças visuais. Antigravity assume movimento e Codex assume arraste. Integrar 11 antes de 12 e verificar os dois gestos juntos.
+- **Escopo** · Instruções dos agentes, índices de documentação, acordo, contratos, planos por fase e prompts em `docs/ux/ciclo-2/`.
+- **Verificação documental** · Governança (26 testes) e `git diff --check` aprovados. Conferidos os links locais dos 17 capítulos e filtros de suítes existentes. No HTML local em `docs/testes/`, navegação e cópia com área de transferência simulada passaram no Chromium a 320 e 1440 px em claro e 800 px em escuro. Checks da aplicação não se aplicam a esta entrega.
+- **Passagem histórica** · Este planejamento abriu a rodada 0. O estado atual
+  e a próxima ação ficam no bloco da rodada 2 no início deste arquivo.
 
 ---
 

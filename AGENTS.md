@@ -21,6 +21,13 @@ change. Record a requested business-rule change in the affected docs and tests.
 Code proves current behavior; a discrepancy with policy is debt to report, not
 permission to silently redefine the product.
 
+## Visual work
+
+Use Impeccable to plan and implement every visual change, including small
+adjustments. Follow [the shared visual workflow](docs/ux/ciclo-2/coordenacao.md)
+alongside PRODUCT.md and DESIGN.md. Record the design decision and evidence
+from the rendered result. This applies to both Codex and Antigravity.
+
 ## Architecture and code
 
 - Core drafting, editing, ordering, versions, front matter and exports work offline.
