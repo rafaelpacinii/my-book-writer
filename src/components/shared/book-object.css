@@ -16,7 +16,9 @@
   background: var(--cover-paper);
   color: var(--cover-ink);
   box-shadow: -3px 4px 8px color-mix(in srgb, var(--foreground) 16%, transparent);
-  transition: transform .25s ease;
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease);
 }
 .book-object::after { content: ''; position: absolute; inset: 0 auto 0 5px; width: 3px; border-left: 1px solid #22262133; border-right: 1px solid #faf9f626; z-index: 3; pointer-events: none; }
 .book-object[data-cover="1"] { --cover-paper: oklch(88.4576% 0.039573 87.5680); }

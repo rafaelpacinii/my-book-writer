@@ -29,8 +29,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           className={`h-12 px-3.5 rounded-lg bg-surface text-foreground placeholder:text-muted ` +
-            `border text-sm transition-colors duration-150 ` +
-            `focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-50 ${borderStyle} ${className}`}
+            `border text-sm transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--motion-ease)] ` +
+            `hover:not(:disabled):border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-50 disabled:cursor-not-allowed ${borderStyle} ${className}`}
           {...props}
         />
         {error ? (

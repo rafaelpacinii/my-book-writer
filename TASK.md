@@ -1,3 +1,121 @@
+# Ciclo de UX 2 · Fase 11 · Movimento global e feedback de interação (C01 v1)
+
+Data: 25/12/2026. Branch `feature/ux-11-motion` em worktree irmão
+(`/home/rafael/dev/projetos/pessoais/my-book-writer-ux-11`), base verificada
+`a5c9b550e2945658d1fc6fb76513f00ad797ace3` (`origin/develop`, mesmo SHA do Codex
+na Fase 12). Porta de prévia dedicada: `32571`.
+
+## Objetivo e critérios de aceite
+
+- Entregar o contrato **C01 v1** (tokens, variantes `data-motion`, seletores de
+  suspensão durante arraste C01 ↔ C02, foco visível, pressão, desabilitado,
+  toque e movimento reduzido) em todas as 17 rotas nomeadas.
+- Preservar geometria da barra superior (`48 px`), menu lateral (`48 / 216 px`),
+  paleta, tipografia e todos os baselines visuais de repouso (`uiVisual`).
+- Respeitar a fronteira com o Codex (Fase 12): não editar hooks/TSX de alvos
+  arrastáveis reservados (`BookCard`, `CollectionCard`, `LibraryBreadcrumbs`,
+  `LibraryCrumbMenu`, `SeriesBookGrid`, `ChapterCard`, `books/detail/Main`,
+  `EditorSidebar`, `EditorSidebarItem`, `liveReorder.spec.ts`).
+
+## Inventário recontado (lote 11.1, checkout `a5c9b55`)
+
+- **17 rotas nomeadas** em `src/routes/AppRoutes.tsx`: `/`, `/auth`, `/home`,
+  `/library`, `/settings`, `/books/new`, `/books/view`, `/books/editor`,
+  `/books/export`, `/books/front-matter`, `/books/preview`, `/books/settings`,
+  `/books/versions`, `/codex`, `/codex/sheet`, `/codex/editor`, `/codex/timeline`.
+- **215 arquivos `.tsx`** em `src/components/` contêm controles interativos
+  (`auth`: 6, `books`: 102, `codex`: 45, `home`: 4, `library`: 23, `settings`: 8,
+  `shared`: 20 incl. `WindowControls.tsx` [nativo/SO], `ui`: 7).
+- **Ocorrências:** 260 `<button>`/`<Button>`, 81 `<input>`/`<Input>`/`<Checkbox>`,
+  57 links (`<a>`/`<Link>`/`<NavLink>`/`<LinkButton>`), 251 `onClick`,
+  27 `<select>`/`<Select>`, 8 `<textarea>`, 6 `<summary>`, 4 `role` explícitos.
+- **Lacunas encontradas e corrigidas:** `transition-all` em `src/components/ui/Card.tsx`
+  (0 em CSS); transforms de `:hover` sem guarda `@media (hover: hover) and (pointer: fine)`
+  em `workspace.css`, `libraryRecentBooks.module.css` e `codexCatalog.module.css`;
+  ausência de suspensão de elevação durante `[data-drag-active="true"]` /
+  `[data-dragging="true"]`; `:focus-visible` e `interactions.css` sem papéis ARIA
+  (`button`, `link`, `tab`, `menuitem`, `option`, `switch`, `checkbox`, `radio`,
+  `combobox`, `summary`); ausência de `data-motion` nas primitivas e moldura.
+
+## Escopo afetado
+
+- `src/components/shared/interactions.css` (C01 v1 completo: tokens, sombras
+  semânticas com `var(--app-chrome)` no escuro, variantes `[data-motion]`,
+  pressão discreta, suspensão C01 ↔ C02, `[data-drop-active="true"]`, entrada
+  de painéis/menus/diálogos e `@media (prefers-reduced-motion: reduce)`).
+- `src/styles/globals.css` (`:focus-visible` estendido aos papéis ARIA).
+- `src/components/ui/`: `buttonStyles.ts`, `Button.tsx`, `LinkButton.tsx`,
+  `Card.tsx`, `Input.tsx`, `Checkbox.tsx`, `select.css`, `Modal.tsx`.
+- Moldura e estilos locais: `TitleBarHistory.tsx`, `TitleBarNav.tsx`,
+  `TitleBarSidebarToggle.tsx`, `SidebarNavLink.tsx`, `SidebarThemeToggle.tsx`,
+  `SidebarUserProfile.tsx`, `ActionPopover.tsx`, `titlebar.css`, `sidebar.css`,
+  `book-object.css`, `workspace.css`, `libraryRecentBooks.module.css`,
+  `codexCatalog.module.css`, `editorChrome.module.css`,
+  `SheetHeaderSummary.tsx`, `SheetGalleryPreview.tsx`.
+- Teste novo: `src/tests/e2e/interactionCoverage.spec.ts`.
+- Documentação: `docs/frontend-design.md`, `TASK.md`.
+
+## Matriz de cobertura e casos dependentes da Fase 12
+
+- **Cobertos em navegador (C01 aplicado + testado):** primitivas `ui/*`, moldura
+  global (`48 px` / `48 px` / `216 px`), links/breadcrumbs, diálogos, popovers,
+  `/`, `/auth`, `/home`, `/library` (incl. suspensão simulada via
+  `body[data-drag-active="true"]`), `/settings`, `/books/new`, `/books/view`,
+  `/books/settings`, `/books/front-matter`, `/books/preview`, `/books/export`,
+  `/books/versions`, `/books/editor`, `/codex`, `/codex/sheet` (miniaturas
+  `data-motion="thumb"`), `/codex/timeline`.
+- **Pendentes de verificação conjunta após integração da Fase 12:**
+  - Hover real durante arraste ativo em `BookCard`, `CollectionCard`,
+    `SeriesBookGrid`, `ChapterCard`, `EditorSidebarItem` e `LibraryBreadcrumbs`.
+  - Aplicação pelo Codex dos atributos `data-motion="card"` (superfície interna)
+    e `data-motion="handle"` (alça) nos TSX reservados e confirmação de zero
+    concorrência pelo `transform` externo de `[data-drag-id]`.
+  - Verificação de `Escape` restaurando ordem, foco e hover em seguida.
+- **Controlados pelo SO / desktop (fora do escopo CSS web):** botões nativos
+  de janela em `WindowControls.tsx`, barra de rolagem do SO, picker nativo
+  fora de `@supports (appearance: base-select)`.
+
+## Necessidades de ativos (C05) e persistência (C09) para a Fase 19
+
+*(Apenas levantamento para reserva com Codex — nada da Fase 19 foi implementado.)*
+
+- **Ativos (C05):** importação validada (PNG/JPEG/WebP), assinatura/bytes,
+  dimensões, orientação e limite de memória antes de decodificar; armazenamento
+  do original separado da imagem renderizada e miniaturas descartáveis;
+  contagem de referências para não remover original compartilhado; área
+  temporária limpa ao cancelar criação de livro novo.
+- **Persistência (C09):** projeto de capa versionado (revisão esperada, formato
+  físico largura×altura e unidade, modo preencher/ajustar, fundo, recorte/zoom/
+  rotação/espelhamento/ajustes normalizados, camadas de imagem/texto/formas/
+  molduras/degradês ordenáveis via C02); renderização assíncrona com descarte
+  de saída atrasada; inclusão opcional da capa frontal (padrão desligado) nas
+  exportações PDF/EPUB/DOCX; inventário de ativos e receitas incluído no pacote
+  `.mbwbackup` e validado em restauração legada.
+
+## Verificações executadas (browser / fixtures sintéticas)
+
+- `python3 scripts/ai_checks.py verify --scope frontend`: aprovado (`tsc --noEmit`,
+  `eslint src --max-warnings=0`, **119/119** Vitest em 28 arquivos,
+  `npm run check:ui` com todos os `.tsx <= 70` linhas, `vite build` e **4/4**
+  testes webdriver).
+- `python3 scripts/ai_checks.py verify --scope governance`: aprovado (**26/26**
+  testes Python, metadados, links e versão `0.2.0-beta.1` alinhados).
+- Playwright (`dist-e2e`, porta isolada `32571`, suítes `uiHover`, `uiMotion`,
+  `uiSidebar`, `titlebar`, `uiVisual`, `uiStates`, `workspaceChrome`,
+  `interactionCoverage`): **60 aprovados, 0 falhas, 4 ignorados** (os 4
+  snapshots exclusivos de Chromium pulados no Firefox) em **Chromium + Firefox**,
+  incluindo `uiVisual` (4/4 sem alteração de baselines).
+- Revisão visual Impeccable (`docs/testes/fase-11-movimento/`, gitignored):
+  6 capturas inspecionadas (Início e Biblioteca, claro e escuro, `1440×900` e
+  `800×600`). Detector `impeccable detect --json --changed`: 0 erros; os 3
+  advisories `#000000` em `interactions.css` foram substituídos por
+  `var(--app-chrome)`.
+- **Não validado neste ambiente:** aplicativo desktop Tauri/WebView2 real no
+  Windows, escalas de DPI reais, IME do SO e hover/arraste integrado com a
+  Fase 12 (ainda em paralelo).
+
+---
+
 # Fase 10 · Revisão integrada, acessibilidade e fechamento de UX
 
 Data: 25/12/2026. Branch `feature/ux-10-validacao` a partir de `origin/develop`

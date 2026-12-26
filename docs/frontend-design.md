@@ -34,6 +34,15 @@ Encerre a prévia com Ctrl+C. Ferramentas pessoais são opcionais para compilar
 e usar o aplicativo. A análise do Impeccable é manual, sem hooks automáticos.
 Revise recomendações contra as decisões aprovadas antes de aceitar mudanças.
 
+## Fase 11 — Movimento global e feedback de interação (C01 v1) — 25/12/2026
+
+Gramática compartilhada em `src/components/shared/interactions.css`, `src/styles/globals.css`, primitivas em `src/components/ui/` e CSS da moldura global, preservando integralmente paleta, tipografia e geometria (barra superior de 48 px e menu lateral de 48/216 px).
+
+- **Tokens:** `--motion-fast` (`120ms`, controles), `--motion-normal` (`180ms`, capas e miniaturas), `--motion-enter` (`200ms`, painéis, menus e diálogos), `--motion-ease` (`cubic-bezier(.2, 0, 0, 1)`), `--motion-ease-out` (`cubic-bezier(.16, 1, .3, 1)`) e sombras semânticas `--motion-shadow-control`, `--motion-shadow-card` e `--motion-shadow-cover` ajustadas por tema.
+- **Variantes `[data-motion]`:** `primary` (elevação óptica com sombra), `secondary`/`outline` (contorno progressivo), `ghost` (superfície suave), `danger` (contraste semântico sem tremor), `link` (sublinhado progressivo com `text-underline-offset`), `nav`/`back`/`forward`/`expand`/`toggle`/`icon` (micro-deslocamento apenas no ícone filho em voltar/avançar), `card` (na superfície interna, nunca no contêiner externo de arraste), `handle` (cursor `grab`/`grabbing`), `tab`/`filter`/`list-item`, `thumb` (escala interna `<= 1.03` em `overflow: hidden`) e `panel`/`menu`/`dialog` (entrada única breve de 200 ms, sem cascata por item).
+- **Suspensão durante arraste (C01 ↔ C02):** sob `body[data-drag-active="true"]`, `[data-drag-active="true"]` na coleção ou `[data-dragging="true"]` no item externo `[data-drag-id]`, elevação, sombra de hover e `transform` em cartões, capas (`.book-object`), miniaturas e alças ficam suspensos. Destinos ativos `[data-drop-active="true"]` recebem contorno e fundo suaves sem `transform`.
+- **Ponteiro, teclado e movimento reduzido:** transformações de ponteiro ficam protegidas por `@media (hover: hover) and (pointer: fine)`; `:focus-visible` cobre controles nativos e papéis ARIA (`button`, `link`, `tab`, `menuitem`, `option`, `switch`, `checkbox`, `radio`, `combobox`, `summary`); controles desabilitados/ocupados permanecem visualmente neutros; `@media (prefers-reduced-motion: reduce)` remove animações, transições e deslocamentos mantendo estados imediatos equivalentes de cor, borda e superfície.
+
 ## Fase 8 — Escrita, consulta, revisão e versões — 25/12/2026
 
 O usuário aprovou a **Opção A** para `/books/editor`, `/books/versions` e `/codex/editor`, mantendo as ferramentas diretas na barra em largura ampla, `Mais` compacto em janelas estreitas e estado de salvamento/modo de visualização no rodapé.

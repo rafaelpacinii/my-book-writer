@@ -36,7 +36,7 @@ export function SheetGalleryPreview({ sheet, scope, archived, dossier }: Props) 
           {sheet.images.length > 1 && (
             <div className="grid grid-cols-3 gap-1.5">
               {sheet.images.slice(0, 3).map((image, index) => (
-                <button key={image.id} type="button" aria-label={`Prévia da imagem ${index + 1}`}
+                <button key={image.id} type="button" data-motion="thumb" aria-label={`Prévia da imagem ${index + 1}`}
                   aria-pressed={current.id === image.id} onClick={() => gallery.select(image.id)}
                   className={`aspect-[4/3] overflow-hidden rounded-md border-2 ${current.id === image.id ? "border-primary" : "border-transparent"}`}>
                   <CodexImageView scope={scope} entity={sheet.entity.id} image={image.id} alt="" />

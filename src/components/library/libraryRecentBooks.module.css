@@ -14,4 +14,7 @@
 .author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
 .updated { color: var(--muted); font-size: 10px; line-height: 1.5; }
 .arrow { align-self: start; margin-top: 2px; color: var(--muted); transition: transform var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
-.card:hover .arrow, .card:focus-within .arrow { transform: translate(1px, -1px); color: var(--primary); }
+.card:hover .arrow, .card:focus-within .arrow { color: var(--primary); }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .arrow, .card:focus-within .arrow { transform: translate(1px, -1px); }
+}

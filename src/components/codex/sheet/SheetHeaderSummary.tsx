@@ -25,7 +25,7 @@ export function SheetHeaderSummary({ sheet, scope, archived, dossier }: Props) {
 
   return (
     <section className={styles.hero} aria-label="Resumo da ficha">
-      <button type="button" className={styles.heroAvatar} data-shape={shape} data-empty={!primary}
+      <button type="button" data-motion="thumb" className={styles.heroAvatar} data-shape={shape} data-empty={!primary}
         aria-label={primary ? `Abrir galeria (${sheet.images.length})` : "Adicionar imagens"}
         onClick={(event) => dossier.togglePanel("gallery", event.currentTarget)}>
         {primary ? <CodexImageView scope={scope} entity={entity.id} image={primary.id}

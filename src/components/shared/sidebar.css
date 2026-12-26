@@ -35,6 +35,11 @@
   background: var(--surface-hover);
   color: var(--foreground);
 }
+.workspace-nav-link:active,
+.sidebar-theme-toggle:active,
+.sidebar-profile-button:active {
+  background: color-mix(in srgb, var(--primary-soft) 72%, var(--surface-hover));
+}
 .workspace-nav-link[aria-current="page"] { font-weight: 600; }
 .workspace-nav-row { border-radius: 8px; }
 .workspace-nav-row .workspace-nav-link { background: transparent; }

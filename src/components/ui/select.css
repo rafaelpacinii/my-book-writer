@@ -13,10 +13,13 @@
   font-size: 14px;
   cursor: pointer;
 }
-.ui-select:hover:not(:disabled) { background: var(--surface-hover); }
+.ui-select:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--primary) 65%, var(--control-border));
+}
 .ui-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ui-select[aria-invalid="true"] { border-color: var(--danger); }
-.ui-select:disabled { cursor: default; opacity: .5; }
+.ui-select:disabled { cursor: not-allowed; opacity: .5; }
 .ui-select-compact { height: 40px; font-size: 12px; }
 .ui-select-with-icon { padding-left: 36px; }
 .ui-select-leading { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }

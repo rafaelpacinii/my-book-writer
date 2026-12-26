@@ -16,7 +16,7 @@ export function SidebarNavLink({ label, href, icon: Icon, onNavigate }: Props) {
 
   return (
     <>
-      <Link data-sidebar-item to={href} onClick={onNavigate} aria-label={label}
+      <Link data-sidebar-item data-motion="nav" to={href} onClick={onNavigate} aria-label={label}
         aria-current={pathname === href ? "page" : undefined}
         aria-describedby={tooltip.position ? tooltip.id : undefined}
         onMouseEnter={tooltip.show} onMouseLeave={tooltip.hide} onFocus={tooltip.show} onBlur={tooltip.hide}

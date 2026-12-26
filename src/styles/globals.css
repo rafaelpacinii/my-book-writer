@@ -363,7 +363,24 @@ select option {
   animation: skeleton-pulse 1.8s ease-in-out infinite;
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="combobox"],
+  [tabindex]
+):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }

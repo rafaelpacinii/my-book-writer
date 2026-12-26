@@ -11,7 +11,9 @@
 .monogram { font-family: var(--font-display), Georgia, serif; font-size: 88px; line-height: 1; }
 .type { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
 .artwork > img { position: absolute; inset: 0; transition: transform var(--motion-normal) var(--motion-ease); }
-.cardLink:hover .artwork > img { transform: scale(1.035); }
+@media (hover: hover) and (pointer: fine) {
+  .cardLink:hover .artwork > img { transform: scale(1.035); }
+}
 .description { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; }
 .cardTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .cardTitle h2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-family: var(--font-display), Georgia, serif; font-size: 24px; line-height: 1.1; }

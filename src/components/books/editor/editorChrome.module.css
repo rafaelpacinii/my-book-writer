@@ -26,7 +26,9 @@
   color: var(--foreground);
 }
 .action svg { color: var(--muted); }
-.action:hover { background: var(--surface-hover); }
+.action:hover:not(:disabled) { background: var(--surface-hover); }
+.action:active:not(:disabled) { background: color-mix(in srgb, var(--primary-soft) 72%, var(--surface-hover)); }
+.action:disabled { opacity: .45; cursor: not-allowed; }
 .action[aria-pressed=true] { background: var(--primary-soft); color: var(--primary); }
 .action[aria-pressed=true] svg { color: currentColor; }
 .popup { position: absolute; top: calc(100% + 8px); right: 0; min-width: 196px; padding: 6px; z-index: 40; }

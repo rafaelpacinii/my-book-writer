@@ -10,7 +10,7 @@ export function SidebarThemeToggle() {
 
   return (
     <>
-      <button data-sidebar-item type="button" onClick={() => { tooltip.hide(); toggleTheme(); }}
+      <button data-sidebar-item data-motion="toggle" type="button" onClick={() => { tooltip.hide(); toggleTheme(); }}
         aria-label="Alternar tema"
         aria-describedby={tooltip.position ? tooltip.id : undefined}
         onMouseEnter={tooltip.show} onMouseLeave={tooltip.hide} onFocus={tooltip.show} onBlur={tooltip.hide}
