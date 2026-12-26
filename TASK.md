@@ -1,3 +1,22 @@
+# Rodada 0 e 1 · Codex · fase 12 · 25/12/2026
+
+Base a5c9b550e2945658d1fc6fb76513f00ad797ace3. R05 e R01, BR-001–004 e 007.
+Modo Operate. O escritor pega a alça de Cena 1, cruza um vizinho ou estágio,
+confere o encaixe e confirma uma vez ou cancela sem escrita. Reutilizar cartões,
+menus e cores aprovados. Testar lista, grade, borda, vazio, filtros, falha,
+teclado, foco e reabertura. Controle externo da projeção, C01 interno da 11.
+12.1 · Avaliar dnd kit somente em sandbox temporária sem alterar dependências
+do produto. Exigir colisão por metade, Escape, foco e operação local sob CSP.
+
+- **12.1** · Inventário real dos gestos e IPCs, prova de lista/grade e escolha de Pointer Events após a colisão antecipada do dnd kit. C02 v1 publicado no registro local e em [implementação e contrato](docs/ux/ciclo-2/12-c02-implementacao.md).
+- **12.2–12.5** · Projeção por IDs e alça, confirmação única, teclado, Escape, foco, scroll de borda, recuperação, volumes e mudança de coleção, manuscrito, editor e quadro. O quadro marca o estágio durante o gesto e realoca o cartão após confirmar. C01 v1 recebido com a mesma base e aplicado nos TSX reservados.
+- **Verificação isolada** · 12/12 provas Playwright da fase no Chromium e Firefox, incluindo geometria antes de soltar, 0 escritas durante o gesto, falha, recarga, vazio, redução de movimento, rolagem, seleção de texto e drop de capa. 119 Vitest, 4 testes Node WebDriver, 26 governança, TypeScript, lint, estrutura e build aprovados. Cargo fmt/check aprovados e suíte Rust/SQLite com 87 aprovados e 4 ignorados. WebView2 Windows segue pendente.
+- **Verificação combinada** · Cópia descartável da base comum com a 11 aplicada antes da 12. Playwright Chromium e Firefox com 186 aprovados, 0 falhas e 4 snapshots do Chromium ignorados no Firefox. O teste C01/C02 passou nos dois motores. Nenhum baseline atualizado. Repetir no SHA após integração no Git.
+- **Revisão renderizada** · Claro 1440 × 900 e escuro 800 × 600. Capturas em `docs/testes/fase-12/`. Vizinho mudou de x=354 para x=90 em claro e de x=431 para x=76 em escuro durante gesto. A largura do documento ficou igual à da janela. Revisão ajustou o realce para preservar legibilidade e a releitura após falha para manter o foco. O instrumento de alinhamento abriu a prévia sem a massa sintética e não encontrou o alvo. A geometria mensurada veio de Playwright com fixture.
+- **Rodada 2** · Pontos de coordenação de rotas, IPC, dependências, pacote de backup e migrações registrados junto ao C02. Sem implementação da fase 13.
+
+---
+
 # Ciclo de UX 2 · Fase 11 · Movimento global e feedback de interação (C01 v1)
 
 Data: 25/12/2026. Branch `feature/ux-11-motion` em worktree irmão

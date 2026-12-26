@@ -5,10 +5,12 @@ export async function createLibraryItem(page: Page, kind: "livro" | "série" | "
   await page.getByRole(kind === "livro" ? "link" : "button", { name: `Criar ${kind}`, exact: true }).click();
 }
 
-/** Start the native drag before scrolling another row/pane into view. */
+/** Start the handle gesture before scrolling another row/pane into view. */
 export async function dragLibraryItem(page: Page, source: Locator, target: Locator) {
-  await source.scrollIntoViewIfNeeded();
-  const start = await source.boundingBox();
+  const nestedHandle = source.locator("[data-drag-handle]");
+  const handle = await nestedHandle.count() ? nestedHandle.first() : source;
+  await handle.scrollIntoViewIfNeeded();
+  const start = await handle.boundingBox();
   if (!start) throw new Error("Missing library drag source");
   const x = start.x + start.width / 2;
   const y = start.y + start.height / 2;
@@ -18,6 +20,8 @@ export async function dragLibraryItem(page: Page, source: Locator, target: Locat
   await target.scrollIntoViewIfNeeded();
   const end = await target.boundingBox();
   if (!end) throw new Error("Missing library drop target");
-  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 8 });
+  const orderTarget = await target.getAttribute("data-series-book");
+  const fraction = orderTarget ? 0.3 : 0.5;
+  await page.mouse.move(end.x + end.width * fraction, end.y + end.height * fraction, { steps: 8 });
   await page.mouse.up();
 }

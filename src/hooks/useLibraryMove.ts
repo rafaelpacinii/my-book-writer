@@ -5,9 +5,12 @@ import { useLibraryDrag } from "@/hooks/useLibraryDrag";
 import { libraryMoveInput, librarySeriesMoveInput } from "@/utils/libraryMove";
 import type { Book } from "@/types/book";
 import type { BookSeries } from "@/types/series";
-import type { LibraryDragSource, LibraryMoveTarget } from "@/types/library";
+import type { LibraryCollection, LibraryDragSource, LibraryMoveTarget, LibraryScope } from "@/types/library";
 
-export function useLibraryMove(books: Book[], series: BookSeries[], disabled: boolean) {
+export function useLibraryMove(books: Book[], series: BookSeries[], disabled: boolean,
+  scope: LibraryScope, collections: LibraryCollection[], view: "grid" | "list", filtered: boolean,
+  reorder: (ids: string[]) => Promise<void | boolean>,
+) {
   const locked = useRef(false);
   const [busy, setBusy] = useState(false);
   const [movingBook, setMovingBook] = useState<Book | null>(null);
@@ -26,8 +29,10 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
       setMovingBook(null);
       setMovingSeries(null);
       setAnnouncement(`“${title}” movido para ${target.kind === "root" ? "a Biblioteca" : target.collection.name}.`);
+      return true;
     } catch (error) {
       setError(error instanceof Error ? error.message : "Não foi possível salvar o vínculo. Tente novamente.");
+      return false;
     } finally { locked.current = false; setBusy(false); }
   }
 
@@ -36,14 +41,14 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
     if (!book) return;
     const input = libraryMoveInput(book, target);
     if (!input) { close(); return; }
-    await run(() => updateBook(id, input), book.title, target);
+    return run(() => updateBook(id, input), book.title, target);
   }
   async function moveSeries(id: string, target: LibraryMoveTarget) {
     const item = series.find((item) => item.id === id);
     if (!item) return;
     const input = librarySeriesMoveInput(item, target);
     if (!input) { close(); return; }
-    await run(() => updateSeries(id, input), item.name, target);
+    return run(() => updateSeries(id, input), item.name, target);
   }
   function canMove(source: LibraryDragSource, target: LibraryMoveTarget) {
     if (disabled || locked.current) return false;
@@ -54,10 +59,9 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
     const book = books.find((item) => item.id === source.id);
     return Boolean(book && libraryMoveInput(book, target));
   }
-  const drag = useLibraryDrag(canMove, (source, target) => {
-    if (source.kind === "series") void moveSeries(source.id, target);
-    else void move(source.id, target);
-  }, disabled || busy);
+  const drag = useLibraryDrag(scope, collections, books, view, disabled || busy, filtered, canMove,
+    (source, target) => source.kind === "series" ? moveSeries(source.id, target) : move(source.id, target),
+    reorder);
   return {
     ...drag, busy, movingBook, movingSeries, error, announcement, move, moveSeries, canMove, close,
     clearError: () => setError(null),

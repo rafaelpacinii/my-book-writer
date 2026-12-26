@@ -1,9 +1,12 @@
 import React from "react";
-import { GripVertical } from "lucide-react";
+import { DragHandle } from "@/components/drag/DragHandle";
+import type { DragHandleProps } from "@/hooks/drag/useDragSensor";
 import { ChapterCardMenu } from "./ChapterCardMenu";
 
 interface Props {
   chapterNumber: string;
+  title: string;
+  handle: DragHandleProps;
   onRename: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -14,6 +17,8 @@ interface Props {
 
 export function ChapterCardHeader({
   chapterNumber,
+  title,
+  handle,
   onRename,
   onMoveUp,
   onMoveDown,
@@ -24,7 +29,7 @@ export function ChapterCardHeader({
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-1.5 min-w-0 pr-2">
-        <GripVertical className="w-4 h-4 text-muted/60 group-hover:text-foreground transition-colors cursor-grab shrink-0" />
+        <DragHandle label={`Arrastar ${title}`} binding={handle} />
         <span title={chapterNumber} className="truncate text-xs font-semibold text-primary">
           {chapterNumber}
         </span>

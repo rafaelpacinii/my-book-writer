@@ -305,13 +305,14 @@ export function useChapterEditor(bookId: string, chapterId: string) {
       const reordered = [...chapters];
       const [moved] = reordered.splice(sourceIndex, 1);
       reordered.splice(targetIndex, 0, moved);
-      setChapters(reordered);
-
       try {
         await reorderChapters(bookId, reordered.map((c) => c.id));
+        setChapters(reordered.map((chapter, position) => ({ ...chapter, position })));
+        return true;
       } catch {
-        const refreshed = await listChapters(bookId);
-        setChapters(refreshed);
+        const refreshed = await listChapters(bookId).catch(() => null);
+        if (refreshed) setChapters(refreshed);
+        return false;
       }
     },
     [bookId, chapters],

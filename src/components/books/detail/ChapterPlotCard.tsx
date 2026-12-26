@@ -1,3 +1,5 @@
+import { DragHandle } from "@/components/drag/DragHandle";
+import type { DragHandleProps } from "@/hooks/drag/useDragSensor";
 import { Edit3, MapPin, User } from "lucide-react";
 import { Link } from "react-router";
 import { PLOT_STATUS_LABELS, PLOT_STATUS_ORDER, type ChapterPlotMetadata, type ChapterPlotStatus } from "@/types/worldbuilding";
@@ -6,6 +8,7 @@ import type { CodexEntity } from "@/types/codex";
 
 interface Props {
   heading: string;
+  handle: DragHandleProps;
   bookId: string;
   chapter: ChapterSummary;
   meta?: ChapterPlotMetadata;
@@ -14,14 +17,17 @@ interface Props {
   onStatusChange: (status: ChapterPlotStatus) => void;
 }
 
-export function ChapterPlotCard({ heading, bookId, chapter, meta, entityMap, onEditPlot, onStatusChange }: Props) {
+export function ChapterPlotCard({ heading, handle, bookId, chapter, meta, entityMap, onEditPlot, onStatusChange }: Props) {
   const pov = meta?.pov_entity_id ? entityMap.get(meta.pov_entity_id) : undefined;
   const loc = meta?.location_entity_id ? entityMap.get(meta.location_entity_id) : undefined;
   const status = meta?.plot_status ?? "draft";
 
   return (
-    <article data-chapter-id={chapter.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
-      <span className="text-xs font-semibold text-primary">{heading} · {meta?.plot_act || "Ato 1"}</span>
+    <article data-motion="card" data-chapter-id={chapter.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
+      <div className="flex items-center gap-1.5">
+        <DragHandle label={`Arrastar ${chapter.title}`} binding={handle} />
+        <span className="text-xs font-semibold text-primary">{heading} · {meta?.plot_act || "Ato 1"}</span>
+      </div>
       <div className="flex items-start justify-between gap-2">
         <Link to={`/books/editor?bookId=${encodeURIComponent(bookId)}&chapterId=${encodeURIComponent(chapter.id)}`}
           className="text-sm font-bold text-foreground hover:text-primary">

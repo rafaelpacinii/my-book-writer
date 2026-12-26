@@ -1,3 +1,4 @@
+import type { DragHandleProps } from "@/hooks/drag/useDragSensor";
 import type { ChapterSummary } from "@/types/chapter";
 
 export interface ChapterCardProps {
@@ -10,12 +11,6 @@ export interface ChapterCardProps {
   onDelete: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
-  isDragging?: boolean;
-  isDragOver?: boolean;
-  onDragStart?: (e: React.DragEvent) => void;
-  onDragOver?: (e: React.DragEvent) => void;
-  onDragLeave?: (e: React.DragEvent) => void;
-  onDrop?: (e: React.DragEvent) => void;
-  onDragEnd?: (e: React.DragEvent) => void;
+  item: { "data-drag-id": string; "data-dragging": boolean | undefined };
+  handle: DragHandleProps;
 }
-

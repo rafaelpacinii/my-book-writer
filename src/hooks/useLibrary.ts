@@ -18,7 +18,10 @@ export function useLibrary() {
   const explorer = useLibraryExplorer(books, seriesManager.series, universeManager.universes);
   const navigation = useLibraryNavigation();
   const move = useLibraryMove(books, seriesManager.series, isRefreshingBooks || seriesManager.busy || universeManager.busy
-    || seriesManager.isRefreshing || universeManager.isRefreshing);
+    || seriesManager.isRefreshing || universeManager.isRefreshing,
+    explorer.scope, explorer.collections, explorer.view, explorer.isFiltered,
+    (ids) => explorer.scope.kind === "series"
+      ? seriesManager.reorder(explorer.scope.collection.id, ids) : Promise.resolve(false));
   const busy = move.busy || seriesManager.busy || universeManager.busy || isRefreshingBooks;
   const formatMap = useMemo(() => new Map(formats.map((item) => [item.id, item.name])), [formats]);
   const fontMap = useMemo(() => new Map(fonts.map((item) => [item.id, item.name])), [fonts]);
