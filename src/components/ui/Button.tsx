@@ -13,6 +13,7 @@ export function Button({ variant = "primary", isLoading = false, loadingLabel,
   disabled = false, className = "", children, ...props }: ButtonProps) {
   return (
     <button
+      data-motion={variant}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       className={`${buttonStyles(variant)} ${className}`}

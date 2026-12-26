@@ -15,7 +15,7 @@ export function TitleBarSidebarToggle() {
 
   return (
     <>
-      <button type="button" aria-label={label} aria-expanded={!isCollapsed}
+      <button type="button" data-motion="expand" aria-label={label} aria-expanded={!isCollapsed}
         aria-controls="workspace-navigation" className="titlebar-action titlebar-sidebar-desktop"
         onClick={() => { tooltip.hide(); toggle(); }}
         aria-describedby={tooltip.position ? tooltip.id : undefined}
@@ -23,7 +23,7 @@ export function TitleBarSidebarToggle() {
       >
         {isCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
       </button>
-      <button type="button" aria-label={menu.isOpen ? "Fechar menu" : "Abrir menu"}
+      <button type="button" data-motion="expand" aria-label={menu.isOpen ? "Fechar menu" : "Abrir menu"}
         aria-controls="workspace-navigation" aria-expanded={menu.isOpen}
         className="titlebar-action titlebar-sidebar-mobile" onClick={menu.isOpen ? menu.close : menu.open}
       >

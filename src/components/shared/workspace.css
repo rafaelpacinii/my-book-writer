@@ -18,7 +18,12 @@
 .book-grid .book-metadata { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 5px; font-size: 11px; }
 .book-metadata > span { max-width: 100%; overflow-wrap: anywhere; }
 .book-card:hover .book-stage { border-color: var(--muted); }
-.book-card:hover .book-stage .book-object { transform: translateY(-4px) rotate(-3deg); }
+@media (hover: hover) and (pointer: fine) {
+  body:not([data-drag-active="true"]) .book-card:not([data-dragging="true"]):hover .book-stage .book-object {
+    transform: translateY(-4px) rotate(-3deg);
+    box-shadow: var(--motion-shadow-cover);
+  }
+}
 .book-list { display: flex; flex-direction: column; gap: 18px; }
 .book-list .book-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 24px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .book-list .book-stage { height: 140px; }

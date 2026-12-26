@@ -16,7 +16,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           ref={ref}
           id={inputId}
           type="checkbox"
-          className={`w-4 h-4 mt-0.5 rounded border-control-border text-primary accent-primary focus:ring-primary focus:ring-offset-surface cursor-pointer shrink-0 ${className}`}
+          data-motion="toggle"
+          className={`w-4 h-4 mt-0.5 rounded border-control-border text-primary accent-primary focus:ring-primary focus:ring-offset-surface cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 shrink-0 ${className}`}
           {...props}
         />
         {(label || description) && (

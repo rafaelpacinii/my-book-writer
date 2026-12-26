@@ -11,7 +11,7 @@ export function SidebarUserProfile({ onOpen }: { onOpen: () => void }) {
 
   return (
     <>
-      <button data-sidebar-item type="button" onClick={() => { tooltip.hide(); open(); onOpen(); }}
+      <button data-sidebar-item data-motion="icon" type="button" onClick={() => { tooltip.hide(); open(); onOpen(); }}
         aria-label="Abrir configurações do perfil"
         aria-describedby={tooltip.position ? tooltip.id : undefined}
         onMouseEnter={tooltip.show} onMouseLeave={tooltip.hide} onFocus={tooltip.show} onBlur={tooltip.hide}

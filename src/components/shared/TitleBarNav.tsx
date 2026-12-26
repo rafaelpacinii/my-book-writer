@@ -17,7 +17,7 @@ export function TitleBarNav() {
                 <ChevronRight size={11} className="titlebar-chevron" aria-hidden="true" />
               )}
               {crumb.href && !isLast ? (
-                <Link to={crumb.href} className="titlebar-link">
+                <Link to={crumb.href} data-motion="link" className="titlebar-link">
                   {crumb.label}
                 </Link>
               ) : (
