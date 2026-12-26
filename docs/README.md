@@ -30,6 +30,7 @@ existir apenas no ambiente do autor; para desenvolvimento atual, use
 | Documento | Descrição | Público Principal |
 | :--- | :--- | :--- |
 | [Produto](../PRODUCT.md) e [identidade](../DESIGN.md) | Contexto de escrita, elementos protegidos e padrões compartilhados para Codex e Impeccable. | Produto, Design e Frontend |
+| [Manual de UX · Fases 11 a 22](ux/ciclo-2/README.md) | Rodadas de Codex e Antigravity, Impeccable, contratos, critérios de aceite e prompts de início. | Produto, Design, Engenharia e QA |
 | [Plano de UI/UX · Fases 4 a 10](ux/README.md) | Coordenação Codex/Antigravity, planos por fase, pesquisa e paridade das fichas, testes e aceite desktop. | Produto, Design, Frontend e QA |
 | [Catálogo editorial](design-system/README.md) | Escalas, componentes reais, estados interativos e roteiro de comparação. | Design e Frontend |
 | [**Desenvolvimento do Frontend**](frontend-design.md) | Processo de referências visuais e escolha, layout desktop, componentes compartilhados, estados, movimento e revisão de UX/UI. | Agentes, Designers, Desenvolvedores Frontend |

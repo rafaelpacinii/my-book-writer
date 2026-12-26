@@ -1,6 +1,8 @@
 # Plano de implementação da interface editorial
 
-**Leia primeiro se estiver trabalhando com Codex ou Antigravity.** Esta é a trilha de UX das páginas internas. O [roadmap funcional](../roadmap-funcionalidades.md) tem outra numeração. Documento de planejamento de 24/12/2026, baseado em `196886e` com as alterações locais da Fase 4. Consultar [TASK.md](../../TASK.md), a árvore atual e os PRs antes de assumir o estado de uma fase.
+**Ciclo atual** · Consulte o [manual das fases 11–22](ciclo-2/README.md) para começar com Codex e Antigravity. Este documento preserva o planejamento das fases 4–10.
+
+**Histórico do primeiro ciclo.** Esta é a trilha de UX das páginas internas. O [roadmap funcional](../roadmap-funcionalidades.md) tem outra numeração. Documento de planejamento de 24/12/2026, baseado em `196886e` com as alterações locais da Fase 4. Consultar [TASK.md](../../TASK.md), a árvore atual e os PRs antes de assumir o estado de uma fase.
 
 O resultado desejado é que uma pessoa encontre uma obra, escreva, consulte o mundo e retorne ao mesmo trecho sem reaprender a interface. Todas as funções atuais devem continuar disponíveis. A divisão de trabalho abaixo é proposta. Nenhum agente está mobilizado por este documento.
 
