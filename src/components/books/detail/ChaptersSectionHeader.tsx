@@ -31,7 +31,7 @@ export function ChaptersSectionHeader({ busy, chaptersCount, viewMode, onViewMod
           </span>
           <div role="group" aria-label="Modo de visualização dos capítulos" className={styles.switcher}>
             {modes.map(([mode, label, Icon]) => (
-              <button key={mode} type="button" aria-pressed={viewMode === mode}
+              <button key={mode} type="button" data-motion="toggle" aria-pressed={viewMode === mode}
                 onClick={() => onViewModeChange(mode)}>
                 <Icon size={14} aria-hidden="true" />{label}
               </button>

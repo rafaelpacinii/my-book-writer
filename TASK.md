@@ -1,3 +1,62 @@
+# Auditoria e correção · Movimento C01 v1.1 + Drag and Drop com `@dnd-kit/react`
+
+Data: 25/12/2026. Branch `fix/ux-11-12-motion-dndkit` criada na raiz principal
+a partir de `develop` (`d3c138f`) para validação direta em `npm run tauri dev`.
+
+## Achados da auditoria
+
+- **Fase 11 (Movimento):** 89 `<button>`/`<Link>` crus sem `data-motion` nem
+  `hover:` explícito; respostas ópticas muito discretas; variantes `tab`/`filter`
+  não conectadas às abas/filtros reais.
+- **Fase 12 (Arraste):** a entrega anterior usava motor manual de Pointer Events
+  sem `DragOverlay` nem projeção visual em coluna de destino no Quadro de Trama.
+
+## Correções aplicadas
+
+- Instalados `@dnd-kit/react@0.5.4` e `@dnd-kit/helpers@0.5.4` (autorização
+  explícita do usuário).
+- **Quadro de Trama (`ChapterPlotBoard`):** migrado para `DragDropProvider` +
+  `useDroppable` (`SortablePlotColumn`) + `useSortable` (`SortablePlotItem`) +
+  `DragOverlay` + `move()` (`usePlotBoardDnd`), projetando cartões em tempo real
+  inclusive em colunas vazias, preservando foco no `<select>` de status via
+  `restoreSelectFocus` e mantendo `ChapterPlotBoard.tsx` em 69 linhas.
+- **Grade de capítulos (`ChaptersGrid`) e lateral do editor (`EditorSidebar`):**
+  migrados para `useSortableListDnd` + `DragDropProvider` + `DragOverlay` +
+  `move()`, com `resetKey` ao cancelar/reverter após erro e restauração segura
+  de foco na alça via `useEffect([resetKey])`.
+- **Biblioteca (`LibraryContent`):** mantido `useLibraryDrag` para drops entre
+  coleções e breadcrumbs, adicionada prévia flutuante `DragFloatingPreview`.
+- **C01 v1.1 (`interactions.css`):** fallback universal para controles crus,
+  sombra/elevação óptica mais perceptível por variante (`primary`, `secondary`,
+  `outline`, `danger`, `nav`, `back`, `forward`, `expand`, `toggle`, `tab`,
+  `filter`, `card`, `thumb`), `[data-dnd-card="true"]` separado do
+  `[data-dnd-overlay]` externo do `@dnd-kit/react` (evitando sobrescrever o
+  `transform` inline) e `data-motion` conectado em `LibraryTypeFilter`,
+  `LibraryViewToggle`, `BookSectionTabs`, `SettingsTabs`,
+  `ChaptersSectionHeader` e `CategoryTabs`.
+
+## Verificações executadas (browser / fixtures sintéticas)
+
+- `python3 scripts/ai_checks.py verify --scope frontend`: aprovado (`tsc`,
+  `eslint --max-warnings=0`, **119/119** Vitest em 28 arquivos, `check:ui` com
+  todos os `.tsx <= 70` linhas, `vite build`, **4/4** webdriver).
+- `python3 scripts/ai_checks.py verify --scope governance`: aprovado (**26/26**
+  testes Python, metadados, links e versão `0.2.0-beta.1`).
+- Playwright (`dist-e2e`, porta `32571`, **16 suítes / 192 testes** em
+  Chromium + Firefox):
+  - Matriz completa inicial: **184 aprovados, 4 falhas, 4 ignorados** (falhas
+    apenas em `bookWorkspace` e `editorChrome`, corrigidas em seguida).
+  - Revalidação pós-correção (`bookWorkspace`, `editorChrome`, `liveReorder`):
+    **42/42 aprovados** em Chromium + Firefox (**57,8 s**).
+  - `uiVisual`: **4/4 aprovados** sem alteração de baselines.
+- Inspeção visual do `DragOverlay` corrigido (`docs/testes/fase-11-12-dndkit/grid-drag-overlay.png`,
+  gitignored): vizinho deslocado, placeholder tracejado e cartão flutuante
+  nítido com rotação de `1deg` e sombra elevada.
+- **Pendente:** validação nativa no desktop Windows/WebView2 e commit/PR/merge
+  (aguardando autorização).
+
+---
+
 # Ciclo de UX 2 · Rodada 2 · Central de mundo e estúdio de capas
 
 Estado **em preparação**. A rodada 1 foi integrada em `origin/develop` na ordem

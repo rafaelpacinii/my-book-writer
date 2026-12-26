@@ -9,7 +9,7 @@ export function CategoryTabs({ editor, tabs }: { editor: CodexStructureEditor; t
       <div ref={tabs.ref} onKeyDown={tabs.onKeyDown} role="tablist" aria-label="Categorias da ficha"
         className="library-type-filter min-w-0 flex-1 overflow-x-auto">
         {editor.items.map((category) => (
-          <button key={category.key} id={`${tabs.id}-${category.key}`} type="button" role="tab"
+          <button key={category.key} id={`${tabs.id}-${category.key}`} type="button" data-motion="tab" role="tab"
             aria-selected={editor.active?.key === category.key} aria-controls={`${tabs.id}-panel`}
             tabIndex={editor.active?.key === category.key ? 0 : -1} onClick={() => editor.select(category.key)} title={category.name}>
             <span className="max-w-44 truncate">{category.name}</span>

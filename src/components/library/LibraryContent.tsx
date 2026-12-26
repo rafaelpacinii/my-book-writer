@@ -6,6 +6,7 @@ import { LibraryEmpty } from "@/components/library/LibraryEmpty";
 import { LibraryFolderEmpty } from "@/components/library/LibraryFolderEmpty";
 import { LibraryNoResults } from "@/components/library/LibraryNoResults";
 import { SeriesBookGrid } from "@/components/library/SeriesBookGrid";
+import { DragFloatingPreview } from "@/components/drag/DragFloatingPreview";
 import { LinkButton } from "@/components/ui/LinkButton";
 import type { useLibrary } from "@/hooks/useLibrary";
 
@@ -18,12 +19,20 @@ export function LibraryContent({ lib }: { lib: ReturnType<typeof useLibrary> }) 
     </div>
   );
   const scope = lib.scope;
+  const dragging = lib.move.dragging;
+  const draggedEntry = dragging
+    ? lib.entries.find((e) => (e.kind === "book" ? e.book.id : e.collection.id) === dragging.id)
+    : undefined;
+  const draggedTitle = draggedEntry
+    ? draggedEntry.kind === "book" ? draggedEntry.book.title : draggedEntry.collection.name
+    : dragging ? (dragging.kind === "book" ? "Livro" : "Série") : undefined;
   return (
     <section aria-label="Seu acervo">
       <LibraryResultsBar lib={lib} />
       <p role="status" className={lib.move.feedback ? "pointer-events-none fixed bottom-4 right-4 z-40 max-w-xs rounded-lg border border-border bg-surface p-3 text-xs text-foreground shadow-sm" : "sr-only"}>
         {lib.move.feedback || lib.move.message}
       </p>
+      <DragFloatingPreview active={Boolean(dragging)} title={draggedTitle} subtitle={lib.move.feedback || undefined} />
       {lib.entries.length ? scope.kind === "series" ? (
         <section aria-label={`Série ${scope.collection.name}`}>
           <SeriesBookGrid books={lib.entries.flatMap((entry) => entry.kind === "book" ? [entry.book] : [])}

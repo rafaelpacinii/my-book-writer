@@ -86,7 +86,7 @@ test("save failure blocks chapter changes and remains recoverable in focus mode"
   });
   await page.locator('[contenteditable="true"]').fill("Rascunho preservado.");
   await page.getByRole("complementary").filter({ hasText: "Capítulos" }).getByText("Segundo capítulo", { exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Erro ao salvar");
+  await expect(page.getByRole("status").filter({ hasText: "Erro ao salvar" })).toHaveText("Erro ao salvar");
   await expect(page).toHaveURL(new RegExp(`chapterId=${chapter.id}`));
   await expect(page.locator('[contenteditable="true"]')).toHaveText("Rascunho preservado.");
   await page.getByRole("button", { name: "Modo foco", exact: true }).click();

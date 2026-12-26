@@ -16,8 +16,10 @@ export interface EditorSidebarItemProps {
   badge: string;
   title: string;
   isActive: boolean;
-  item: { "data-drag-id": string; "data-dragging": boolean | undefined };
-  handle: DragHandleProps;
+  dragId?: string;
+  handleRef?: (element: Element | null) => void;
+  item?: { "data-drag-id": string; "data-dragging": boolean | undefined };
+  handle?: DragHandleProps;
   onClick: () => void;
   onDeleteClick?: () => void;
 }

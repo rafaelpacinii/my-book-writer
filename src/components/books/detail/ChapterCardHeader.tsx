@@ -6,7 +6,9 @@ import { ChapterCardMenu } from "./ChapterCardMenu";
 interface Props {
   chapterNumber: string;
   title: string;
-  handle: DragHandleProps;
+  dragId?: string;
+  handleRef?: (element: Element | null) => void;
+  handle?: DragHandleProps;
   onRename: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -18,6 +20,8 @@ interface Props {
 export function ChapterCardHeader({
   chapterNumber,
   title,
+  dragId,
+  handleRef,
   handle,
   onRename,
   onMoveUp,
@@ -29,7 +33,7 @@ export function ChapterCardHeader({
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-1.5 min-w-0 pr-2">
-        <DragHandle label={`Arrastar ${title}`} binding={handle} />
+        <DragHandle label={`Arrastar ${title}`} binding={handle} dragId={dragId} buttonRef={handleRef} />
         <span title={chapterNumber} className="truncate text-xs font-semibold text-primary">
           {chapterNumber}
         </span>
