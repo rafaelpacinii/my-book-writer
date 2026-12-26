@@ -124,7 +124,7 @@ test("dragging a standalone book onto a series appends a persisted automatic vol
 test("dropping on a universe creates direct membership and shows its cover in the collection", async ({ page }) => {
   await seed(page);
   await page.goto("/library");
-  await page.locator('[data-book-id="free"]').dragTo(page.locator('[data-collection-id="world"]'));
+  await dragLibraryItem(page, page.locator('[data-book-id="free"]'), page.locator('[data-collection-id="world"]'));
   await expect(page.locator('[data-collection-id="world"]')).toContainText("3 livros");
   expect((await saved(page)).find((item) => item.id === free.id)).toMatchObject({ universe_id: world.id, series_id: null });
   await page.getByRole("link", { name: "Abrir universo Terras do Norte", exact: true }).click();
@@ -285,7 +285,7 @@ test("series cannot contain series or universes and series moves are accessible 
   await page.goto("/library");
   const source = page.locator('[data-collection-id="saga"]');
   await expect(page.locator('[data-collection-id="world"]')).toHaveAttribute("draggable", "false");
-  await source.dragTo(page.locator('[data-collection-id="other"]'));
+  await dragLibraryItem(page, source, page.locator('[data-collection-id="other"]'));
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("my_book_writer_series") ?? "[]").map((item: BookSeries) => item.universe_id))).toEqual([null, null]);
   await source.getByLabel("Ações de Trilogia").click();
   await source.getByRole("button", { name: "Mover série", exact: true }).click();

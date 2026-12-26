@@ -1,4 +1,4 @@
-import type React from "react";
+import type { DragHandleProps } from "@/hooks/drag/useDragSensor";
 import type { ChapterSummary } from "@/types/chapter";
 
 export interface EditorSidebarProps {
@@ -9,22 +9,15 @@ export interface EditorSidebarProps {
   onSelectChapter: (id: string) => void;
   onDeleteChapter?: (chapter: ChapterSummary) => void;
   onNewChapterClick: () => void;
-  onReorderChapters: (sourceIndex: number, targetIndex: number) => void;
+  onReorderChapters: (sourceIndex: number, targetIndex: number) => Promise<void | boolean>;
 }
 
 export interface EditorSidebarItemProps {
-  id: string;
   badge: string;
   title: string;
   isActive: boolean;
-  isDragging: boolean;
-  isDragOver: boolean;
+  item: { "data-drag-id": string; "data-dragging": boolean | undefined };
+  handle: DragHandleProps;
   onClick: () => void;
   onDeleteClick?: () => void;
-  onDragStart: (e: React.DragEvent) => void;
-  onDragOver: (e: React.DragEvent) => void;
-  onDragLeave: () => void;
-  onDrop: (e: React.DragEvent) => void;
-  onDragEnd: () => void;
 }
-

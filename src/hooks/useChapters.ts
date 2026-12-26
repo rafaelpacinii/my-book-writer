@@ -152,11 +152,13 @@ export function useChapters(bookId?: string | null): UseChaptersReturn {
           });
         });
       } catch (err) {
-        await refreshChapters();
+        // Keep the collection mounted so a failed write can return focus to its trigger.
+        const confirmed = await listChapters(bookId).catch(() => null);
+        if (confirmed) setChapters(confirmed);
         throw err;
       }
     },
-    [bookId, refreshChapters]
+    [bookId]
   );
 
   const removeChapter = useCallback(async (id: string): Promise<void> => {

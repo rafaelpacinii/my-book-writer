@@ -43,6 +43,8 @@ export function PlotWorkspace({ bookId, chapters, plot }: Props) {
             byChapter={plot.byChapter}
             entityMap={plot.entityMap}
             onEditPlot={edit}
+            disabled={isSaving || plot.loadFailed}
+            onDragStatus={plot.quickStatus}
             onStatusChange={(id, status) => void restoreAfterSave(id, plot.quickStatus(id, status))}
           />
         </fieldset>

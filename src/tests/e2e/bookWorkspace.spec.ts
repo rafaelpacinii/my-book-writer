@@ -35,7 +35,12 @@ test("keyboard, drag and reload preserve the confirmed editorial order", async (
   await page.getByRole("button", { name: "Mover para cima" }).press("Enter");
   await expect(cards(page).nth(1).getByRole("link")).toBeFocused();
   await expect.poll(() => ids(page)).toEqual(["c0", "c2", "c1"]);
-  await cards(page).first().dragTo(cards(page).last());
+  const handle = (await page.getByRole("button", { name: "Arrastar Prólogo" }).boundingBox())!;
+  const destination = (await cards(page).last().boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(destination.x + destination.width * 0.8, destination.y + destination.height * 0.8, { steps: 10 });
+  await page.mouse.up();
   await expect.poll(() => ids(page)).toEqual(["c2", "c1", "c0"]);
   await page.reload();
   await expect.poll(() => ids(page)).toEqual(["c2", "c1", "c0"]);

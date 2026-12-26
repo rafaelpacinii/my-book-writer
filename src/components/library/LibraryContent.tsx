@@ -21,12 +21,15 @@ export function LibraryContent({ lib }: { lib: ReturnType<typeof useLibrary> }) 
   return (
     <section aria-label="Seu acervo">
       <LibraryResultsBar lib={lib} />
+      <p role="status" className={lib.move.feedback ? "pointer-events-none fixed bottom-4 right-4 z-40 max-w-xs rounded-lg border border-border bg-surface p-3 text-xs text-foreground shadow-sm" : "sr-only"}>
+        {lib.move.feedback || lib.move.message}
+      </p>
       {lib.entries.length ? scope.kind === "series" ? (
         <section aria-label={`Série ${scope.collection.name}`}>
           <SeriesBookGrid books={lib.entries.flatMap((entry) => entry.kind === "book" ? [entry.book] : [])}
             allBooks={scope.books} formatMap={lib.formatMap} fontMap={lib.fontMap} view={lib.view}
             disabled={lib.busy} move={lib.move} creation={<LibraryCreateMenu lib={lib} />}
-            onReorder={(ids) => { void lib.seriesManager.reorder(scope.collection.id, ids); }} />
+            filtered={lib.isFiltered} onReorder={(ids) => lib.seriesManager.reorder(scope.collection.id, ids)} />
         </section>
       ) : <LibraryGroups lib={lib} /> : <div className="flex flex-col gap-6">
         <LibraryEntryGrid entries={[]} lib={lib} includeCreate />

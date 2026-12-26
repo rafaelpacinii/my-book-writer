@@ -1,4 +1,4 @@
-import type { DragEventHandler } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Book } from "@/types/book";
 import { formatLastEdited } from "@/utils/format";
@@ -11,15 +11,15 @@ interface Props {
   formatName?: string;
   fontName?: string;
   onMove?: () => void;
-  onDragStart?: DragEventHandler<HTMLElement>;
-  onDragEnd?: DragEventHandler<HTMLElement>;
+  handle?: ReactNode;
   disabled?: boolean;
 }
 
-export function BookCard({ book, index, formatName, fontName, onMove, onDragStart, onDragEnd, disabled }: Props) {
+export function BookCard({ book, index, formatName, fontName, onMove, handle, disabled }: Props) {
   return (
     <article className="book-card relative min-w-0" data-book-id={book.id}
-      draggable={Boolean(onDragStart) && !disabled} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+      data-motion="card">
+      {handle}
       <BookCardCover book={book} index={index} />
       <BookActions bookId={book.id} title={book.title} onMove={onMove} disabled={disabled} />
       <div className="book-info min-w-0 px-px pt-[15px]">
@@ -29,7 +29,7 @@ export function BookCard({ book, index, formatName, fontName, onMove, onDragStar
           </span>
         )}
         <h2 className="font-display text-[23px] leading-[1.12]">
-          <Link to={`/books/view?bookId=${encodeURIComponent(book.id)}`}
+          <Link draggable={false} to={`/books/view?bookId=${encodeURIComponent(book.id)}`}
             className="line-clamp-2 wrap-anywhere hover:text-primary after:absolute after:inset-0 after:rounded-md after:content-['']"
           >
             {book.title}

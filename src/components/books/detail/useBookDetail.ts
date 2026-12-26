@@ -79,7 +79,7 @@ export function useBookDetail(bookId: string) {
     );
   };
 
-  const handleDropReorder = async (sourceIndex: number, targetIndex: number) => {
+  const handleDropReorder = async (sourceIndex: number, targetIndex: number, restoreLink = true) => {
     if (sourceIndex === targetIndex || sourceIndex < 0 || targetIndex < 0) return;
     if (sourceIndex >= chapters.length || targetIndex >= chapters.length) return;
 
@@ -96,12 +96,14 @@ export function useBookDetail(bookId: string) {
       await reorderChaptersList(newOrderIds);
       workspace.remember(moved.id, targetIndex);
       setNotice(moved.title + " movido para a posição " + (targetIndex + 1) + ".");
+      return true;
     } catch {
       setMoveError(true);
       setNotice("Não foi possível salvar a ordem. Confira os capítulos e tente novamente.");
+      return false;
     } finally {
       setMoving(false);
-      requestAnimationFrame(() => focusChapter(moved.id));
+      if (restoreLink) requestAnimationFrame(() => focusChapter(moved.id));
     }
   };
 
