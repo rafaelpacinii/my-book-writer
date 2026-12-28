@@ -19,13 +19,14 @@ impl CodexRepository {
              JOIN codex_entities e ON e.id = c.entity_id \
              WHERE f.id = ?1 AND e.id = ?2 AND e.profile_id = ?3 \
                AND f.deleted_at IS NULL AND c.deleted_at IS NULL AND e.deleted_at IS NULL \
-               AND ((?4 IS NOT NULL AND e.book_id = ?4) OR (?5 IS NOT NULL AND e.universe_id = ?5))",
+               AND ((?4 IS NOT NULL AND e.book_id = ?4) OR (?5 IS NOT NULL AND e.universe_id = ?5) OR e.series_id = ?6)",
         )
         .bind(field_id)
         .bind(entity_id)
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
         .fetch_optional(&mut *conn)
         .await?;
         let (label, field_type) =
@@ -64,12 +65,13 @@ impl CodexRepository {
              JOIN codex_entities e ON e.id = d.entity_id \
              WHERE d.id = ?1 AND d.deleted_at IS NULL AND e.deleted_at IS NULL \
                AND e.profile_id = ?2 \
-               AND ((?3 IS NOT NULL AND e.book_id = ?3) OR (?4 IS NOT NULL AND e.universe_id = ?4))",
+               AND ((?3 IS NOT NULL AND e.book_id = ?3) OR (?4 IS NOT NULL AND e.universe_id = ?4) OR e.series_id = ?5)",
         )
         .bind(document_id)
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
         .fetch_optional(&mut *conn)
         .await?)
     }

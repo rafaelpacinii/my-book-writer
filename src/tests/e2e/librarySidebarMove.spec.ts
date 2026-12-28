@@ -42,6 +42,7 @@ test("explorer breadcrumbs switch collections and move books or series across Bi
 
   await crumbs.getByRole("link", { name: "Aurora", exact: true }).click();
   await expect(page).toHaveURL(/universeId=world/);
+  await expect(page.getByRole("button", { name: "Arrastar Saga Aurora", exact: true })).toBeEnabled();
   await dragLibraryItem(page, page.locator('[data-collection-id="saga"]'),
     crumbs.getByRole("link", { name: "Biblioteca", exact: true }));
   const readSeries = () => page.evaluate(() => JSON.parse(localStorage.getItem("my_book_writer_series") ?? "[]") as BookSeries[]);

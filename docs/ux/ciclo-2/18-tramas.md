@@ -37,6 +37,8 @@ Se B já contiver o capítulo, impedir duplicata e oferecer removê-lo apenas de
 
 ## Aceite
 
+- [ ] Mostrar tramas, ato e estágio do capítulo na consulta quando disponíveis. Abrir a trama escolhida e retornar sem alterar vínculos ou ordem editorial.
+
 - [ ] Capítulo em duas tramas continua com um único texto. A soma das colunas de progresso equivale à quantidade de capítulos. Tramas podem ter mais associações que capítulos.
 - [ ] Testar arraste, alternativa de teclado, destino vazio, conflito, cancelamento, duplo envio e reabertura.
 - [ ] Abrir o mesmo arco pelo livro e pelo universo mostra os mesmos dados com filtros explícitos. Nenhuma associação atravessa perfis.

@@ -326,16 +326,17 @@ impl WorldbuildingRepository {
         scope: &CodexScope,
     ) -> Result<Vec<TimelineEvent>, AppError> {
         Ok(sqlx::query_as(
-            "SELECT id, profile_id, book_id, universe_id, title, era_label, description, \
+            "SELECT id, profile_id, book_id, universe_id, series_id, origin_book_id, origin_series_id, title, era_label, description, \
              event_order, chapter_id, entity_ids_json, created_at, updated_at, deleted_at \
              FROM timeline_events \
              WHERE deleted_at IS NULL AND profile_id = ?1 \
-               AND ((?2 IS NOT NULL AND book_id = ?2) OR (?3 IS NOT NULL AND universe_id = ?3)) \
+               AND ((?2 IS NOT NULL AND book_id = ?2) OR (?3 IS NOT NULL AND universe_id = ?3) OR series_id = ?4) \
              ORDER BY event_order ASC, id ASC",
         )
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
         .fetch_all(&mut *conn)
         .await?)
     }
@@ -353,25 +354,28 @@ impl WorldbuildingRepository {
         let (next_order,): (i64,) = sqlx::query_as(
             "SELECT COALESCE(MAX(event_order), -1) + 1 FROM timeline_events \
              WHERE deleted_at IS NULL AND profile_id = ?1 \
-               AND ((?2 IS NOT NULL AND book_id = ?2) OR (?3 IS NOT NULL AND universe_id = ?3))",
+               AND ((?2 IS NOT NULL AND book_id = ?2) OR (?3 IS NOT NULL AND universe_id = ?3) OR series_id = ?4)",
         )
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
         .fetch_one(&mut *conn)
         .await?;
 
         let id = Uuid::now_v7().to_string();
         sqlx::query(
             "INSERT INTO timeline_events \
-             (id, profile_id, book_id, universe_id, title, era_label, description, event_order, \
+             (id, profile_id, book_id, universe_id, series_id, origin_book_id, origin_series_id, title, era_label, description, event_order, \
               chapter_id, entity_ids_json, created_at, updated_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, datetime('now'), datetime('now'))",
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, datetime('now'), datetime('now'))",
         )
         .bind(&id)
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
+        .bind(&scope.origin_book_id).bind(&scope.origin_series_id)
         .bind(title)
         .bind(era_label)
         .bind(description)
@@ -382,7 +386,7 @@ impl WorldbuildingRepository {
         .await?;
 
         Ok(sqlx::query_as(
-            "SELECT id, profile_id, book_id, universe_id, title, era_label, description, \
+            "SELECT id, profile_id, book_id, universe_id, series_id, origin_book_id, origin_series_id, title, era_label, description, \
              event_order, chapter_id, entity_ids_json, created_at, updated_at, deleted_at \
              FROM timeline_events WHERE id = ?1",
         )
@@ -407,7 +411,7 @@ impl WorldbuildingRepository {
              SET title = ?1, era_label = ?2, description = ?3, chapter_id = ?4, \
                  entity_ids_json = ?5, updated_at = datetime('now') \
              WHERE id = ?6 AND deleted_at IS NULL AND profile_id = ?7 \
-               AND ((?8 IS NOT NULL AND book_id = ?8) OR (?9 IS NOT NULL AND universe_id = ?9))",
+               AND ((?8 IS NOT NULL AND book_id = ?8) OR (?9 IS NOT NULL AND universe_id = ?9) OR series_id = ?10)",
         )
         .bind(title)
         .bind(era_label)
@@ -418,13 +422,14 @@ impl WorldbuildingRepository {
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
         .execute(&mut *conn)
         .await?;
         if res.rows_affected() == 0 {
             return Err(AppError::NotFound("Evento não encontrado".into()));
         }
         Ok(sqlx::query_as(
-            "SELECT id, profile_id, book_id, universe_id, title, era_label, description, \
+            "SELECT id, profile_id, book_id, universe_id, series_id, origin_book_id, origin_series_id, title, era_label, description, \
              event_order, chapter_id, entity_ids_json, created_at, updated_at, deleted_at \
              FROM timeline_events WHERE id = ?1",
         )
@@ -442,13 +447,14 @@ impl WorldbuildingRepository {
             sqlx::query(
                 "UPDATE timeline_events SET event_order = ?1, updated_at = datetime('now') \
                  WHERE id = ?2 AND deleted_at IS NULL AND profile_id = ?3 \
-                   AND ((?4 IS NOT NULL AND book_id = ?4) OR (?5 IS NOT NULL AND universe_id = ?5))",
+                   AND ((?4 IS NOT NULL AND book_id = ?4) OR (?5 IS NOT NULL AND universe_id = ?5) OR series_id = ?6)",
             )
             .bind(idx as i64)
             .bind(event_id)
             .bind(&scope.profile_id)
             .bind(&scope.book_id)
             .bind(&scope.universe_id)
+        .bind(&scope.series_id)
             .execute(&mut *conn)
             .await?;
         }
@@ -463,12 +469,13 @@ impl WorldbuildingRepository {
         let res = sqlx::query(
             "UPDATE timeline_events SET deleted_at = datetime('now'), updated_at = datetime('now') \
              WHERE id = ?1 AND deleted_at IS NULL AND profile_id = ?2 \
-               AND ((?3 IS NOT NULL AND book_id = ?3) OR (?4 IS NOT NULL AND universe_id = ?4))",
+               AND ((?3 IS NOT NULL AND book_id = ?3) OR (?4 IS NOT NULL AND universe_id = ?4) OR series_id = ?5)",
         )
         .bind(event_id)
         .bind(&scope.profile_id)
         .bind(&scope.book_id)
         .bind(&scope.universe_id)
+        .bind(&scope.series_id)
         .execute(&mut *conn)
         .await?;
         Ok(res.rows_affected() > 0)

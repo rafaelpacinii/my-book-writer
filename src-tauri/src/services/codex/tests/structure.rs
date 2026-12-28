@@ -112,6 +112,7 @@ fn reference_fields_are_restricted_to_the_effective_scope() {
                 },
                 name: "Cidade de outro livro".into(),
                 kind: CodexKind::Location,
+                entity_type_id: None,
                 template_id: None,
             })
             .await

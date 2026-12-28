@@ -1,7 +1,7 @@
+import { LibraryResumeStrip } from "@/components/library/LibraryResumeStrip";
 import { LibraryResultsBar } from "@/components/library/LibraryResultsBar";
 import { LibraryGroups } from "@/components/library/LibraryGroups";
 import { LibraryEntryGrid } from "@/components/library/LibraryEntryGrid";
-import { LibraryCreateMenu } from "@/components/library/LibraryCreateMenu";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
 import { LibraryFolderEmpty } from "@/components/library/LibraryFolderEmpty";
 import { LibraryNoResults } from "@/components/library/LibraryNoResults";
@@ -27,7 +27,8 @@ export function LibraryContent({ lib }: { lib: ReturnType<typeof useLibrary> }) 
     ? draggedEntry.kind === "book" ? draggedEntry.book.title : draggedEntry.collection.name
     : dragging ? (dragging.kind === "book" ? "Livro" : "Série") : undefined;
   return (
-    <section aria-label="Seu acervo">
+    <section aria-label="Seu acervo" className={scope.kind === "root" ? "flex flex-col" : undefined}>
+      {scope.kind === "root" && <LibraryResumeStrip lib={lib} />}
       <LibraryResultsBar lib={lib} />
       <p role="status" className={lib.move.feedback ? "pointer-events-none fixed bottom-4 right-4 z-40 max-w-xs rounded-lg border border-border bg-surface p-3 text-xs text-foreground shadow-sm" : "sr-only"}>
         {lib.move.feedback || lib.move.message}
@@ -37,7 +38,7 @@ export function LibraryContent({ lib }: { lib: ReturnType<typeof useLibrary> }) 
         <section aria-label={`Série ${scope.collection.name}`}>
           <SeriesBookGrid books={lib.entries.flatMap((entry) => entry.kind === "book" ? [entry.book] : [])}
             allBooks={scope.books} formatMap={lib.formatMap} fontMap={lib.fontMap} view={lib.view}
-            disabled={lib.busy} move={lib.move} creation={<LibraryCreateMenu lib={lib} />}
+            disabled={lib.busy} move={lib.move}
             filtered={lib.isFiltered} onReorder={(ids) => lib.seriesManager.reorder(scope.collection.id, ids)} />
         </section>
       ) : <LibraryGroups lib={lib} /> : <div className="flex flex-col gap-6">

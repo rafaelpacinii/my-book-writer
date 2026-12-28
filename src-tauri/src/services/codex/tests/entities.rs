@@ -52,6 +52,7 @@ fn presets_crud_and_templates_are_persisted_without_copying_personal_values() {
             .create_entity(CreateCodexEntityInput {
                 scope: f.scope(),
                 kind: CodexKind::Character,
+                entity_type_id: None,
                 name: "Outra pessoa".into(),
                 template_id: Some(template.id.clone()),
             })

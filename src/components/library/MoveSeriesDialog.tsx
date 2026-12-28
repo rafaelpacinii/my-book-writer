@@ -10,7 +10,7 @@ export function MoveSeriesDialog({ move, collections }: { move: LibraryMove; col
   const form = useLibraryMoveForm(universes, move);
   if (!move.movingSeries) return null;
   return (
-    <Modal isOpen onClose={move.close} title="Mover série">
+    <Modal isOpen={!move.impact.pending} onClose={move.close} title="Mover série">
       <form onSubmit={form.submit} className="flex flex-col gap-4">
         <p className="text-sm">Escolha o universo de “{move.movingSeries.name}”.</p>
         <Select label="Destino" value={form.destination} disabled={move.busy}

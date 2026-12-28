@@ -18,7 +18,7 @@ export function useEntityAppearances(scope: CodexScopeInput, entityId: string): 
   const seqRef = useRef(0);
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
-  const scopeKey = `${scope.profile_id}:${scope.book_id ?? ""}:${scope.universe_id ?? ""}`;
+  const scopeKey = `${scope.profile_id}:${scope.book_id ?? ""}:${scope.universe_id ?? ""}:${scope.series_id ?? ""}`;
 
   const load = useCallback(() => {
     const requestId = ++seqRef.current;

@@ -1,6 +1,7 @@
-import { BookOpen, ChevronDown, Home, Library, Settings } from "lucide-react";
+import { ChevronDown, Home, Library, Settings } from "lucide-react";
 import { useSidebarNavigation } from "@/hooks/useSidebarNavigation";
 import { SidebarNavLink } from "@/components/shared/SidebarNavLink";
+import { SidebarCodexButton } from "@/components/shared/SidebarCodexButton";
 import { SidebarRecentBooks } from "@/components/shared/SidebarRecentBooks";
 
 export function SidebarNav({ onNavigate }: { onNavigate: () => void }) {
@@ -25,10 +26,10 @@ export function SidebarNav({ onNavigate }: { onNavigate: () => void }) {
               <ChevronDown className={`h-3.5 w-3.5 ${menu.isCollectionOpen ? "" : "-rotate-90"}`} />
             </button>
           </div>
+          <SidebarCodexButton onNavigate={onNavigate} />
           <div id={menu.collectionId} data-sidebar-expanded hidden={!menu.isCollectionOpen}>
             <SidebarRecentBooks onNavigate={onNavigate} />
           </div>
-          <SidebarNavLink label="Códice" href="/codex" icon={BookOpen} onNavigate={onNavigate} />
         </div>
       </div>
       <div className="sidebar-preferences mt-5 shrink-0 pt-4">

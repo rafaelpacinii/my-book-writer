@@ -88,6 +88,15 @@ impl CodexService<'_> {
                 "Os modelos iniciais são preservados; salve uma cópia personalizada",
             ));
         }
+        if Repo::entity_types(&mut tx, profile)
+            .await?
+            .iter()
+            .any(|item| item.default_template_id.as_deref() == Some(id))
+        {
+            return Err(invalid(
+                "Escolha outro modelo padrão nos tipos vinculados antes de remover este modelo.",
+            ));
+        }
         Repo::delete_template(&mut tx, id).await?;
         tx.commit().await?;
         Ok(())

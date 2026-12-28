@@ -1,5 +1,5 @@
 import React from "react";
-import { Bold, Italic, MessageSquarePlus, Quote, Underline } from "lucide-react";
+import { Bold, BookMarked, Italic, MessageSquarePlus, Plus, Quote, Underline } from "lucide-react";
 import type { FormatAction } from "@/utils/textFormatting";
 import type { SelectionPosition } from "@/hooks/useSelectionToolbar";
 
@@ -7,9 +7,11 @@ interface Props {
   position: SelectionPosition | null;
   onFormat: (action: FormatAction) => void;
   onComment: () => void;
+  onLookupCodex?: () => void;
+  onCreateCodex?: () => void;
 }
 
-export function EditorFloatingToolbar({ position, onFormat, onComment }: Props) {
+export function EditorFloatingToolbar({ position, onFormat, onComment, onLookupCodex, onCreateCodex }: Props) {
   if (!position) return null;
 
   const btnClass =
@@ -35,6 +37,17 @@ export function EditorFloatingToolbar({ position, onFormat, onComment }: Props) 
       </button>
 
       <div className="w-[1px] h-4 bg-border mx-1" />
+
+      {onLookupCodex && (
+        <button type="button" onClick={onLookupCodex} className={btnClass} title="Consultar no Códice" aria-label="Consultar no Códice">
+          <BookMarked className="w-3.5 h-3.5" />
+        </button>
+      )}
+      {onCreateCodex && (
+        <button type="button" onClick={onCreateCodex} className={btnClass} title="Criar ficha a partir da seleção" aria-label="Criar ficha a partir da seleção">
+          <Plus className="w-3.5 h-3.5" />
+        </button>
+      )}
 
       <button
         type="button"

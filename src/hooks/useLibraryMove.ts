@@ -1,3 +1,4 @@
+import { useCodexImpact } from "@/hooks/useCodexImpact";
 import { useRef, useState } from "react";
 import { updateBook } from "@/lib/api/books";
 import { updateSeries } from "@/lib/api/series";
@@ -11,6 +12,7 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
   scope: LibraryScope, collections: LibraryCollection[], view: "grid" | "list", filtered: boolean,
   reorder: (ids: string[]) => Promise<void | boolean>,
 ) {
+  const impact = useCodexImpact();
   const locked = useRef(false);
   const [busy, setBusy] = useState(false);
   const [movingBook, setMovingBook] = useState<Book | null>(null);
@@ -19,12 +21,13 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
   const [announcement, setAnnouncement] = useState("");
   const close = () => { if (!locked.current) { setMovingBook(null); setMovingSeries(null); } };
 
-  async function run(action: () => Promise<unknown>, title: string, target: LibraryMoveTarget) {
-    if (locked.current || disabled) return;
+  async function run(check: () => Promise<boolean>, action: () => Promise<unknown>, title: string, target: LibraryMoveTarget) {
+    if (locked.current || disabled) return false;
     locked.current = true;
     setBusy(true);
     setError(null);
     try {
+      if (!await check()) return false;
       await action();
       setMovingBook(null);
       setMovingSeries(null);
@@ -41,14 +44,17 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
     if (!book) return;
     const input = libraryMoveInput(book, target);
     if (!input) { close(); return; }
-    return run(() => updateBook(id, input), book.title, target);
+    return run(() => impact.confirm({ profile_id: book.profile_id, book_id: id }, book.title,
+      input.clear_series ? null : input.series_id ?? book.series_id,
+      input.clear_universe ? null : input.universe_id ?? book.universe_id), () => updateBook(id, input), book.title, target);
   }
   async function moveSeries(id: string, target: LibraryMoveTarget) {
     const item = series.find((item) => item.id === id);
     if (!item) return;
     const input = librarySeriesMoveInput(item, target);
     if (!input) { close(); return; }
-    return run(() => updateSeries(id, input), item.name, target);
+    return run(() => impact.confirm({ profile_id: item.profile_id, series_id: id }, item.name,
+      null, input.universe_id), () => updateSeries(id, input), item.name, target);
   }
   function canMove(source: LibraryDragSource, target: LibraryMoveTarget) {
     if (disabled || locked.current) return false;
@@ -63,7 +69,7 @@ export function useLibraryMove(books: Book[], series: BookSeries[], disabled: bo
     (source, target) => source.kind === "series" ? moveSeries(source.id, target) : move(source.id, target),
     reorder);
   return {
-    ...drag, busy, movingBook, movingSeries, error, announcement, move, moveSeries, canMove, close,
+    ...drag, impact, busy, movingBook, movingSeries, error, announcement, move, moveSeries, canMove, close,
     clearError: () => setError(null),
     open: (book: Book) => { setError(null); setMovingSeries(null); setMovingBook(book); },
     openSeries: (item: BookSeries) => { setError(null); setMovingBook(null); setMovingSeries(item); },

@@ -7,10 +7,10 @@ import { libraryRecentBooks } from "@/utils/libraryRecentBooks";
 import styles from "@/components/library/libraryRecentBooks.module.css";
 
 export function LibraryRecentBooks({ lib }: { lib: ReturnType<typeof useLibrary> }) {
-  const books = libraryRecentBooks(lib.books, lib.scope);
+  const books = libraryRecentBooks(lib.books, lib.scope, lib.scope.kind === "root" ? 5 : 3);
   if (lib.scope.kind === "missing" || (lib.error && !lib.books.length)) return null;
   return (
-    <section aria-label="Atualizados recentemente" className={styles.recent}>
+    <section aria-label="Atualizados recentemente" className={styles.recent} data-shelf={lib.scope.kind === "root"}>
       <header className={styles.header}>
         <span className="flex items-center gap-2 text-xs text-muted"><Clock3 size={14} aria-hidden="true" />Atualizados recentemente</span>
         <h2 className="mt-1 font-display text-2xl text-foreground">Retome suas histórias</h2>

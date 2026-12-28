@@ -1,12 +1,15 @@
+mod context;
 mod documents;
 mod entities;
 mod gallery;
 mod image_data;
 mod presets;
+mod resume;
 mod structure;
 mod templates;
 #[cfg(test)]
 mod tests;
+mod types;
 mod validation;
 
 use crate::domain::codex::*;

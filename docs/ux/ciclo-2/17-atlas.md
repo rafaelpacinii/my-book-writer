@@ -29,6 +29,8 @@ Localizar no tempo e no espaço um acontecimento, acompanhar outras histórias s
 
 ## Aceite
 
+- [ ] Exibir contexto temporal e local quando conhecidos na consulta esquerda. Abrir evento ou mapa e voltar à mesma consulta, sem inventar datas para eventos de ordem manual.
+
 - [ ] Alternar as três vistas sem perder data livre, ordem, seleção ou evento sem data.
 - [ ] Dois eventos simultâneos em faixas diferentes permanecem legíveis. Um flashback não desloca capítulos.
 - [ ] Criar marcador com zoom, redimensionar, reabrir e validar erro de posição de até um pixel da imagem original. Repetir após backup.

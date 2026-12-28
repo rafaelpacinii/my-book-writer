@@ -7,7 +7,7 @@ import { useLibraryCrumbs } from "@/hooks/useLibraryCrumbs";
 import { getBookById } from "@/lib/api/books";
 import { subscribeDataChanges } from "@/lib/data/changes";
 import { useCodexSheetPage } from "@/hooks/useCodexSheetPage";
-import { codexHref } from "@/utils/codexHub";
+import { codexSheetHref } from "@/utils/codexHub";
 
 export type { TitleBarCrumb } from "@/types/navigation";
 
@@ -24,7 +24,7 @@ export function useTitleBarCrumbs(): TitleBarCrumb[] {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const codex = useCodexSheetPage(pathname === "/codex/sheet" || pathname === "/codex/editor");
-  const libraryCrumbs = useLibraryCrumbs(pathname === "/library", searchParams.get("seriesId"), searchParams.get("universeId"));
+  const libraryCrumbs = useLibraryCrumbs(pathname === "/library" || pathname.startsWith("/codex"), searchParams.get("seriesId"), searchParams.get("universeId"));
   const bookId = searchParams.get("bookId") || (pathname === "/books/view" ? searchParams.get("id") ?? "" : "");
   const chapterId = searchParams.get("chapterId") ?? "";
   const [book, setBook] = useState<Book | null>(null);
@@ -54,22 +54,20 @@ export function useTitleBarCrumbs(): TitleBarCrumb[] {
   }, [bookId]);
 
   if (pathname === "/library") return libraryCrumbs;
-  if (pathname === "/codex") return [{ label: "Códice" }];
-  if (pathname === "/codex/sheet") return [
-    { label: "Códice", href: "/codex" },
-    { label: codex.context?.name ?? "Contexto", href: codex.context ? codexHref(codex.context, codex.sheet?.entity.kind ?? "character") : undefined },
-    { label: codex.sheet?.entity.name ?? "Ficha" },
-  ];
-  if (pathname === "/codex/editor") return [
-    { label: "Códice", href: "/codex" },
-    { label: codex.context?.name ?? "Contexto", href: codex.context ? codexHref(codex.context, codex.sheet?.entity.kind ?? "character") : undefined },
-    { label: codex.sheet?.entity.name ?? "Ficha", href: codex.scope && searchParams.get("entityId") ? `/codex/sheet?${new URLSearchParams({ ...(codex.scope.book_id ? { bookId: codex.scope.book_id } : { universeId: codex.scope.universe_id! }), entityId: searchParams.get("entityId")! })}` : undefined },
-    { label: "Documento" },
-  ];
-  if (pathname === "/codex/timeline") return [
-    { label: "Códice", href: "/codex" },
-    { label: "Linha do Tempo" },
-  ];
+  if (pathname.startsWith("/codex")) {
+    const path = bookId ? [...ancestors, { label: currentBook?.title || "Livro",
+      href: "/books/view?" + new URLSearchParams({ bookId }) }] : libraryCrumbs;
+    const params = new URLSearchParams(searchParams);
+    for (const key of ["entityId", "fieldId", "view"]) params.delete(key);
+    path.push({ label: "Códice", href: "/codex?" + params });
+    if (pathname === "/codex/timeline") path.push({ label: "Linha do tempo" });
+    if (pathname === "/codex/sheet" || pathname === "/codex/editor") {
+      path.push({ label: codex.sheet?.entity.name ?? "Ficha", href: codex.scope && codex.sheet
+        ? codexSheetHref(codex.scope, codex.sheet.entity.id) : undefined });
+      if (pathname === "/codex/editor") path.push({ label: "Documento" });
+    }
+    return path;
+  }
   if (pathname === "/books/new") return [{ label: "Biblioteca", href: "/library" }, { label: "Novo livro" }];
   if (pathname.startsWith("/books/")) {
     const bookLabel = currentBook?.title.trim() || "Livro";

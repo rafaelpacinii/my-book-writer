@@ -50,6 +50,9 @@ export interface TimelineEvent {
   profile_id: string;
   book_id: string | null;
   universe_id: string | null;
+  series_id?: string | null;
+  origin_book_id?: string | null;
+  origin_series_id?: string | null;
   title: string;
   era_label: string;
   description: string;

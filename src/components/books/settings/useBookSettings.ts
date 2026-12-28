@@ -1,3 +1,4 @@
+import { useCodexImpact } from "@/hooks/useCodexImpact";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { getBookById } from "@/lib/api/books";
@@ -115,6 +116,7 @@ export function useBookSettings(bookId: string) {
   ]);
   const navigation = useUnsavedNavigation(isDirty, `/books/view?bookId=${encodeURIComponent(bookId)}`);
 
+  const impact = useCodexImpact();
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -136,6 +138,8 @@ export function useBookSettings(bookId: string) {
     }
     setIsSubmitting(true);
     try {
+      if (book && (seriesId !== (book.series_id ?? "") || universeId !== (book.universe_id ?? ""))
+        && !await impact.confirm({ profile_id: book.profile_id, book_id: bookId }, book.title, seriesId, universeId)) return;
       let currentAssetId = book?.card_image_asset_id ?? null;
       if (coverUrl !== originalCoverUrl) {
         if (!coverUrl) {
@@ -197,7 +201,7 @@ export function useBookSettings(bookId: string) {
   };
 
   return {
-    book,
+    book, impact,
     isLoading: isLoadingBook || isCatalogLoading,
     titleRef, layoutRef,
     title, setTitle, titleError, layoutError, deleteError,

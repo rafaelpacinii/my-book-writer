@@ -11,7 +11,7 @@ export async function seedDesktop(page: Page) {
     role: "Viajante", status: "Em jornada", archetype: null, tags_json: "[]", position: index,
     created_at: world.created_at, updated_at: world.updated_at, deleted_at: null,
   }));
-  const store: CodexStore = { version: 1, entities, categories: [], fields: [], images: [],
+  const store: CodexStore = { version: 1, entities, entityTypes: [], categories: [], fields: [], images: [],
     templates: [], contexts: [], assets: [] };
   await page.addInitScript((store) => {
     if (!localStorage.getItem("my_book_writer_codex_v1")) {

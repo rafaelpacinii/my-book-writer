@@ -1,3 +1,4 @@
+import { changeMembership } from "@/lib/codex/membership";
 import { publishDataChange } from "@/lib/data/changes";
 import { invoke } from "@tauri-apps/api/core";
 import type { Book } from "@/types/book";
@@ -105,24 +106,19 @@ export async function updateSeries(id: string, input: UpdateSeriesInput): Promis
       updated_at: new Date().toISOString(),
     };
     list[idx] = updated;
-    saveStoredSeries(list);
-
     if (input.clear_universe || input.universe_id !== undefined) {
-      const books = getStoredBooks();
-      let changedBooks = false;
-      books.forEach((b) => {
-        if (b.series_id === id && !b.deleted_at) {
-          b.universe_id = nextUniverse;
-          b.updated_at = updated.updated_at;
-          changedBooks = true;
+      changeMembership(() => {
+        saveStoredSeries(list);
+        const books = getStoredBooks();
+        for (const book of books) {
+          if (book.series_id !== id || book.deleted_at) continue;
+          book.universe_id = nextUniverse;
+          book.updated_at = updated.updated_at;
         }
-      });
-      if (changedBooks) {
         saveStoredBooks(books);
-        publishDataChange("books");
-      }
-    }
-
+      });
+      publishDataChange("books");
+    } else saveStoredSeries(list);
     publishDataChange("series");
     return updated;
   }

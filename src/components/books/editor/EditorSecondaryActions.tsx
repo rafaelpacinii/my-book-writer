@@ -18,7 +18,7 @@ export function CodexAction({ open, toggle }: { open: boolean; toggle: () => voi
 export function EditorSecondaryActions(props: EditorActionProps & { compact?: boolean }) {
   return (
     <>
-      <CodexAction open={props.isCodexOpen} toggle={props.onToggleCodex} />
+      {props.compact && <CodexAction open={props.isCodexOpen} toggle={props.onToggleCodex} />}
       <EditorReviewButton isOpen={props.isReviewOpen} onToggle={props.onToggleReview}
         openCommentsCount={props.openCommentsCount} needsRecheck={props.needsRecheck} />
       <EditorHistoryButton isOpen={props.isVersionOpen} onToggle={props.onToggleVersion} count={props.versionsCount} />

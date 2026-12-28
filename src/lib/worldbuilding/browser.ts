@@ -180,7 +180,8 @@ export function browserUpdateWritingGoals(input: UpdateWritingGoalsInput): Writi
 
 function matchesScope(event: TimelineEvent, resolved: ReturnType<typeof browserResolveScope>): boolean {
   if (event.deleted_at || event.profile_id !== resolved.profile_id) return false;
-  return resolved.universe_id ? event.universe_id === resolved.universe_id : event.book_id === resolved.book_id;
+  return resolved.series_id ? event.series_id === resolved.series_id
+    : resolved.universe_id ? event.universe_id === resolved.universe_id : event.book_id === resolved.book_id;
 }
 
 export function browserListTimelineEvents(scope: CodexScopeInput): TimelineEvent[] {
@@ -206,7 +207,8 @@ export function browserCreateTimelineEvent(
     id: uuidV7(),
     profile_id: resolved.profile_id,
     book_id: resolved.book_id,
-    universe_id: resolved.universe_id,
+    universe_id: resolved.universe_id, series_id: resolved.series_id,
+    origin_book_id: resolved.origin_book_id, origin_series_id: resolved.origin_series_id,
     title,
     era_label: input.era_label.trim(),
     description: input.description.trim(),
@@ -254,6 +256,12 @@ export function browserReorderTimelineEvents(
 ): TimelineEvent[] {
   const resolved = browserResolveScope(scope);
   const store = readStore();
+  if (resolved.is_archived) throw new Error("Este Códice está arquivado.");
+  const current = store.timeline.filter(e => matchesScope(e, resolved));
+  const ids = new Set(orderedIds);
+  if (ids.size !== orderedIds.length || ids.size !== current.length || current.some(e => !ids.has(e.id))) {
+    throw new Error("A lista de eventos mudou. Atualize antes de reordenar.");
+  }
   const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
   for (const event of store.timeline) {
     if (matchesScope(event, resolved) && orderMap.has(event.id)) {
@@ -269,6 +277,7 @@ export function browserDeleteTimelineEvent(scope: CodexScopeInput, eventId: stri
   const resolved = browserResolveScope(scope);
   const store = readStore();
   const idx = store.timeline.findIndex((e) => e.id === eventId && matchesScope(e, resolved));
+  if (resolved.is_archived) throw new Error("Este Códice está arquivado.");
   if (idx === -1) return false;
   store.timeline[idx].deleted_at = new Date().toISOString();
   writeStore(store);

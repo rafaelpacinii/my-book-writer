@@ -34,6 +34,15 @@ Encerre a prévia com Ctrl+C. Ferramentas pessoais são opcionais para compilar
 e usar o aplicativo. A análise do Impeccable é manual, sem hooks automáticos.
 Revise recomendações contra as decisões aprovadas antes de aceitar mudanças.
 
+## Fase 13.1 — Códice contextual e barra lateral permanente (C03 v3 + C10) — 27/12/2026
+
+O usuário aprovou a **Opção 3 — Híbrida Recomendada** e o **Adendo de acesso permanente ao Códice na barra lateral**:
+
+- **Composição A (Compacta):** painel lateral contextual (`ContextualCodexPanel`) com seletor hierárquico de abrangência, busca unificada, grupos deduplicados e criação rápida sem sair da escrita; faixa de retomada `Continuar escrevendo` na raiz da Biblioteca (`LibraryResumeStrip`, compartilhando `useWritingResume` com o Início) e botão `+ Novo` no cabeçalho da coleção (sem cartão tracejado permanente em acervos preenchidos).
+- **Composição B (Editorial):** visualização de ficha dentro do painel (retrato ou iniciais nítidas em `30 × 30 px`, atributos, resumo e vínculo ao capítulo) e ambiente expandido em `/codex` com barra superior (`Voltar ao capítulo`/`Voltar ao projeto`, `<h1>` `Códice`, seletor de contexto) e menu lateral de 4 seções (`Visão geral`, `Enciclopédia`, `Linha do tempo`, `Personalização`).
+- **Acesso permanente na barra lateral:** `Início` → `Biblioteca` → `Códice` (`BookMarked`), acima dos `Livros recentes` recolhíveis. Quando não há projeto aberto, permanece visível com `aria-disabled="true"` e tooltip explicativo acessível por mouse, teclado e toque. Em rotas com projeto, o botão alterna o painel à direita (`[Menu] [Capítulos] [Editor] [Códice]`), preservando `data-codex-active` independente de `aria-current`. Foram removidos `<ProjectNav>` redundante e o botão duplicado de Códice na barra convencional expandida do editor (preservando acesso no modo foco, no menu `Mais` em telas estreitas, no atalho `Mod+Shift+K` e nas ações de seleção).
+- **Evidências visuais (gitignored):** galeria comparativa A/B em `docs/testes/fase-13-1/galeria.html` (72 capturas) e capturas da aplicação real em `docs/testes/fase-13-1/aplicacao.html` (40 capturas, incluindo ajustes pós-revisão na capa de `LibraryResumeStrip` e nas iniciais `.avatarCompact`). Baselines `library-catalog-{light,dark}-chromium-linux.png` revistos e atualizados.
+
 ## Fase 11 — Movimento global e feedback de interação (C01 v1) — 25/12/2026
 
 Gramática compartilhada em `src/components/shared/interactions.css`, `src/styles/globals.css`, primitivas em `src/components/ui/` e CSS da moldura global, preservando integralmente paleta, tipografia e geometria (barra superior de 48 px e menu lateral de 48/216 px).
@@ -284,3 +293,11 @@ baixo da capa, conforme a largura disponível na página.
   capítulo usado ficam em memória por obra. Se ele tiver sido excluído,
   recuperar o vizinho pela posição ou o comando de criação na obra vazia.
   Reabrir o aplicativo inicia uma nova sessão.
+
+## Biblioteca e Códice por projeto · 27/12/2026
+
+O usuário aprovou capas e retratos da composição A na Biblioteca, Visão geral e Enciclopédia. Na Linha do tempo e em Modelos, aprovou a lista compacta e prévia da composição B. O seletor espacial e a entrada global foram retirados do fluxo. O menu contextual da Biblioteca oferece acesso direto ao Códice de uma obra. Os componentes usam tipografia, cores e movimento de PRODUCT.md e DESIGN.md.
+
+A navegação local reúne Manuscrito e Códice para livros, Volumes e Códice para séries, Obras e Códice para universos. A Consulta rápida abre o Códice completo no mesmo livro e a ação Retomar capítulo recupera a posição de leitura registrada durante a sessão. O acervo efetivo aparece no cabeçalho do Códice.
+
+A revisão Impeccable comparou as duas composições com dados sintéticos nos temas claro e escuro em 800 × 600 e 1440 × 900. A revisão da aplicação ajustou a prévia de cronologia e modelos para aparecer ao lado da lista em 800 px, ampliou as capas na Visão geral e preservou a opção de lista na Enciclopédia. A largura da janela define a disposição. Os filtros e a navegação continuam disponíveis via teclado.

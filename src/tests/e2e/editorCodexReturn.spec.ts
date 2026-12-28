@@ -35,19 +35,17 @@ for (const width of [800, 1440]) {
         getSelection()!.setBaseAndExtent(text, backwards ? 12 : 7, text, backwards ? 7 : 12);
       }, paged);
       if (paged) await expect(page.locator("#editor-page")).not.toHaveValue("1");
-      const more = page.getByLabel("Mais opções do editor");
-      const button = page.getByRole("button", { name: "Códice", exact: true });
-      if (!await button.isVisible()) await more.click();
-      await button.click();
-      const panel = page.getByLabel("Consulta rápida do Códice");
-      const search = panel.getByRole("searchbox");
+      const codexBtn = page.locator("[data-codex-trigger]");
+      await codexBtn.click();
+      const panel = page.locator("#contextual-codex-panel");
+      const search = panel.getByRole("searchbox", { name: "Buscar no Códice" });
       await search.fill("Ire");
       await search.press("Control+Shift+r");
       await expect(panel).toBeVisible();
       await panel.getByRole("button", { name: /Irene/ }).click();
-      await expect(panel.getByText("Abrir ficha")).toBeVisible();
+      await expect(panel.getByRole("button", { name: "Abrir ficha completa" })).toBeVisible();
       await page.setViewportSize(width === 800 ? { width: 1440, height: 900 } : { width: 800, height: 600 });
-      await page.getByLabel("Fechar consulta do Códice").click();
+      await panel.getByRole("button", { name: "Fechar Códice" }).click();
       await expect(editor).toBeFocused();
       await expect.poll(() => page.evaluate(() => {
         const selection = getSelection()!;
@@ -82,14 +80,14 @@ test("focus mode preserves Codex consultation, layered Escape and selection retu
   });
   await page.getByRole("button", { name: "Modo foco", exact: true }).click();
   await page.getByRole("button", { name: "Códice", exact: true }).click();
-  const panel = page.getByLabel("Consulta rápida do Códice");
-  await panel.getByRole("searchbox").fill("Irene");
+  const panel = page.locator("#contextual-codex-panel");
+  await panel.getByRole("searchbox", { name: "Buscar no Códice" }).fill("Irene");
   await panel.getByRole("button", { name: /Irene/ }).click();
-  await expect(panel.getByText("Abrir ficha")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Abrir ficha completa" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(panel.getByRole("searchbox")).toHaveValue("Irene");
+  await expect(panel.getByRole("searchbox", { name: "Buscar no Códice" })).toHaveValue("Irene");
   await page.keyboard.press("Escape");
-  await expect(panel.getByRole("searchbox")).toHaveValue("");
+  await expect(panel.getByRole("searchbox", { name: "Buscar no Códice" })).toHaveValue("");
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(editor).toBeFocused();
@@ -129,4 +127,24 @@ test("codex narrative document restores with confirmation, preserves safety copy
   await confirm.getByRole("button", { name: "Confirmar restauração" }).click();
   await expect(textbox).toContainText("Versão inicial do relato.");
   await expect(page.getByRole("complementary", { name: "Histórico do documento" })).toContainText(/Antes de restaurar/);
+});
+
+test("the full Codex returns to the same chapter and scroll position", async ({ page }) => {
+  await page.addInitScript(({ chapter }) => {
+    const html = "<p>O barco atravessou a enseada.</p>".repeat(90);
+    localStorage.setItem("my_book_writer_chapters", JSON.stringify([
+      { ...chapter, content_json: JSON.stringify({ type: "doc", html }) },
+    ]));
+  }, { chapter });
+  await page.goto(editorURL);
+  const paper = page.getByRole("region", { name: "Área de escrita" });
+  await expect(paper.locator('[contenteditable="true"] p')).toHaveCount(90);
+  await page.locator("[data-codex-trigger]").click();
+  await paper.evaluate(pane => { pane.scrollTop = 480; });
+  await expect.poll(() => paper.evaluate(pane => pane.scrollTop)).toBe(480);
+  await page.locator("#contextual-codex-panel").getByRole("button", { name: "Abrir coleção" }).click();
+  await expect(page.getByRole("heading", { name: "Visão geral", level: 2 })).toBeVisible();
+  await page.getByRole("link", { name: "Voltar ao capítulo" }).click();
+  await expect(page).toHaveURL(new RegExp("chapterId=" + chapter.id));
+  await expect.poll(() => paper.evaluate(pane => pane.scrollTop)).toBe(480);
 });

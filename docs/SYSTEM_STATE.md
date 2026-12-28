@@ -1,6 +1,6 @@
 # Estado do sistema
 
-Inspeção de código: **24/12/2026**. Versão declarada nos manifests: **0.2.0-beta.1**;
+Inspeção de código: **27/12/2026**. Versão declarada nos manifests: **0.2.0-beta.1**;
 evidência desta tarefa fica em [TASK.md](../TASK.md); resultados históricos não substituem validação atual.
 
 ## Mapa para contribuição
@@ -9,7 +9,7 @@ evidência desta tarefa fica em [TASK.md](../TASK.md); resultados históricos n�
 | --- | --- | --- |
 | Biblioteca, universos e séries | `src/components/library/`, `src/hooks/`, serviços e repositórios de livros/séries/universos | Implementado; testes de domínio e navegador existentes |
 | Editor, histórico e revisão | `src/components/books/`, `chapter_*`, `review_*` em Rust | Implementado; revisão esperada e restauração transacional |
-| Códice e galeria | `src/lib/api/codex*`, `src-tauri/src/services/codex/` | Escopos, estrutura, modelos e ativos implementados |
+| Códice e galeria | `src/lib/api/codex*`, `src/components/codex/panel/`, `src/components/shared/SidebarCodexButton.tsx`, `src-tauri/src/services/codex/` | Fase 13.1 implementada (C03 v3 + C10): acesso permanente na barra lateral (`Início` → `Biblioteca` → `Códice`), painel contextual acoplável/sobreposto, abrangência hierárquica, retomada compartilhada na Biblioteca/Início e ambiente expandido em 4 seções (`Visão geral`, `Enciclopédia`, `Linha do tempo`, `Personalização`). Validação browser/Vitest/Rust-SQLite concluída; homologação desktop nativa pendente |
 | PDF/EPUB/DOCX | `src-tauri/src/services/export/` | Implementado; validação visual em leitores externos tem limites |
 | Banco e migrations | `src-tauri/src/database/`, `src-tauri/migrations/` | SQLite WAL, foreign keys, SQLx migrate na inicialização |
 | Backup e restauração | `src-tauri/src/services/backup_service/`, `src-tauri/src/repositories/backup_repository.rs` | Pacote `.mbwbackup` (SQLite + imagens SHA-256), restauração transacional, backup de emergência e compatibilidade `.sqlite` legado |

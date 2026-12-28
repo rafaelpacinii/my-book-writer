@@ -1,3 +1,5 @@
+import { TimelineParticipants } from "./TimelineParticipants";
+import { useChapters } from "@/hooks/useChapters";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -10,11 +12,15 @@ interface Props {
   initial: TimelineEvent | null;
   entities: CodexEntity[];
   busy: boolean;
+  bookId?: string | null;
+  error: string | null;
   onClose: () => void;
   onSave: (input: CreateTimelineEventInput) => void;
 }
 
-export function TimelineEventModal({ isOpen, initial, entities, busy, onClose, onSave }: Props) {
+export function TimelineEventModal({ isOpen, initial, entities, bookId, error, busy, onClose, onSave }: Props) {
+  const { chapters } = useChapters(initial ? initial.origin_book_id ?? initial.book_id : bookId);
+  const [chapter, setChapter] = useState(initial?.chapter_id ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [era, setEra] = useState(initial?.era_label ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -27,7 +33,7 @@ export function TimelineEventModal({ isOpen, initial, entities, busy, onClose, o
       <form className="flex flex-col gap-3.5" onSubmit={(e) => {
         e.preventDefault();
         if (!title.trim()) return;
-        onSave({ title: title.trim(), era_label: era.trim(), description: description.trim(), chapter_id: initial?.chapter_id ?? null, entity_ids: selected });
+        onSave({ title: title.trim(), era_label: era.trim(), description: description.trim(), chapter_id: chapter || null, entity_ids: selected });
       }}>
         <label className="flex flex-col gap-1 text-xs font-bold text-foreground">Título do evento
           <input type="text" required maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)}
@@ -43,19 +49,15 @@ export function TimelineEventModal({ isOpen, initial, entities, busy, onClose, o
           <textarea rows={3} maxLength={8000} value={description} onChange={(e) => setDescription(e.target.value)}
             className="rounded-lg border border-control-border bg-surface p-2.5 text-sm font-normal" />
         </label>
-        {entities.length > 0 && (
-          <fieldset className="flex flex-col gap-1.5">
-            <legend className="text-xs font-bold text-foreground">Personagens e lugares envolvidos</legend>
-            <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto rounded-lg border border-border p-2">
-              {entities.map((item) => (
-                <label key={item.id} className="inline-flex items-center gap-1.5 rounded-md bg-surface-hover px-2 py-1 text-xs">
-                  <input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggle(item.id)} />
-                  <span>{item.name}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+        {error && <p role="alert">{error}</p>}
+        {chapters.length > 0 && (
+          <select aria-label="Capítulo vinculado" value={chapter} onChange={e => setChapter(e.target.value)}
+            className="h-9 rounded-lg border border-control-border bg-surface px-3 text-sm">
+            <option value="">Sem capítulo</option>
+            {chapters.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+          </select>
         )}
+        <TimelineParticipants entities={entities} selected={selected} toggle={toggle} />
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
           <Button type="submit" disabled={busy || !title.trim()}>{busy ? "Salvando..." : "Salvar evento"}</Button>

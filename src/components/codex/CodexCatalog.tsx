@@ -1,28 +1,25 @@
-import { Plus } from "lucide-react";
+import { useBooks } from "@/hooks/useBooks";
 import { CodexCatalogCard } from "@/components/codex/CodexCatalogCard";
-import { CatalogResults } from "@/components/shared/CatalogResults";
-import { codexLabels } from "@/utils/codexHub";
+import { CodexEncyclopediaToolbar } from "@/components/codex/CodexEncyclopediaToolbar";
 import type { CodexHub } from "@/hooks/useCodexHub";
-import panels from "@/components/shared/panelWorkspace.module.css";
 import styles from "@/components/codex/codexCatalog.module.css";
 
 export function CodexCatalog({ hub }: { hub: CodexHub }) {
+  const titles = new Map(useBooks(hub.profileId).books.map(b => [b.id, b.title]));
   const scope = hub.scope;
+
   return (
     <div data-codex-catalog className={styles.catalog} data-view={hub.view}>
-      <CatalogResults title="Suas fichas" count={`(${hub.visible.length})`}
-        view={hub.view} onChange={hub.setView} label="Visualização do Códice" />
-      <div className={styles.grid}>
-        <div className={panels.createItem}>
-          <button type="button" aria-label="Nova ficha" onClick={() => hub.setCreating(true)}
-            disabled={!hub.canCreate || hub.isLoading} className={panels.createCard}>
-            <Plus size={28} strokeWidth={1.5} aria-hidden="true" />
-            <span className="font-display text-2xl">Nova ficha</span>
-            <span className="text-xs text-muted">{codexLabels[hub.kind].singular} para sua história</span>
-          </button>
+      <CodexEncyclopediaToolbar hub={hub} />
+      {scope && hub.visible.length > 0 && (
+        <div className={styles.grid}>
+          {hub.visible.map((entity) => (
+            <CodexCatalogCard key={entity.id} entity={entity} scope={scope}
+              origin={titles.get(entity.origin_book_id ?? "")} types={hub.types} archived={Boolean(hub.context?.is_archived)}
+              onToggleFavorite={(item) => void hub.toggleFavorite(item)} />
+          ))}
         </div>
-        {scope && hub.visible.map((entity) => <CodexCatalogCard key={entity.id} entity={entity} scope={scope} />)}
-      </div>
+      )}
     </div>
   );
 }

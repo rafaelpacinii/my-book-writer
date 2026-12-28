@@ -17,7 +17,7 @@ Preencher a ficha em uma jornada contínua e entrar no dossiê concluído em mod
 
 ## Lotes
 
-**14.1 · Inventário e rascunho.** Mapear identidade, tipo, papel, arquétipo, estado, resumo, tags, categorias, campos, documentos, imagens e relações. Para cada item definir obrigatório, validação, ajuda, valor inicial e escopo. Na criação, exigir nome e todos os campos aplicáveis do modelo. Manter fichas antigas consultáveis sem preencher retroativamente lacunas. Tratar anexos e relações como complementos, salvo exigência do modelo. Se uma referência exigida não tiver alvo, permitir salvar o rascunho e criar o destino sem perder progresso. Guardar versão ou cópia estrutural do modelo no rascunho.
+**14.1 · Inventário e rascunho.** Mapear identidade, tipo, papel, arquétipo, estado, resumo, tags, categorias, campos, documentos, imagens e relações. Para cada item definir obrigatório, validação, ajuda, valor inicial e escopo. Na criação pelo fluxo completo, exigir nome e todos os campos aplicáveis do modelo. Manter fichas antigas consultáveis sem preencher retroativamente lacunas. Tratar anexos e relações como complementos, salvo exigência do modelo. Se uma referência exigida não tiver alvo, permitir salvar o rascunho e criar o destino sem perder progresso. Guardar versão ou cópia estrutural do modelo no rascunho.
 
 **14.2 · Criação.** Abrir área de trabalho local com passos navegáveis, progresso e retorno. Seguir a sequência proposta de tipo e modelo → identidade → categorias → imagens → vínculos → revisão. Suportar texto curto, longo, tags, escala, referência e documento. Mostrar os campos pendentes e distinguir os complementos. Valores como zero são válidos em escalas. Texto apenas com espaços não preenche um campo. Navegar para o primeiro inválido e permitir voltar sem perda. Se o modelo mudar, mostrar o que pode ser reaproveitado antes de descartar valores incompatíveis.
 
@@ -29,7 +29,9 @@ Preencher a ficha em uma jornada contínua e entrar no dossiê concluído em mod
 
 ## Aceite
 
-- [ ] Omitir cada tipo de campo aplicável bloqueia a conclusão na interface e no serviço. O rascunho permanece recuperável. Uma ficha antiga incompleta abre em leitura.
+- [ ] Integrar cadastro rápido, consulta esquerda e ficha completa pelo mesmo ID. A criação rápida explícita aceita nome e tipo, com vínculos atômicos e repetição segura. Enriquecer a ficha depois preserva o original até salvar. Um rascunho do fluxo completo continua privado até concluir.
+
+- [ ] No fluxo completo, omitir cada tipo de campo aplicável bloqueia a conclusão na interface e no serviço. O rascunho permanece recuperável. Uma ficha antiga incompleta abre em leitura.
 - [ ] Criar fichas por modelo mínimo e extenso, voltar entre passos, fechar, reabrir, trocar modelo, simular falha e concluir uma única vez.
 - [ ] Interromper envio com imagem e documento não deixa ficha parcial nem ativo órfão. Editar ou cancelar não perde material anterior.
 - [ ] Reabrir sempre em leitura. Ficha arquivada não expõe ação de edição. Atualizar testes que dependiam de criação instantânea, preservando sua intenção.

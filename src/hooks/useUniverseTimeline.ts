@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
 import { useProfile } from "@/hooks/useProfile";
-import { useCodexContexts } from "@/hooks/useCodex";
 import { listCodexEntities, resolveCodexScope } from "@/lib/api/codex";
 import {
   createTimelineEvent,
@@ -10,14 +8,11 @@ import {
   reorderTimelineEvents,
   updateTimelineEvent,
 } from "@/lib/api/worldbuilding";
-import { contextKey, contextScope, codexTimelineHref } from "@/utils/codexHub";
 import type { CodexEntity, CodexScopeInput } from "@/types/codex";
 import type { CreateTimelineEventInput, TimelineEvent } from "@/types/worldbuilding";
 
-export function useUniverseTimeline(bookId: string | null, universeId: string | null) {
-  const navigate = useNavigate();
+export function useUniverseTimeline(bookId: string | null, seriesId: string | null, universeId: string | null) {
   const { profile, isLoading: profileLoading } = useProfile();
-  const { contexts, isLoading: contextsLoading } = useCodexContexts(profile?.id);
   const [scope, setScope] = useState<CodexScopeInput | null>(null);
   const [archived, setArchived] = useState(false);
   const [events, setEvents] = useState<TimelineEvent[]>([]);
@@ -31,15 +26,18 @@ export function useUniverseTimeline(bookId: string | null, universeId: string | 
 
   const requestedScope: CodexScopeInput | null = useMemo(() => {
     if (!profile) return null;
+    const count = [bookId, seriesId, universeId].filter(v => v !== null).length;
+    if (count !== 1) return null;
+    if (seriesId) return { profile_id: profile.id, series_id: seriesId };
     if (bookId && !universeId) return { profile_id: profile.id, book_id: bookId };
     if (universeId && !bookId) return { profile_id: profile.id, universe_id: universeId };
-    const fallback = contexts.find((c) => !c.is_archived) ?? contexts[0];
-    return fallback ? contextScope(profile.id, fallback) : null;
-  }, [profile, bookId, universeId, contexts]);
+    return null;
+  }, [profile, bookId, seriesId, universeId]);
 
   useEffect(() => {
-    if (profileLoading || contextsLoading) return;
+    if (profileLoading) return;
     if (!requestedScope) {
+      setError("Escolha um livro, uma série ou um universo na Biblioteca.");
       setScope(null);
       setEvents([]);
       setEntities([]);
@@ -52,9 +50,7 @@ export function useUniverseTimeline(bookId: string | null, universeId: string | 
     void (async () => {
       try {
         const resolved = await resolveCodexScope(requestedScope);
-        const eff: CodexScopeInput = resolved.universe_id
-          ? { profile_id: resolved.profile_id, universe_id: resolved.universe_id }
-          : { profile_id: resolved.profile_id, book_id: resolved.book_id! };
+        const eff = requestedScope;
         const [evList, entList] = await Promise.all([
           listTimelineEvents(eff),
           listCodexEntities(eff),
@@ -71,20 +67,9 @@ export function useUniverseTimeline(bookId: string | null, universeId: string | 
       }
     })();
     return () => { active = false; };
-  }, [profileLoading, contextsLoading, requestedScope, attempt]);
-
-  const activeContext = useMemo(
-    () => contexts.find((c) => c.id === (scope?.universe_id ?? scope?.book_id)) ?? null,
-    [contexts, scope],
-  );
+  }, [profileLoading, requestedScope, attempt]);
 
   const entityMap = useMemo(() => new Map(entities.map((e) => [e.id, e])), [entities]);
-
-  const chooseContext = (key: string) => {
-    const next = contexts.find((c) => contextKey(c) === key);
-    if (!next || !profile) return;
-    void navigate(codexTimelineHref(contextScope(profile.id, next)));
-  };
 
   const saveEvent = useCallback(async (input: CreateTimelineEventInput) => {
     if (!scope) return;
@@ -114,12 +99,15 @@ export function useUniverseTimeline(bookId: string | null, universeId: string | 
     const next = [...events];
     const [moved] = next.splice(index, 1);
     next.splice(target, 0, moved);
-    setEvents(next);
+    setBusy(true);
+    setError(null);
     try {
       const saved = await reorderTimelineEvents(scope, next.map((e) => e.id));
       setEvents(saved);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível reordenar eventos.");
+    } finally {
+      setBusy(false);
     }
   }, [scope, events]);
 
@@ -137,7 +125,7 @@ export function useUniverseTimeline(bookId: string | null, universeId: string | 
   }, [scope]);
 
   return {
-    scope, archived, contexts, activeContext, chooseContext,
+    scope, archived,
     events, entities, entityMap, isLoading, error, retry: () => setAttempt((n) => n + 1),
     creating, setCreating, editing, setEditing, busy, saveEvent, moveEvent, removeEvent,
   };

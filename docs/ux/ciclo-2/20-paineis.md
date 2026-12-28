@@ -1,4 +1,4 @@
-# Fase 20 · Revisão, histórico e consulta rápida
+# Fase 20 · Capítulos, Revisão e Histórico no editor
 
 [Índice](README.md) · [Acordo de trabalho](coordenacao.md) · [Contratos](contratos.md)
 
@@ -7,31 +7,41 @@
 | Responsável | Antigravity · Rodada 4 e integração na 6 |
 | Branch proposta | `feature/editor-20-panels` |
 | Requisitos | R08, R04, R02, R01 |
-| Depende de | C01, C03, C04 e galeria integrada. Consumir C06, C07 e C08 quando disponíveis |
-| Reserva e pontos de entrada | `EditorWorkspace`, `review/ReviewDrawer`, `versions/VersionDrawer`, `EditorQuickPeekPanel`, `QuickPeek*`, `useQuickPeekCodex` e `useCodexSelection`. Manter a barra A |
+| Depende de | C01, C03 v3, C10 de 13B, C04 e galeria integrada. Consumir C06, C07 e C08 quando disponíveis |
+| Reserva e pontos de entrada | `EditorWorkspace`, `review/ReviewDrawer`, `versions/VersionDrawer`, `EditorQuickPeekPanel`, `QuickPeek*`, `useQuickPeekCodex` e `useCodexSelection`. Incluir EditorSidebar e adaptar a barra A |
 | Impeccable | `shape` → `extract`, `layout`, `adapt`, `harden` → `critique`, `audit`, `polish` |
 
 ## Resultado para o escritor
 
-Abrir qualquer painel e reconhecer imediatamente cabeçalho, ações, lista, fechamento e retorno. Consultar uma informação no meio da escrita e continuar exatamente no trecho selecionado.
+Manter uma ficha aberta à esquerda enquanto navega entre capítulos, revisa uma passagem ou compara versões à direita. Continuar escrevendo no mesmo trecho.
 
 ## Lotes
 
-**20.1 · Comparação e componente comum.** Capturar os três painéis no mesmo capítulo. Extrair um contêiner compartilhado com título, ícone, quantidade contextual, ações, botão fechar, região rolável, aviso de erro e rodapé opcional. Usar a hierarquia aprovada de Revisão e Histórico como referência. Igualar alinhamento, divisórias, densidade, formulários e estados de foco. Reutilizar as decisões da barra A, incluindo o Códice em modo foco.
+**20.1 · Avaliar as entradas.** Comparar a barra atual, o menu Mais, os comandos contextuais e os atalhos com a infraestrutura de [13B](13b-codice-contextual.md). A proposta preferida agrupa as três vistas em abas no cabeçalho direito. Comparar com um seletor compacto no mesmo cabeçalho quando os nomes não couberem. Preservar o lado escolhido para Capítulos nas duas propostas. Validar com títulos longos, zoom e contagens. Documentar o resultado antes de consolidar a composição.
 
-**20.2 · Largura e foco.** Medir a área do editor após menu e lateral de capítulos. Adotar painel único com largura entre 320 e 384 px, limitado à janela. Acoplar quando restar ao menos 560 px para escrever após descontar o painel. Caso contrário sobrepor, tornar inerte a superfície encoberta e oferecer fechamento evidente. Preservar o mesmo nó editável durante redimensionamento. Nunca deixar dois painéis concorrentes ativos.
+| Ação | Comportamento proposto à direita |
+|---|---|
+| Abrir um livro no editor | Mostrar Capítulos por padrão quando houver espaço. Ao recolher, manter comando para reabrir a última vista |
+| Selecionar Capítulos | Recuperar lista, rolagem e capítulo ativo. Preservar criar, excluir, reordenar, teclado e autoscroll |
+| Acionar Revisão pela barra, Mais ou atalho | Abrir o contêiner se recolhido e selecionar Revisão. Mostrar pendências e filtros. “Comentar seleção” abre o formulário ancorado no trecho |
+| Acionar Histórico pela barra, Mais ou atalho | Selecionar Histórico no mesmo espaço. Mostrar versões e permitir criar, comparar e restaurar com confirmação. Comparação ampliada volta à versão escolhida |
+| Alternar abas | Trocar apenas o conteúdo direito. Preservar largura, foco lógico, estado de cada vista e Códice aberto se couber |
+| Voltar a Capítulos ou recolher | Selecionar a aba Capítulos em uma ação. O botão de recolher fecha a lateral inteira e mantém a vista para a reabertura |
 
-**20.3 · Navegação e retorno.** Manter uma única referência de origem para a cadeia de painéis. Escape fecha primeiro diálogo interno, depois detalhe, limpa busca e fecha painel. Sem seleção anterior devolver foco ao disparador ou Mais. Com seleção válida restaurar direção, offsets e trecho visível. Revisão com ação explícita de mostrar trecho usa sua âncora própria. Invalidar memória ao trocar de capítulo ou revisão incompatível. Busca e edição de comentário não disparam atalhos do manuscrito.
+**20.2 · Estrutura compartilhada.** Reutilizar o [C10](contratos.md) de 13B. Cabeçalho estável, controles de vista, ação de recolher e conteúdo rolável próprio. Não abrir gavetas extras de Revisão ou Histórico. No modo de abas, usar tablist, tab e tabpanel com seleção identificada. Setas, Home e End percorrem as abas, Enter ou Espaço ativa e Tab entra no conteúdo. Em largura insuficiente, oferecer seletor com o nome da vista atual e opções completas. Ações do editor e abas comandam o mesmo estado. Repetir o comando externo da vista ativa permite recolher. Selecionar a aba já ativa mantém o conteúdo.
+
+**20.3 · Navegação e retorno.** Escape fecha primeiro o diálogo interno e depois o detalhe. Na consulta esquerda, limpar a busca antes de recolher. À direita, recolher apenas essa lateral quando não houver camada interna ou edição desprotegida. Com seleção válida restaurar direção, offsets e trecho visível. Sem seleção, retornar ao disparador ou seu equivalente visível. “Mostrar trecho” usa a âncora do comentário. Invalidar memória ao trocar de capítulo ou revisão incompatível. Não disparar atalhos de edição enquanto se preenche uma busca ou comentário.
 
 **20.4 · Consulta do mundo.** Todos, filtros por tipo, busca, favoritos, recentes, retrato, identidade, resumo, campos preenchidos, relações, localização no tempo e vínculos com capítulo. Ao selecionar ficha, preservar resultado anterior e permitir voltar à ficha completa com retorno seguro. Separar aparição confirmada de menção sugerida. Revalidar metadados no vínculo para preservar estágio, ato, POV e local. Respeitar arquivo e erros de rede inexistente, arquivo local ausente ou gravação rejeitada.
 
-**20.5 · Revisão e versões.** Preservar seleção, comentários, filtros, ações, versões manuais e automáticas, comparação, recuperação de rascunho e confirmação de restauração. Usar nomes e consequências legíveis. Impedir que troca de painel descarte comentário ou anotação pendente. Na rodada 6, repetir a consulta com progressão, evento e trama reais.
+**20.5 · Revisão e versões.** Preservar seleção, comentários, filtros, ações, versões manuais e automáticas, comparação, recuperação de rascunho e confirmação de restauração. Usar nomes e consequências legíveis. Preservar comentário e anotação de versão por capítulo durante a troca de aba. Se uma troca de capítulo, restauração ou saída ameaçar um rascunho, permitir salvar, descartar explicitamente ou cancelar. Em falha, manter a edição e o capítulo anterior. Após restauração, revalidar seleção e vínculos. Na rodada 6, repetir a consulta com progressão, evento e trama reais.
 
 ## Aceite
 
-- [ ] Mesma geometria dos três painéis nas mesmas condições, inclusive com erro e lista longa. Ações internas não ficam atrás de sobreposição.
+- [ ] A mesma lateral direita hospeda as três vistas sem saltos de largura. Códice permanece à esquerda. Verificar erro, lista longa, redimensionamento e apenas uma sobreposição ativa.
+- [ ] Abrir comentário pela seleção, alternar para Histórico, iniciar uma anotação, consultar Capítulos e voltar às duas edições. Conferir rascunhos e âncoras após cancelar uma troca de capítulo.
 - [ ] Selecionar trecho acentuado repetido no parágrafo 43, alternar painéis, redimensionar e digitar. Apenas a ocorrência correta muda e desfazer funciona.
-- [ ] Repetir por botão direto, Mais e modo foco, contínuo e paginado. Falha de salvar não permite abandonar o rascunho sem aviso.
+- [ ] Repetir por botão direto, Mais e teclado nos modos contínuo e paginado. Em modo foco testar acesso ao Códice e retorno ao arranjo anterior. Falha de salvar não permite abandonar o rascunho sem aviso.
 
 ## Verificação e passagem
 

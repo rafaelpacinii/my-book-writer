@@ -29,6 +29,8 @@ Responder quem conhece quem, onde uma entidade aparece e o que já era verdade n
 
 ## Aceite
 
+- [ ] Consultar relações e estado vigente antes e depois de um evento pelo Códice à esquerda. Distinguir sugestões de vínculos confirmados e respeitar o ponto narrativo do capítulo.
+
 - [ ] Irene e uma homônima geram sugestão ambígua, sem vínculo automático. Alias e aparição manual permanecem distinguíveis.
 - [ ] Alterar uma relação atualiza a inversa, grafo, lista e árvore quando aplicável. Arquivo bloqueia alterações.
 - [ ] Uma mudança introduzida no capítulo 8 não vaza na consulta do capítulo 3. Reordenar capítulos, editar data e restaurar backup atualizam a consulta.

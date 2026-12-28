@@ -4,25 +4,26 @@ import { seedDesktop } from "@/tests/e2e/panelWorkspaceFixtures";
 
 test("catalog restores its search, view and scroll after a dossier and history navigation", async ({ page }) => {
   await seedDesktop(page);
+  await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto("/codex?universeId=world");
   const catalog = page.locator("[data-codex-catalog]");
   const pane = page.getByRole("region", { name: "Catálogo do Códice", exact: true });
   await expect(catalog.getByRole("heading", { name: "Suas fichas (18)", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Visualizar em lista", exact: true }).click();
   await page.getByLabel("Buscar fichas").fill("Aurora");
-  const link = catalog.getByRole("link", { name: "Ver ficha de Personagem de Aurora 14", exact: true });
+  const link = catalog.getByRole("link", { name: "Ver ficha de Personagem de Aurora 9", exact: true });
   await link.scrollIntoViewIfNeeded();
   const position = await pane.evaluate((element) => element.scrollTop);
   expect(position).toBeGreaterThan(0);
   await link.click();
-  await expect(page.getByRole("heading", { level: 1, name: "Personagem de Aurora 14", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Personagem de Aurora 9", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Navegador de fichas", exact: true })).toBeHidden();
   await page.getByRole("link", { name: "Voltar ao Códice", exact: true }).click();
   await expect(catalog).toHaveAttribute("data-view", "list");
   await expect(page.getByLabel("Buscar fichas")).toHaveValue("Aurora");
   await expect.poll(() => pane.evaluate((element) => element.scrollTop)).toBe(position);
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Personagem de Aurora 14", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Personagem de Aurora 9", exact: true })).toBeVisible();
   await page.goForward();
   await expect.poll(() => pane.evaluate((element) => element.scrollTop)).toBe(position);
 });
@@ -63,10 +64,10 @@ for (const theme of ["light", "dark"]) for (const width of [320, 390, 800, 1440,
     if (width === 2560) await page.getByRole("button", { name: "Expandir menu", exact: true }).click();
     await expect(page.getByRole("article")).toHaveCount(18);
     const catalog = page.locator("[data-codex-catalog]");
-    const create = await catalog.getByRole("button", { name: "Nova ficha", exact: true }).boundingBox();
-    const first = await catalog.getByRole("article").first().boundingBox();
-    expect(create?.width).toBeCloseTo(first!.width, 0);
-    expect(create?.height).toBeCloseTo(first!.height, 0);
+    const create = page.getByRole("button", { name: "Nova ficha", exact: true });
+    await expect(create).toBeVisible();
+    await expect(create).toBeEnabled();
+    await expect(catalog.getByRole("button", { name: "Nova ficha", exact: true })).toHaveCount(0);
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
     expect(await page.locator("main").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     if ([390, 1440].includes(width) && testInfo.project.name === "chromium" && process.platform === "linux") {

@@ -55,6 +55,7 @@ fn chapter_plot_links_appearances_writing_goals_and_timeline_work_end_to_end() {
         let scope = CodexScopeInput {
             profile_id: profile.clone(),
             book_id: Some(book_id.clone()),
+            series_id: None,
             universe_id: None,
         };
         let codex = CodexService::new(&pool);
@@ -62,6 +63,7 @@ fn chapter_plot_links_appearances_writing_goals_and_timeline_work_end_to_end() {
             .create_entity(CreateCodexEntityInput {
                 scope: scope.clone(),
                 kind: CodexKind::Character,
+                entity_type_id: None,
                 name: "Frodo".into(),
                 template_id: None,
             })
@@ -71,6 +73,7 @@ fn chapter_plot_links_appearances_writing_goals_and_timeline_work_end_to_end() {
             .create_entity(CreateCodexEntityInput {
                 scope: scope.clone(),
                 kind: CodexKind::Location,
+                entity_type_id: None,
                 name: "Condado".into(),
                 template_id: None,
             })

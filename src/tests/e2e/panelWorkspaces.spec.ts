@@ -47,10 +47,11 @@ test("codex keeps its list, search and scroll while changing sheets and protects
   await expect(discard).toBeVisible();
   await discard.getByRole("button", { name: "Continuar editando" }).click();
   await expect(page.getByLabel("Status", { exact: true })).toHaveValue("Rascunho preservado");
-  await page.getByLabel("Universo ou livro").selectOption("book:free");
+  await page.getByRole("button", { name: "Trocar universo ou livro" }).click();
+  await page.getByRole("dialog", { name: "Selecionar universo ou livro" }).getByRole("button", { name: "Avulso" }).click();
   await expect(discard).toBeVisible();
   await discard.getByRole("button", { name: "Continuar editando" }).click();
-  await expect(page.getByLabel("Universo ou livro")).toHaveValue("universe:world");
+  await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Aurora");
   await page.getByRole("tab", { name: "Lugares" }).click();
   await expect(discard).toBeVisible();
   await discard.getByRole("button", { name: "Continuar editando" }).click();

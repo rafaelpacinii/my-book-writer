@@ -71,6 +71,10 @@ O exemplo a seguir é uma **proposta inicial** para evitar espera circular. A du
 
 Para cada C01–C11, o provedor publica campos e tipos, entradas válidas, sucesso, erro e fixture mínima. O consumidor registra a versão adotada e o teste que a cobre. Em quebra de compatibilidade, manter a versão anterior até migrar consumidores ou fazer uma entrega conjunta. O índice de contratos expressa responsabilidades de produto. As assinaturas finais pertencem ao código tipado.
 
+## Passagem 13B → 20
+
+Antigravity coordena a navegação global, o Códice à esquerda, a transferência de Capítulos para a direita e a adaptação dos comandos de Revisão e Histórico em 13B. Registrar previamente os arquivos compartilhados e alinhar C03 v3 com Codex. Antes de 14, entregar o estado de cada lateral, os comandos de abertura, a preservação de seleção e o teste de retorno. Em 20 consolidar as abas e integrações sobre essa base. Conferir reservas antes de tocar nos adaptadores de arraste e na barra do editor. Registrar diferenças entre a proposta e o resultado aprovado.
+
 ## Donos de recursos compartilhados
 
 | Recurso | Responsável por escrever | Regra de transferência |

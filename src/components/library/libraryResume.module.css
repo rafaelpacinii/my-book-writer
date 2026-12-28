@@ -1,0 +1,8 @@
+.cover {
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.cover :global(.book-object) {
+  width: 100%;
+}

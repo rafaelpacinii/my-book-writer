@@ -1,7 +1,236 @@
+# Fase 13.1 · Códice contextual e experiência de escrita (C03 v3 + coordenação C10)
+
+Data: 27/12/2026. Branch `feature/worldbuilding-13-hub` (preservando todas as alterações locais não commitadas e as 14 migrações já aplicadas).
+
+## Adendo de planejamento · 13B · 27/12/2026
+
+A [fase 13B](docs/ux/ciclo-2/13b-codice-contextual.md) é a evolução chamada 13.1 neste registro. Preservar os artefatos anteriores. O botão abaixo de Biblioteca abre o Códice com deslizamento à esquerda. Capítulos passa à direita. Comparar abas de Capítulos, Revisão e Histórico no mesmo contêiner direito e seletor compacto conforme [C10](docs/ux/ciclo-2/contratos.md) e [fase 20](docs/ux/ciclo-2/20-paineis.md). Atualizar A e B antes da escolha visual. As capturas do Marco 1 não validam a nova posição.
+
+Escopo deste adendo limitado à documentação. Sincronizados índice, coordenação, contratos, fichas 11–22 e manual local Markdown/HTML. Governança 26/26 e `git diff --check` aprovados. No manual HTML, Chromium e Firefox a 800 × 600 e 1440 × 900 confirmaram 18 seções, 15 jornadas, links internos válidos e ausência de transbordamento horizontal da página. Pendente implementar e verificar o aplicativo, incluindo retorno de seleção, comentários e rascunhos nas jornadas J9–J15.
+
+## Objetivo e decisões aprovadas (implementação concluída em navegador/Vitest/Rust-SQLite)
+
+Evoluir o Códice para uma ferramenta contextual permanente durante a organização, o planejamento e a escrita, mantendo a identidade visual editorial, o fluxo offline local-first e a compatibilidade com C03 v2.
+
+- **Direção visual aprovada:** **Opção 3 — Híbrida Recomendada** (Composição A compacta para painel lateral de consulta/lista/busca/criação rápida e faixa de retomada na Biblioteca; Composição B editorial para detalhe da ficha no painel e ambiente expandido em `/codex`).
+- **Adendo de implementação aprovado pelo usuário (precedência sobre a nota 13B acima):** o botão **Códice** (`BookMarked`) vive permanentemente na barra lateral principal (`Início` → `Biblioteca` → `Códice`, acima dos `Livros recentes` recolhíveis), com `aria-disabled="true"` e explicação acessível quando nenhum projeto está aberto, e estado ativo (`data-codex-active`) independente de `aria-current`. O painel abre **à direita**, coexistindo com **Capítulos à esquerda** (`[Menu principal] [Capítulos] [Editor] [Códice]`), compartilhando o lado direito em exclusão mútua com Revisão e Histórico (C10). Eliminados `<ProjectNav>` redundante e o botão duplicado de Códice na barra convencional expandida do editor. Preservados `CodexAction` no modo foco e no menu `Mais` em telas estreitas, atalho configurável `Mod+Shift+K`, ações de seleção (`EditorFloatingToolbar`), expansão para `/codex` e todas as rotas existentes.
+- **Não antecipado:** `Relações` (Fase 16) e `Cronologia` (Fase 17) não aparecem antes da implementação funcional.
+- **Escopo implementado:**
+  - Lote 1 (C03 v3 + dados): migração aditiva `src-tauri/migrations/20261227010000_codex_context_and_resume.sql` (`codex_entity_work_links`, `codex_entity_views` separado de `updated_at`, `book_writing_resume`, `codex_panel_preferences`, triggers de isolamento e índices agrupados; 14 migrações anteriores intactas, checksum de `20261226020000` preservado), 12 comandos Tauri registrados em `src-tauri/src/lib.rs`, `src-tauri/src/{domain,repositories,services,commands}/codex/{context,resume}.rs`, `src/types/codexContext.ts`, `src/lib/api/codexContext.ts`, `src/lib/codex/{storage,browserContext}.ts`, `src/lib/data/codexResources.ts` e `src/utils/codexContextualSearch.ts`.
+  - Etapas 1–4 (UI + Adendo): `src/utils/activeProject.ts`, `src/hooks/{useCodexPanel,useCodexPanelStore,useCodexPanelSheet,useQuickCreateCodex,useCodexOverlayMode,useChapterVisit,useWritingResume}.ts` (sem IPC duplicado em rotas expandidas `/codex/*`), `src/components/shared/{CodexPanelProvider,SidebarCodexButton,SidebarNav,AppShell}.tsx`, `src/components/codex/panel/*`, integração em `EditorWorkspace.tsx`, `EditorFloatingToolbar.tsx`, `useMainEditorState.ts` e `Main.tsx`, `src/components/library/{LibraryResumeStrip,LibraryCreateHeaderButton,libraryResume.module.css}`, `ContinueCard.tsx`, e ambiente expandido (`CodexExpandedTopBar`, `CodexSectionNav`, `CodexWorkspace`, `CodexHeader`, `CodexOverview`, `CodexOverviewLists`).
+  - Correções finais de testes: `codexDossierLayout.spec.ts:100` (disparo da falha simulada somente após `Aparições no manuscrito` montar), `uiMock.ts` (comandos IPC da fase 13.1), `codex.spec.ts`, `codexSheet.spec.ts`, `worldHub.spec.ts`, `libraryRecentBooks.spec.ts` e 2 baselines de `panelWorkspaces.spec.ts` inspecionados visualmente antes da atualização (`library-catalog-light.png` e `library-catalog-dark.png`).
+- **Verificações executadas:**
+  - `python3 scripts/ai_checks.py verify --scope all && git diff --check`: **aprovado (exit 0)** — governança 26/26 (`0.2.0-beta.1`), `tsc --noEmit`, `eslint src --max-warnings=0`, Vitest **31/31 arquivos · 130/130 testes**, `check:ui` (`.tsx <= 70` linhas), `vite build` (**707 ms**, aviso de chunk > 500 kB mantido), `cargo fmt --check`, `cargo check --locked`, `cargo test --locked --lib` **96 aprovados, 0 falhas, 4 ignorados**.
+  - Migrações: `git status --short src-tauri/migrations` confirmou **zero** alterações nas 14 migrações anteriores.
+  - Playwright (Chromium + Firefox, dados sintéticos): **242/242 aprovados** nas 15 suítes verificadas (`contextualCodex`, `editorCodexReturn`, `uiSidebar`, `codex`, `codexSheet`, `codexDossierLayout`, `codexCatalog`, `codexTimelineLayout`, `worldHub`, `libraryRecentBooks`, `liveReorder`, `panelWorkspaces`, `review`, `versionHistory`, `editorChrome`). Primeira passada: 238/242; revalidação de `codexDossierLayout` e `libraryRecentBooks` após correção: **38/38**.
+  - Evidências visuais (gitignored): `docs/testes/fase-13-1/galeria.html` (**72 capturas**, 0 erros) e `docs/testes/fase-13-1/aplicacao.html` (**40 capturas** pós-polimento de `LibraryResumeStrip` e `.avatarCompact`, 0 erros).
+- **Estado / pendências:** homologação desktop nativa pendente (`npm run tauri dev` / WebKitGTK e Windows/WebView2 com banco sintético novo, migrado e reinicialização). `src/components/shared/ProjectNav.tsx` permanece untracked sem uso após remoção das abas redundantes. Nenhum commit, push ou PR executado.
+
+---
+
+# Ciclo de UX 2 · Fase 13 · Central de mundo e enciclopédia (C03)
+
+Data: 26/12/2026. Branch `feature/worldbuilding-13-hub` criada na raiz principal
+a partir de `develop` (`b58e0db306dec0de4a7b50ca115092e43d656c34`, após merge do
+PR #142).
+
+## Revisão atual · C03 v2 · 27/12/2026
+
+Objetivo. Abrir o Códice do projeto a partir da Biblioteca, retomar o manuscrito no mesmo livro e preservar os acervos ao alterar vínculos.
+
+- A Biblioteca tem prateleira de recentes, busca no acervo e acesso aos Códices arquivados. O Códice abre na Visão geral do projeto com a coleção efetiva identificada no cabeçalho. A Consulta rápida leva ao Códice completo e **Retomar capítulo** devolve à posição registrada na sessão.
+- Impeccable orientou a pesquisa e a comparação de duas composições. O usuário aprovou A para Biblioteca, Visão geral e Enciclopédia e B para Linha do tempo e Modelos. A aplicação foi inspecionada em claro e escuro, em 800 × 600 e 1440 × 900. Retirados o mapa, WebGL e a preferência de qualidade do seletor. Mantido o menu compacto para troca de contexto dentro do Códice.
+- C03 v2 admite exatamente um livro, série ou universo no IPC, com perfil obrigatório. O URL mantém o projeto de entrada. O banco resolve o acervo efetivo e reúne fichas e eventos na mesma transação do novo vínculo. A confirmação apresenta o impacto quando há conteúdo. As fichas homônimas continuam distintas e o material compartilhado fica no acervo anterior após a desvinculação.
+- A migração `20261226020000_codex_series_scopes.sql` preserva IDs, proveniência disponível, referências de capítulos e ordem interna por volume. A restauração de backup legado foi testada com SQLite em staging. Dados já promovidos por versões anteriores podem não trazer proveniência por volume.
+- Escopo de revisão em `src/components/{library,codex,books}`, `src/hooks`, `src/lib/{api,codex,worldbuilding,data}`, `src-tauri/src/{domain,repositories,services}` e testes. Sem dependência nova. Os contratos e a decisão arquitetural estão documentados em `docs/ux/ciclo-2/contratos.md`, `docs/codex-data.md` e ADR 0003.
+- Execução inicial de `python3 scripts/ai_checks.py verify --scope all` passou em governança, TypeScript, ESLint, 122 testes Vitest, check:ui, build, fmt, cargo check e 90 testes Rust, com 4 ignorados. A prova de restauração legada, isolamento, cancelamento e mudança de vínculo usa somente dados sintéticos.
+- Bateria final estática, Chromium e Firefox, com dados sintéticos. 174 casos passaram, incluindo Biblioteca, Códice, arraste C01/C02, editor, cancelamento por Escape no impacto e retorno ao capítulo. Duas referências da Biblioteca foram revistas no tema claro e escuro antes de atualizar. Capturas em `/tmp/mbw13v2/galeria.html`.
+- Próxima ação. Homologar WebView2 com banco isolado e preparar integração à `develop` após autorização Git. O build manteve o aviso de tamanho de chunk. Consultar o [contrato C03](docs/ux/ciclo-2/contratos.md) antes de consumir o novo escopo nas fases seguintes.
+
+### Abertura do Tauri em desenvolvimento
+
+O log local apontou que SQLx recusava a migração `20261226020000` depois de uma edição em um arquivo já aplicado. Restaurado o SQL com checksum igual ao registrado. A comparação de metadados em modo somente leitura confirmou os 14 checksums do banco instalado. O build do Tauri agora acompanha mudanças no diretório de migrações e há teste de regressão para o checksum publicado. Nenhuma alteração foi feita diretamente no banco do usuário.
+
+`python3 scripts/ai_checks.py verify --scope native` passou em formatação, compilação e 91 testes Rust, com 4 ignorados.
+
+## Histórico · Seletor espacial substituído pelo C03 v2 · 26/12/2026
+
+Objetivo e aceite. Explorar o mapa A, aproximar o mundo B e entrar no
+Estúdio por mouse ou teclado. Buscar por títulos vinculados mantendo o
+escopo C03. Permitir desligar o 3D e preservar a câmera ao retornar.
+
+- Decisão registrada em [design frontend](docs/frontend-design.md). O mapa
+  substitui o carrossel descrito no registro inicial abaixo. Sem nova
+  dependência, rota, migração ou alteração no IPC nesta revisão.
+- Escopo em `src/components/codex/worlds/`, `useMapCamera`,
+  `useCodexWorldsDirectory`, `useCodexWorldPreview`, `useGlobe3D`,
+  `useBook3DRotation`, `useSpaceBackdrop`, `codexMap.ts`, `spaceShader.ts`,
+  `CodexWorkspace`, preferências de qualidade e testes.
+- Impeccable. Comparação das composições com dados sintéticos em 800 × 600
+  e 1440 × 900, temas claro e escuro. Revisão visual do mapa, foco e capa
+  identificou sobreposição em janela baixa e fundo de hover sobre o planeta.
+  Ajustados ângulos das órbitas, realce e densidade estelar. Capturas locais
+  temporárias em `/tmp/mbw13-estudos/new-*.png`.
+- Chromium com WebGL por software em 1440 × 900. Na amostra inicial houve
+  18 desenhos de fundo e 18 do globo em 2,2 s de repouso. Na revisão houve
+  zero chamadas WebGL no mesmo intervalo. O arraste de oito passos produziu
+  oito desenhos em movimento normal e reduzido e manteve a rota.
+- Verificação local com dados sintéticos em 26/12. Frontend passou com
+  TypeScript, lint, 128 testes, check:ui, build (aviso de chunk JS acima
+  de 500 kB) e teste do auxiliar WebDriver. Rust passou em fmt, check e
+  88 testes de biblioteca, com 4 ignorados. Governança e diff verificados
+  separadamente. Em Chromium e Firefox, 70 casos passaram em worldHub,
+  codex, codexCatalog, panelWorkspaces e adaptiveCatalog. Após o ajuste
+  de retorno da câmera, worldHub passou novamente em 16 casos, incluindo
+  axe nos dois temas. Os totais das baterias se sobrepõem.
+- Pendências. Medir GPU, consumo e estabilidade no Windows/WebView2 com
+  acervo sintético grande. O ensaio de navegador não valida persistência
+  desktop. Nenhum commit, push ou PR nesta revisão.
+
+## Entregas implementadas (C03 v1)
+
+- **Migração SQLite e Rust:**
+  - `src-tauri/migrations/20261226010000_create_codex_types_and_favorites.sql`
+    (`codex_entity_types` + colunas `entity_type_id` e `is_favorite` em
+    `codex_entities` + índices).
+  - 11 tipos iniciais de sistema criados de forma idempotente por perfil
+    (`character`, `location`, `organization`, `species`, `culture`, `religion`,
+    `language`, `object`, `magic_system`, `technology`, `lore`), protegidos
+    contra exclusão.
+  - 5 comandos Tauri novos (`list_codex_entity_types`,
+    `create_codex_entity_type`, `update_codex_entity_type`,
+    `delete_codex_entity_type`, `toggle_codex_entity_favorite`), bloqueio de
+    remoção de tipo em uso sem remapeamento transacional e bloqueio de favorito
+    em escopos arquivados.
+- **Frontend, IPC e espelho browser:**
+  - Contratos/APIs tipados (`src/types/codex.ts`, `src/lib/api/codex.ts`,
+    `src/lib/codex/types.ts`, `src/lib/codex/browser.ts`,
+    `src/lib/codex/storage.ts`, `src/lib/data/codexResources.ts`).
+  - Hooks e utilitários (`useCodexHub`, `useCodexCreate`, `useCodexTabs`,
+    `useCodexEntityTypes`, `useCodexOverviewData`, `useCodexTypeForm`,
+    `codexHub.ts`).
+  - Navegação local (`Enciclopédia`, `Visão geral`, `Linha do tempo`,
+    `Modelos e tipos`), aba padrão **`Todos`** com agregação de tipos legados e
+    personalizados, busca normalizada sem acentos, filtro de favoritos e estado,
+    persistência de preferências por contexto em `sessionStorage`, criação de
+    universo vazio pela Visão geral, CRUD de tipos personalizados com
+    remapeamento obrigatório ao excluir e retorno da ficha preservando `Todos` e
+    posição.
+  - Correção de teclado nas abas (`useCodexTabs.ts` + `CodexTypeTabs.tsx`):
+    leitura de `data-kind` em vez do vetor fixo de 3 tipos, suportando `Todos` e
+    tipos personalizados, com setas verticais e horizontais.
+- **Reestruturação como Estúdio de Mundo (desacoplado da Biblioteca):**
+  - Casca dedicada em `codexStudio.module.css` (sem depender de
+    `panelWorkspace.module.css`), preservando a identidade editorial de
+    `DESIGN.md` e a moldura global (48 px TitleBar, 48/216 px Sidebar).
+  - Novo trilho lateral próprio (`CodexStudioRail.tsx`, `248px` em desktop,
+    recolhível em `@container codex-studio (max-width: 860px)`): seletor de
+    Universo/Livro, navegação vertical de seções (`Estúdio`) e lista vertical de
+    tipos com contagens exibida **somente** na vista `Enciclopédia`.
+  - Cabeçalho contextual (`CodexHeader.tsx`) com título da seção e ação primária
+    **`+ Nova ficha`** fixa na `Enciclopédia`.
+  - Barra horizontal (`CodexEncyclopediaToolbar.tsx`) com busca inline sempre
+    acessível, `Favoritos`, `Filtrar por status`, `Limpar` exibido apenas com
+    filtro ativo e alternador Grade/Lista.
+  - Novos cartões editoriais compactos (`CodexCatalogCard.tsx` +
+    `codexCatalog.module.css`): sem cartão tracejado gigante `"Nova ficha"` e
+    sem banner 4:3 vazio de monograma; chip de tipo único, estrela no canto,
+    miniatura lateral `56×68` apenas quando houver retrato e modo lista em faixa
+    única de alta densidade (`40×40`).
+  - Rótulos de família traduzidos para português em `CodexTypeCard.tsx`
+    (`Personagem`, `Lugar`, `Conceito` via `codexLabels`).
+  - **Linha do tempo integrada ao Estúdio de Mundo:** `/codex/timeline` movida
+    para dentro de `<CodexLayout>` (`AppRoutes.tsx` e `AppShell.tsx`
+    `isStudio`), compartilhando exatamente o mesmo `CodexStudioRail`, seletor
+    de contexto, `CodexHeader` e enquadramento edge-to-edge de `Enciclopédia`,
+    `Visão geral` e `Modelos e tipos`. `TimelineToolbar.tsx` removido e
+    `timeline/Main.tsx` simplificado com botão **`+ Novo evento`** alinhado à
+    direita (oculto em universos arquivados).
+  - **Histórico do seletor anterior à revisão A + B (Observatório + Globo 3D
+    Procedural) em `/codex`, breadcrumbs `Códice > Estúdio` e seletor
+    pesquisável:**
+    - `/codex` sem `universeId`/`bookId` abre `CodexWorldsDirectory.tsx` **sem
+      menu lateral interno do Códice** (menu global intacto), mantendo todos os
+      deep links (`/codex?universeId=...`, `/codex/sheet?...`,
+      `/codex/timeline?...`, `/codex?view=overview`) intactos.
+    - **Topo centralizado** (`CodexWorldsTopBar.tsx`): `Códice`, `+ Novo
+      universo`, barra de pesquisa em pílula centralizada e filtros abaixo
+      (`Todos` / `Universos` / `Avulsos` + `Arquivados`).
+    - **Fundo espacial WebGL procedural e transições de entrada (`640ms`)**
+      (`spaceShader.ts` + `useSpaceBackdrop.ts` +
+      `WorldAtmosphereBackdrop.tsx`, sem dependências externas, fallback Canvas
+      2D e pausa em `prefers-reduced-motion: reduce`): plano galáctico inclinado
+      com nebulosa FBM de 4 oitavas com *domain warping*, faixas de poeira,
+      campo estelar em 4 camadas de paralaxe (incluindo estrelas de difração em
+      4 pontas), tingimento determinístico por `globeSeedForWorld(id)` no tema
+      escuro e nebulosa em aquarela com pontos celestes no tema claro. Durante a
+      abertura (`data-entering="true"`), o espaço aplica zoom/warp radial.
+    - **Palco central** (`CodexWorldStage.tsx` + `CodexWorldStageActions.tsx` +
+      `CodexWorldStageDetails.tsx` + `useCodexWorldPreview.ts`): botões
+      `Anterior`/`Próximo` flanqueando o **Globo 3D procedural WebGL**
+      (`WorldGlobe3D.tsx` + `useGlobe3D.ts` + `globeShader.ts`, `300×300`, 5
+      paletas determinísticas por `id`, arrastável com inércia, fallback Canvas
+      2D) para **Universos**, ou **livro 3D interativo em capa dura**
+      (`WorldBook3D.tsx` + `useBook3DRotation.ts`, 6 faces CSS 3D `176×264×32`
+      com capa articulada `bookFrontHinge`, folha de rosto interna
+      `bookInnerPage`, guarda creme `bookFaceFrontInner`, lombada com título
+      vertical, contracapa emoldurada, páginas empilhadas, sombra suave, balanço
+      contínuo entre lombada e páginas e arraste 360° com inércia) para
+      **Livros avulsos**. Ao acionar qualquer link do palco ou duplo clique no
+      dock (com `prefers-reduced-motion: no-preference`), o universo executa
+      mergulho no planeta com rotação acelerada e warp espacial; o livro
+      alinha-se de frente, abre a capa pela lombada (`-158deg`) e faz zoom na
+      folha de rosto interna com véu radial suave (`::after`, `640ms`).
+    - **Dock centralizado abaixo** (`CodexWorldsDock.tsx`): cartões com
+      mini-esfera sombreada na paleta real de cada universo (ou ícone de livro);
+      clique seleciona no palco, duplo clique abre o Estúdio.
+    - **Breadcrumbs na TitleBar** (`useTitleBarCrumbs.ts`): `/codex` →
+      `Códice`; `/codex?universeId|bookId|view=...` → `Códice > Estúdio`;
+      `/codex/timeline` → `Códice > Estúdio > Linha do tempo`.
+    - **Seletor pesquisável (`CodexContextSwitcher.tsx` +
+      `CodexContextPopover.tsx`):** substitui o `<select>` nativo no trilho do
+      Estúdio e na navegação lateral da Ficha por popover pesquisável agrupado
+      (`Universos` / `Livros avulsos`), com rolagem própria, `Escape`/clique
+      fora e atalho **`Todos os mundos`** protegido contra descarte de rascunho.
+
+## Verificações executadas
+
+- `python3 scripts/ai_checks.py verify --scope native`: aprovado (**88 passed,
+  0 failed, 4 ignored** — código Rust/SQLite inalterado após a reestruturação
+  visual).
+- `python3 scripts/ai_checks.py verify --scope frontend`: aprovado (`tsc`,
+  `eslint --max-warnings=0`, **127/127** Vitest em 31 arquivos incluindo
+  `globeShader.test.ts` e `spaceShader.test.ts`, `check:ui` com todos os
+  `.tsx <= 70` linhas, `vite build`, **4/4** webdriver).
+- `impeccable detect --json --changed`: **0 erros** (advisories apenas de
+  `border-radius` fora do token único `8px` e tons atmosféricos).
+- Playwright (`dist-e2e`, porta `32571`, Chromium + Firefox):
+  - Matriz pré-livro-3D (`worldHub`, `codex`, `codexCatalog`,
+    `adaptiveCatalog`, `panelWorkspaces`, `codexTimelineLayout`,
+    `historyNavigation`, `titlebar`, `interactionCoverage`, `uiVisual`):
+    **160/162 aprovados** na primeira passagem (4 ignorados, apenas `aria-label`
+    `"Caminho contextual"` em `worldHub.spec.ts:7`).
+  - Matriz pós-espaço-WebGL e animações de entrada (`worldHub`, `codex`,
+    `titlebar`, `interactionCoverage`): **136/136 aprovados** em Chromium e
+    Firefox. **Zero baselines de imagem alterados.**
+- Inspeção visual em `docs/testes/fase-13-central/` (gitignored): capturas
+  WebGL (`hasWebGL: true`, `0` erros de console) inspecionadas em repouso
+  (`studio-worlds-space-universe-dark/light.png`,
+  `studio-worlds-space-book-dark/light.png`) e meio de transição (`~300ms`:
+  `studio-worlds-enter-universe.png` e `studio-worlds-enter-book.png`),
+  confirmando nebulosa volumétrica, difração estelar, abertura da capa sem
+  z-fighting e mergulho no planeta.
+- **Pendente:** validação nativa no desktop Windows/WebView2 e commit/PR/merge
+  (aguardando autorização explícita do usuário).
+
+---
+
 # Auditoria e correção · Movimento C01 v1.1 + Drag and Drop com `@dnd-kit/react`
 
-Data: 25/12/2026. Branch `fix/ux-11-12-motion-dndkit` criada na raiz principal
-a partir de `develop` (`d3c138f`) para validação direta em `npm run tauri dev`.
+Data: 25/12/2026. Integrado em `develop` via **PR #142**
+(`b58e0db306dec0de4a7b50ca115092e43d656c34`). Branch
+`fix/ux-11-12-motion-dndkit` criada na raiz principal a partir de `develop`
+(`d3c138f`) para validação direta em `npm run tauri dev`.
 
 ## Achados da auditoria
 

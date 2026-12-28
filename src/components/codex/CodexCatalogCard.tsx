@@ -1,31 +1,58 @@
 import { Link } from "react-router";
-import { ArrowUpRight, MapPin, Sparkles, UserRound } from "lucide-react";
+import { Star } from "lucide-react";
 import { CodexImageView } from "@/components/codex/CodexImageView";
+import { CodexTypeIcon } from "@/components/codex/CodexTypeIcon";
+import { resolveEntityType } from "@/lib/codex/types";
 import { codexLabels, codexSheetHref } from "@/utils/codexHub";
-import type { CodexEntity, CodexScopeInput } from "@/types/codex";
+import type { CodexEntity, CodexEntityType, CodexScopeInput } from "@/types/codex";
 import styles from "@/components/codex/codexCatalog.module.css";
 
-const icons = { character: UserRound, location: MapPin, lore: Sparkles };
+interface Props {
+  entity: CodexEntity;
+  scope: CodexScopeInput;
+  types?: CodexEntityType[];
+  origin?: string;
+  archived?: boolean;
+  onToggleFavorite?: (entity: CodexEntity) => void;
+}
 
-export function CodexCatalogCard({ entity, scope }: { entity: CodexEntity; scope: CodexScopeInput }) {
-  const Icon = icons[entity.kind];
+export function CodexCatalogCard({ entity, scope, origin, types = [], archived = false, onToggleFavorite }: Props) {
+  const resolved = resolveEntityType(entity, types);
+  const typeLabel = resolved?.name ?? codexLabels[entity.kind].singular;
+  const subtitle = (entity.role || entity.archetype || "").trim();
+
   return (
-    <article data-codex-id={entity.id} className={styles.card}>
+    <article data-codex-id={entity.id} data-motion="card" className={styles.card}>
+      {onToggleFavorite && !archived && (
+        <button type="button" data-motion="icon" aria-pressed={Boolean(entity.is_favorite)}
+          aria-label={entity.is_favorite ? `Remover ${entity.name} dos favoritos` : `Favoritar ${entity.name}`}
+          onClick={() => onToggleFavorite(entity)}
+          className={`${styles.favorite} ${entity.is_favorite ? "text-warning" : "text-muted"}`}>
+          <Star size={14} aria-hidden="true" fill={entity.is_favorite ? "currentColor" : "none"} />
+        </button>
+      )}
       <Link to={codexSheetHref(scope, entity.id, entity.kind)} aria-label={`Ver ficha de ${entity.name}`}
         className={styles.cardLink}>
-        <div className={styles.artwork} data-kind={entity.kind} data-image={Boolean(entity.primary_image_id)}>
-          {entity.primary_image_id ? <CodexImageView scope={scope} entity={entity.id} image={entity.primary_image_id}
-            alt={`Imagem principal de ${entity.name}`} /> : <>
-            <Icon size={28} strokeWidth={1.25} aria-hidden="true" />
-            <span className={styles.monogram} aria-hidden="true">{entity.name.trim().slice(0, 1)}</span>
-            <span className={styles.type}>{codexLabels[entity.kind].singular}</span>
-          </>}
+        <div className={styles.metaRow}>
+          <span className={styles.typeChip}>
+            <CodexTypeIcon name={resolved?.icon} size={13} strokeWidth={1.75} />
+            <span>{typeLabel}</span>
+          </span>
         </div>
-        <div className={styles.description}>
-          <div className={styles.cardTitle}><h2>{entity.name}</h2><ArrowUpRight size={16} aria-hidden="true" /></div>
-          <p className={styles.role}>{entity.role || entity.archetype || codexLabels[entity.kind].singular}</p>
-          <p className={styles.summary}>{entity.summary || "Uma história a desenvolver."}</p>
-          {entity.status && <span className={styles.status}>{entity.status}</span>}
+        <div className={styles.body}>
+          {entity.primary_image_id && (
+            <div className={styles.portrait}>
+              <CodexImageView scope={scope} entity={entity.id} image={entity.primary_image_id}
+                alt={`Imagem principal de ${entity.name}`} />
+            </div>
+          )}
+          <div className={styles.text}>
+            <h2 className={styles.title}>{entity.name}</h2>
+            {subtitle && <p className={styles.role}>{subtitle}</p>}
+            {entity.summary && <p className={styles.summary}>{entity.summary}</p>}
+            {origin && <p className="truncate text-xs text-muted">Origem · {origin}</p>}
+            {entity.status && <span className={styles.status}>{entity.status}</span>}
+          </div>
         </div>
       </Link>
     </article>

@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useLayoutEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useQuickPeekCodex } from "@/hooks/useQuickPeekCodex";
@@ -39,6 +40,8 @@ export function EditorQuickPeekPanel({ bookId, chapterId, profileId, onClose }: 
           <X size={16} aria-hidden="true" />
         </button>
       </div>
+      <Link className="px-4 pt-2 text-xs font-semibold text-primary hover:underline"
+        to={"/codex?bookId=" + encodeURIComponent(bookId) + "&view=overview"}>Abrir Códice completo</Link>
       {qp.error && (
         <p role="alert" className="px-4 py-2 text-sm text-danger">
           {qp.error}{" "}

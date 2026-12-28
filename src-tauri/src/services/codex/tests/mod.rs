@@ -1,9 +1,11 @@
+mod context;
 mod documents;
 mod entities;
 mod gallery;
 mod migration;
 mod scopes;
 mod structure;
+mod types;
 
 use crate::domain::codex::*;
 use crate::services::book_service::BookService;
@@ -26,6 +28,7 @@ impl Fixture {
         CodexScopeInput {
             profile_id: self.profile.clone(),
             book_id: Some(self.book.clone()),
+            series_id: None,
             universe_id: None,
         }
     }
@@ -33,6 +36,7 @@ impl Fixture {
         CodexScopeInput {
             profile_id: self.profile.clone(),
             book_id: None,
+            series_id: None,
             universe_id: Some(self.universe.clone()),
         }
     }
@@ -41,6 +45,7 @@ impl Fixture {
             .create_entity(CreateCodexEntityInput {
                 scope: self.scope(),
                 kind,
+                entity_type_id: None,
                 name: name.into(),
                 template_id: None,
             })

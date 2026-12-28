@@ -59,7 +59,7 @@ test("identity, multiple images, captions, primary selection and removal persist
   await openGallery(page);
   await expect(gallery(page).getByRole("img", { name: "Retrato atual" })).toBeVisible();
   const crumbs = page.getByRole("navigation", { name: "Caminho contextual" });
-  await expect(crumbs).toContainText("CódiceAuroraAyla de Aurora");
+  await expect(crumbs).toContainText("BibliotecaAuroraCódiceAyla de Aurora");
   await page.getByRole("link", { name: "Voltar ao Códice" }).click();
   await expect(page.getByRole("img", { name: "Imagem principal de Ayla de Aurora" })).toBeVisible();
   await page.getByRole("link", { name: "Ver ficha de Ayla de Aurora" }).click();

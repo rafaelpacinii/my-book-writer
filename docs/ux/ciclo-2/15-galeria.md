@@ -27,6 +27,8 @@ Reconhecer imagens rapidamente, consultar detalhes em tamanho natural e ordenar 
 
 ## Aceite
 
+- [ ] Conferir retrato, ausência de imagem e ampliação na consulta esquerda e na ficha expandida. Carregar miniaturas na lista e preservar posição no retorno.
+
 - [ ] Proporções extremas, orientações misturadas, ativo ausente e 65º arquivo testados. Sem lista vazia reservando área de imagem.
 - [ ] Reordenar, trocar principal, reabrir, recuperar de falha e apagar seleção mantêm contagens e imagem coerentes.
 - [ ] A miniatura do resumo, catálogo e consulta rápida acompanha a principal. Medir carregamento de originais e memória ao abrir e fechar 64 imagens.

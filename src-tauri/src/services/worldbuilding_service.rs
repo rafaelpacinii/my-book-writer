@@ -301,6 +301,16 @@ impl<'a> WorldbuildingService<'a> {
                 "Este contexto está arquivado e não permite reordenar eventos.".into(),
             ));
         }
+        let current = Repo::list_timeline_events_in(&mut tx, &scope).await?;
+        let ids: std::collections::HashSet<_> = ordered_ids.iter().collect();
+        if ids.len() != ordered_ids.len()
+            || ids.len() != current.len()
+            || current.iter().any(|event| !ids.contains(&event.id))
+        {
+            return Err(AppError::Validation(
+                "A lista de eventos mudou. Atualize antes de reordenar.".into(),
+            ));
+        }
         Repo::reorder_timeline_events_in(&mut tx, &scope, &ordered_ids).await?;
         let list = Repo::list_timeline_events_in(&mut tx, &scope).await?;
         tx.commit().await?;
