@@ -10,6 +10,7 @@ import { useSaveBeforeNavigation } from "@/hooks/useSaveBeforeNavigation";
 
 interface Props {
   bookId: string | null;
+  seriesId: string | null;
   universeId: string | null;
   entityId: string;
   fieldId: string;

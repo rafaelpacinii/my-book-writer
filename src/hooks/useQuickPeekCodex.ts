@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getCodexSheet, listCodexEntities, resolveCodexScope } from "@/lib/api/codex";
+import { getCodexSheet, listCodexEntities } from "@/lib/api/codex";
 import { listBookPlotMetadata, updateChapterPlotMetadata } from "@/lib/api/worldbuilding";
 import { filterCodex } from "@/utils/codexHub";
 import type { CodexEntity, CodexKind, CodexScopeInput, CodexSheet } from "@/types/codex";
@@ -27,10 +27,7 @@ export function useQuickPeekCodex(bookId: string, chapterId: string, profileId?:
       setLoading(true);
       setError(null);
       try {
-        const resolved = await resolveCodexScope({ profile_id: profileId, book_id: bookId });
-        const eff: CodexScopeInput = resolved.universe_id
-          ? { profile_id: resolved.profile_id, universe_id: resolved.universe_id }
-          : { profile_id: resolved.profile_id, book_id: resolved.book_id! };
+        const eff: CodexScopeInput = { profile_id: profileId, book_id: bookId };
         const [list, metas] = await Promise.all([
           listCodexEntities(eff),
           listBookPlotMetadata(bookId),

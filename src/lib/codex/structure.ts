@@ -6,7 +6,7 @@ import { uuidV7 } from "@/utils/uuidV7";
 
 export function findEntity(store: CodexStore, scope: CodexScope, id: string): CodexEntity {
   return store.entities.find((item) => item.id === id && item.profile_id === scope.profile_id && item.book_id === scope.book_id
-    && item.universe_id === scope.universe_id && !item.deleted_at) ?? missing("Ficha não encontrada neste Códice");
+    && item.universe_id === scope.universe_id && (item.series_id ?? null) === (scope.series_id ?? null) && !item.deleted_at) ?? missing("Ficha não encontrada neste Códice");
 }
 export function sheet(store: CodexStore, scope: CodexScope, id: string): CodexSheet {
   const entity = findEntity(store, scope, id);

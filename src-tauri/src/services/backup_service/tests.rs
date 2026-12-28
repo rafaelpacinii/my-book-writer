@@ -455,3 +455,169 @@ fn rewrite_package_filtered(source: &Path, target: &Path, keep: impl Fn(&str) ->
     writer.finish().unwrap();
     assert!(MANIFEST_ENTRY != DATABASE_ENTRY);
 }
+
+#[test]
+fn restore_pre_series_codex_preserves_origin_and_event_ids() {
+    run(async {
+        let (dir, pool) = live().await;
+        let source_dir = tempdir().unwrap();
+        let source = source_dir.path().join("volumes.sqlite");
+        let old = open_pool(&source).await;
+        let mut migrator = sqlx::migrate!("./migrations");
+        migrator.migrations = Cow::Owned(
+            migrator
+                .iter()
+                .filter(|migration| migration.version < 20261226020000)
+                .cloned()
+                .collect(),
+        );
+        migrator.run(&old).await.unwrap();
+        add_book(&old, "volume", "Primeiro").await;
+        sqlx::query(
+            "INSERT INTO book_series(id, profile_id, name, position, created_at, updated_at)
+            VALUES ('saga', ?, 'Saga', 0, datetime('now'), datetime('now'))",
+        )
+        .bind(PROFILE)
+        .execute(&old)
+        .await
+        .unwrap();
+        sqlx::query("UPDATE books SET series_id='saga', series_volume=1 WHERE id='volume'")
+            .execute(&old)
+            .await
+            .unwrap();
+        sqlx::query("INSERT INTO codex_entities(id, profile_id, book_id, kind, name, position, created_at, updated_at)
+            VALUES ('hero', ?, 'volume', 'character', 'Maria', 0, datetime('now'), datetime('now'))")
+            .bind(PROFILE).execute(&old).await.unwrap();
+        sqlx::query("INSERT INTO timeline_events(id, profile_id, book_id, title, event_order, created_at, updated_at)
+            VALUES ('arrival', ?, 'volume', 'Chegada', 0, datetime('now'), datetime('now'))")
+            .bind(PROFILE).execute(&old).await.unwrap();
+        sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
+            .execute(&old)
+            .await
+            .unwrap();
+        old.close().await;
+        BackupService::new(&pool, dir.path())
+            .import_from(&source)
+            .await
+            .unwrap();
+        let count: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM codex_entities e JOIN timeline_events t
+            ON t.series_id=e.series_id AND t.origin_book_id=e.origin_book_id WHERE e.id='hero'
+            AND t.id='arrival' AND e.origin_book_id='volume' AND e.series_id='saga'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(count, 1);
+        assert!(sqlx::query("PRAGMA foreign_key_check")
+            .fetch_all(&pool)
+            .await
+            .unwrap()
+            .is_empty());
+    });
+}
+
+#[test]
+fn round_trip_preserves_codex_context_and_resume_tables() {
+    run(async {
+        let (dir, pool) = live().await;
+        add_book(&pool, "book-ctx", "Livro Contextual").await;
+        sqlx::query(
+            "INSERT INTO chapters (id, book_id, title, position, content_json, created_at, updated_at)
+             VALUES ('ch-ctx', 'book-ctx', 'Cap 1', 0, '{\"type\":\"doc\",\"blocks\":[]}', datetime('now'), datetime('now'))",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO codex_entities (id, profile_id, book_id, kind, name, position, created_at, updated_at)
+             VALUES ('ent-ctx', ?1, 'book-ctx', 'character', 'Helena', 0, datetime('now'), datetime('now'))",
+        )
+        .bind(PROFILE)
+        .execute(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO codex_entity_work_links (id, profile_id, entity_id, book_id, series_id, created_at)
+             VALUES ('wl-1', ?1, 'ent-ctx', 'book-ctx', NULL, datetime('now'))",
+        )
+        .bind(PROFILE)
+        .execute(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO codex_entity_views (profile_id, entity_id, last_viewed_at, view_count, last_project_kind, last_project_id)
+             VALUES (?1, 'ent-ctx', '2026-12-27T12:00:00Z', 3, 'book', 'book-ctx')",
+        )
+        .bind(PROFILE)
+        .execute(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO book_writing_resume (profile_id, book_id, chapter_id, scroll_offset, view_mode, last_opened_at, updated_at)
+             VALUES (?1, 'book-ctx', 'ch-ctx', 240, 'paged', '2026-12-27T12:05:00Z', '2026-12-27T12:05:00Z')",
+        )
+        .bind(PROFILE)
+        .execute(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO codex_panel_preferences (profile_id, is_open_by_default, panel_width, density, shortcut, secondary_fields_json, updated_at)
+             VALUES (?1, 1, 360, 'editorial', 'Ctrl+Alt+C', '{\"character\":[\"Idade\"]}', '2026-12-27T12:05:00Z')",
+        )
+        .bind(PROFILE)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+        let service = BackupService::new(&pool, dir.path());
+        let out = tempdir().unwrap();
+        let pkg = out.path().join("ctx.mbwbackup");
+        service.export_to(&pkg).await.unwrap();
+
+        sqlx::query("DELETE FROM codex_entity_work_links")
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query("DELETE FROM codex_entity_views")
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query("DELETE FROM book_writing_resume")
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query("DELETE FROM codex_panel_preferences")
+            .execute(&pool)
+            .await
+            .unwrap();
+
+        service.import_from(&pkg).await.unwrap();
+
+        let wl: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM codex_entity_work_links WHERE id='wl-1'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        let vw: i64 = sqlx::query_scalar(
+            "SELECT view_count FROM codex_entity_views WHERE entity_id='ent-ctx'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        let rs: i64 = sqlx::query_scalar(
+            "SELECT scroll_offset FROM book_writing_resume WHERE book_id='book-ctx'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        let pw: i64 = sqlx::query_scalar(
+            "SELECT panel_width FROM codex_panel_preferences WHERE profile_id=?1",
+        )
+        .bind(PROFILE)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!((wl, vw, rs, pw), (1, 3, 240, 360));
+    });
+}

@@ -10,7 +10,7 @@ const make = (scope: CodexScopeInput, entity: string, imageId: string) => create
   return src;
 });
 export function codexImageResource(scope: CodexScopeInput, entity: string, image: string) {
-  const key = JSON.stringify([scope.profile_id, scope.book_id, scope.universe_id, entity, image]);
+  const key = JSON.stringify([scope.profile_id, scope.book_id, scope.universe_id, scope.series_id, entity, image]);
   let resource = resources.get(key);
   if (!resource) {
     for (const [old, entry] of resources) if (resources.size >= 24 && !entry.isObserved()) resources.delete(old);

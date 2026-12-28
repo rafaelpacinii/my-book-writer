@@ -1,3 +1,5 @@
+mod context;
+pub use context::*;
 mod documents;
 pub use documents::*;
 mod gallery;

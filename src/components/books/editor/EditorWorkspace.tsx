@@ -1,26 +1,31 @@
-import { usePanelOverlay } from "./usePanelOverlay";
-import React from "react";
+import { useRef } from "react";
 import { captureReviewAnchor } from "@/lib/editor/reviewSelection";
+import { useCodexPanel } from "@/hooks/useCodexPanel";
+import { useCodexOverlayMode } from "@/hooks/useCodexOverlayMode";
+import { ContextualCodexPanel } from "@/components/codex/panel/ContextualCodexPanel";
 import { EditorSidebar } from "./EditorSidebar";
 import { EditorCanvasSwitcher } from "./EditorCanvasSwitcher";
 import { EditorReviewPanel } from "./review/EditorReviewPanel";
 import { EditorVersionPanel } from "./EditorVersionPanel";
-import { EditorQuickPeekPanel } from "./EditorQuickPeekPanel";
 import { EditorFloatingToolbar } from "./EditorFloatingToolbar";
 import { useSelectionToolbar } from "@/hooks/useSelectionToolbar";
+import { usePanelOverlay } from "./usePanelOverlay";
 import type { EditorWorkspaceProps } from "./editorWorkspaceTypes";
 
 export function EditorWorkspace(props: EditorWorkspaceProps) {
   const {
     ed, rev, ver, chapterId, bookId, headingNumber,
     isReviewOpen, onOpenReview, onCloseReview,
-    isVersionOpen, onCloseVersion,
-    isCodexOpen, onCloseCodex,
+    isVersionOpen, onCloseVersion, isCodexOpen,
   } = props;
-  const panelOpen = isCodexOpen || (!ed.isFocusMode && (isReviewOpen || isVersionOpen));
-  const surface = usePanelOverlay(panelOpen, 980);
+  const codex = useCodexPanel();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const codexOverlay = useCodexOverlayMode(rootRef, isCodexOpen, codex.panelWidth);
+  const otherPanelOpen = !ed.isFocusMode && (isReviewOpen || isVersionOpen);
+  const surface = usePanelOverlay(otherPanelOpen, 980);
   const { position, clearSelection } = useSelectionToolbar();
 
+  const readSelected = () => document.getSelection()?.toString().trim() ?? "";
   const handleCommentSelection = () => {
     if (rev.isPending) return;
     const anchor = captureReviewAnchor();
@@ -29,42 +34,37 @@ export function EditorWorkspace(props: EditorWorkspaceProps) {
     onOpenReview();
     clearSelection();
   };
+  const handleCreateFromSelection = () => {
+    const raw = readSelected();
+    if (!raw) return;
+    const multiline = raw.includes("\n") || raw.length > 80;
+    codex.openQuickCreate(multiline ? { summary: raw } : { name: raw });
+    clearSelection();
+  };
 
   return (
-    <div className="flex flex-1 min-h-0 overflow-hidden relative">
-      <div ref={surface} className="flex min-w-0 flex-1">
-        <EditorFloatingToolbar
-          position={isCodexOpen ? null : position}
-          onFormat={ed.handleFormat}
-          onComment={handleCommentSelection}
-        />
+    <div ref={rootRef} className="relative flex flex-1 min-h-0 overflow-hidden">
+      <div ref={surface} inert={isCodexOpen && codexOverlay} className="flex min-w-0 flex-1">
+        <EditorFloatingToolbar position={isCodexOpen ? null : position}
+          onFormat={ed.handleFormat} onComment={handleCommentSelection}
+          onLookupCodex={() => { const t = readSelected(); if (t) codex.openLookupFromSelection(t); clearSelection(); }}
+          onCreateCodex={handleCreateFromSelection} />
         {!ed.isFocusMode && (
-          <EditorSidebar
-            chapters={ed.chapters} currentChapterId={chapterId} isOpen={ed.isDrawerOpen}
+          <EditorSidebar chapters={ed.chapters} currentChapterId={chapterId} isOpen={ed.isDrawerOpen}
             onToggleOpen={() => ed.setIsDrawerOpen(!ed.isDrawerOpen)} onSelectChapter={ed.handleSelectChapter}
             onDeleteChapter={ed.requestDeleteChapter}
-            onNewChapterClick={() => ed.setIsNewChapterModalOpen(true)} onReorderChapters={ed.handleReorderChapters}
-          />
+            onNewChapterClick={() => ed.setIsNewChapterModalOpen(true)} onReorderChapters={ed.handleReorderChapters} />
         )}
-        <EditorCanvasSwitcher
-          viewMode={ed.viewMode} book={ed.book} format={ed.bookFormat} font={ed.bookFont} bookId={bookId}
+        <EditorCanvasSwitcher viewMode={ed.viewMode} book={ed.book} format={ed.bookFormat} font={ed.bookFont} bookId={bookId}
           chapterNumber={headingNumber} title={ed.title} onTitleChange={ed.setTitle} contentRef={ed.contentRef}
           text={ed.text} onTextChange={ed.setText} onSelectionChange={ed.updateActiveStyles}
           prevChapter={ed.prevChapter} nextChapter={ed.nextChapter}
-          isFitMode={ed.isFitMode} onFitModeChange={ed.setIsFitMode}
-        />
+          isFitMode={ed.isFitMode} onFitModeChange={ed.setIsFitMode} />
       </div>
-      <EditorReviewPanel
-        rev={rev} isOpen={isReviewOpen && !ed.isFocusMode} onClose={onCloseReview}
-      />
-      <EditorVersionPanel
-        ver={ver} ed={ed} bookId={bookId} chapterId={chapterId}
-        isOpen={isVersionOpen && !ed.isFocusMode} onClose={onCloseVersion}
-      />
-      {isCodexOpen && <EditorQuickPeekPanel
-        bookId={bookId} chapterId={chapterId} profileId={ed.book?.profile_id}
-        key={chapterId} onClose={onCloseCodex}
-      />}
+      <EditorReviewPanel rev={rev} isOpen={isReviewOpen && !ed.isFocusMode} onClose={onCloseReview} />
+      <EditorVersionPanel ver={ver} ed={ed} bookId={bookId} chapterId={chapterId}
+        isOpen={isVersionOpen && !ed.isFocusMode} onClose={onCloseVersion} />
+      {isCodexOpen && <ContextualCodexPanel panel={codex} overlay={codexOverlay} />}
     </div>
   );
 }

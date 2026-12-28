@@ -143,6 +143,7 @@ fn scopes_and_templates_cannot_cross_books_universes_or_profiles() {
             .create_entity(CreateCodexEntityInput {
                 scope: f.scope(),
                 kind: CodexKind::Location,
+                entity_type_id: None,
                 name: "Modelo de outro perfil".into(),
                 template_id: Some(templates[0].id.clone())
             })
@@ -158,9 +159,129 @@ fn scopes_and_templates_cannot_cross_books_universes_or_profiles() {
             .create_entity(CreateCodexEntityInput {
                 scope: f.scope(),
                 kind: CodexKind::Location,
+                entity_type_id: None,
                 name: "Tipo incorreto".into(),
                 template_id: Some(original[0].id.clone())
             })
+            .await
+            .is_err());
+    });
+}
+
+#[test]
+fn empty_series_owns_events_and_sheets_until_promoted_then_starts_empty() {
+    tauri::async_runtime::block_on(async {
+        use crate::services::worldbuilding_service::WorldbuildingService;
+        let f = fixture().await;
+        let series = SeriesService::new(&f.pool);
+        let saga = series
+            .create_series(
+                serde_json::from_value(json!({
+                    "profile_id": f.profile, "name":"Travessia"
+                }))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        let scope = CodexScopeInput {
+            book_id: None,
+            series_id: Some(saga.id.clone()),
+            ..f.scope()
+        };
+        let service = f.service();
+        let timeline = WorldbuildingService::new(&f.pool);
+        let sheet = service
+            .create_entity(CreateCodexEntityInput {
+                scope: scope.clone(),
+                kind: CodexKind::Character,
+                name: "Ayla".into(),
+                entity_type_id: None,
+                template_id: None,
+            })
+            .await
+            .unwrap()
+            .entity;
+        assert_eq!(sheet.series_id.as_deref(), Some(saga.id.as_str()));
+        let event = timeline.create_timeline_event(scope.clone(), serde_json::from_value(json!({
+            "title":"Travessia", "era_label":"Era", "description":"", "entity_ids":[sheet.id]
+        })).unwrap()).await.unwrap();
+        assert!(timeline
+            .reorder_timeline_events(scope.clone(), vec![event.id.clone(), event.id.clone()])
+            .await
+            .is_err());
+        sqlx::query(
+            "INSERT INTO local_profiles VALUES ('another','Outro',datetime('now'),datetime('now'))",
+        )
+        .execute(&f.pool)
+        .await
+        .unwrap();
+        assert!(service
+            .resolve_scope(CodexScopeInput {
+                profile_id: "another".into(),
+                ..scope.clone()
+            })
+            .await
+            .is_err());
+        series
+            .update_series(
+                &saga.id,
+                serde_json::from_value(json!({"universe_id":f.universe})).unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            timeline.list_timeline_events(scope.clone()).await.unwrap()[0].id,
+            event.id
+        );
+        series
+            .update_series(
+                &saga.id,
+                serde_json::from_value(json!({"clear_universe":true})).unwrap(),
+            )
+            .await
+            .unwrap();
+        assert!(timeline
+            .list_timeline_events(scope.clone())
+            .await
+            .unwrap()
+            .is_empty());
+        assert!(service
+            .list_entities(scope.clone(), None)
+            .await
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            service
+                .get_sheet(f.world(), &sheet.id)
+                .await
+                .unwrap()
+                .entity
+                .origin_series_id,
+            Some(saga.id.clone())
+        );
+        assert_eq!(
+            timeline.list_timeline_events(f.world()).await.unwrap()[0].id,
+            event.id
+        );
+        let archived = timeline
+            .create_timeline_event(
+                scope.clone(),
+                serde_json::from_value(json!({
+                    "title":"Arquivo","era_label":"","description":"","entity_ids":[]
+                }))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        series.delete_series(&saga.id).await.unwrap();
+        assert!(service
+            .list_scopes(&f.profile)
+            .await
+            .unwrap()
+            .iter()
+            .any(|item| item.id == saga.id && item.is_archived));
+        assert!(timeline
+            .delete_timeline_event(scope, &archived.id)
             .await
             .is_err());
     });

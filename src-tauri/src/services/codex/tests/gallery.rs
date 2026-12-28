@@ -56,18 +56,17 @@ fn gallery_migration_preserves_existing_cover_and_gallery_foreign_keys() {
         let scope = CodexScopeInput {
             profile_id: profile,
             book_id: Some(book.id.clone()),
+            series_id: None,
             universe_id: None,
         };
-        let entity = CodexService::new(&pool)
-            .create_entity(CreateCodexEntityInput {
-                scope: scope.clone(),
-                kind: CodexKind::Character,
-                name: "Pessoa".into(),
-                template_id: None,
-            })
+        let entity_id = "legacy-entity".to_string();
+        sqlx::query("INSERT INTO codex_entities (id,profile_id,book_id,universe_id,kind,name,tags_json,position,created_at,updated_at) VALUES (?,?,?,NULL,'character','Pessoa','[]',0,datetime('now'),datetime('now'))")
+            .bind(&entity_id)
+            .bind(&scope.profile_id)
+            .bind(&book.id)
+            .execute(&pool)
             .await
-            .unwrap()
-            .entity;
+            .unwrap();
         sqlx::query("INSERT INTO image_assets (id,book_id,original_filename,storage_key,mime_type,width_px,height_px,byte_size,sha256,created_at) VALUES ('legacy',?,'capa.png','images/capa.png','image/png',1,1,1,'hash',datetime('now'))")
             .bind(&book.id).execute(&pool).await.unwrap();
         sqlx::query("UPDATE books SET card_image_asset_id='legacy' WHERE id=?")
@@ -76,7 +75,7 @@ fn gallery_migration_preserves_existing_cover_and_gallery_foreign_keys() {
             .await
             .unwrap();
         sqlx::query("INSERT INTO codex_entity_images(id,entity_id,image_asset_id,is_primary,position,created_at,updated_at) VALUES ('legacy-image',?,'legacy',1,0,datetime('now'),datetime('now'))")
-            .bind(&entity.id).execute(&pool).await.unwrap();
+            .bind(&entity_id).execute(&pool).await.unwrap();
         sqlx::migrate!("./migrations").run(&pool).await.unwrap();
         assert_eq!(
             BookService::new(&pool)
@@ -90,7 +89,7 @@ fn gallery_migration_preserves_existing_cover_and_gallery_foreign_keys() {
         );
         assert_eq!(
             CodexService::new(&pool)
-                .get_sheet(scope, &entity.id)
+                .get_sheet(scope, &entity_id)
                 .await
                 .unwrap()
                 .images[0]
@@ -129,6 +128,7 @@ fn gallery_supports_empty_universes_primary_replacement_and_archived_reading() {
             .create_entity(CreateCodexEntityInput {
                 scope: f.world(),
                 kind: CodexKind::Location,
+                entity_type_id: None,
                 name: "Cidade".into(),
                 template_id: None,
             })

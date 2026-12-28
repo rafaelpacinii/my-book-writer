@@ -9,13 +9,41 @@ pub struct CodexEntity {
     pub profile_id: String,
     pub book_id: Option<String>,
     pub universe_id: Option<String>,
+    pub series_id: Option<String>,
+    pub origin_book_id: Option<String>,
+    pub origin_series_id: Option<String>,
     pub kind: String,
+    #[sqlx(default)]
+    pub entity_type_id: Option<String>,
+    #[sqlx(default)]
+    pub is_favorite: bool,
     pub name: String,
     pub summary: Option<String>,
     pub role: Option<String>,
     pub status: Option<String>,
     pub archetype: Option<String>,
     pub tags_json: String,
+    pub position: i64,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct CodexEntityType {
+    #[sqlx(default)]
+    pub usage_count: i64,
+    pub id: String,
+    pub profile_id: String,
+    pub slug: String,
+    pub name: String,
+    pub plural_name: String,
+    pub family: String,
+    pub icon: String,
+    pub can_be_pov: bool,
+    pub can_be_location: bool,
+    pub default_template_id: Option<String>,
+    pub is_system: bool,
     pub position: i64,
     pub created_at: String,
     pub updated_at: String,

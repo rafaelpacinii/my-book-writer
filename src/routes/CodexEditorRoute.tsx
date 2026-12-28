@@ -6,7 +6,7 @@ export function CodexEditorRoute() {
   return (
     <CodexEditorMain
       bookId={params.get("bookId")}
-      universeId={params.get("universeId")}
+      seriesId={params.get("seriesId")} universeId={params.get("universeId")}
       entityId={params.get("entityId") ?? ""}
       fieldId={params.get("fieldId") ?? ""}
     />

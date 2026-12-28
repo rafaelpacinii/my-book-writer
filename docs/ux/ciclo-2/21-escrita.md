@@ -31,6 +31,8 @@ Formatar o trecho em uso, localizar uma passagem, corrigir ocorrências e verifi
 
 ## Aceite
 
+- [ ] Consultar, criar ou vincular ficha pela seleção no Códice à esquerda. Permitir escolher entre homônimos, ver aparições e confirmar sugestões. Pré-preencher nome para trecho curto e resumo para várias linhas. Preservar texto, seleção, desfazer e composição IME. Verificar conflitos de atalhos.
+
 - [ ] Formatar seleção em múltiplos parágrafos, colar, salvar, reabrir, desfazer e comparar prévia e saídas nativas. Nenhuma mudança silenciosa de conteúdo.
 - [ ] Encontrar “Amélia” com variações de caixa e acentos, inclusive atravessando estilos. Destacar sem sujar o documento. Testar zero resultados e substituição vazia.
 - [ ] Simular falha de disco, gravação demorada e revisão concorrente no segundo de três capítulos. Não alterar nenhum parcialmente. Restaurar a versão anterior e verificar comentários.

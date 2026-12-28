@@ -1,3 +1,4 @@
+import { CodexImpactDialog } from "@/components/codex/CodexImpactDialog";
 import { PageContent } from "@/components/shared/PageContent";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
@@ -22,6 +23,7 @@ export function Main() {
       <UniverseDialog manager={lib.universeManager} />
       <MoveBookDialog key={lib.move.movingBook?.id ?? "closed"} move={lib.move} collections={lib.collections} />
       <MoveSeriesDialog key={lib.move.movingSeries?.id ?? "no-series"} move={lib.move} collections={lib.collections} />
+      <CodexImpactDialog pending={lib.move.impact.pending} />
       <p role="status" className="sr-only">{lib.seriesManager.announcement} {lib.universeManager.announcement} {lib.move.announcement}</p>
       <div data-catalog-view={lib.view} className={`${panels.body} ${styles.layout}`}>
         <LibraryCollections lib={lib} />

@@ -18,3 +18,32 @@
 @media (hover: hover) and (pointer: fine) {
   .card:hover .arrow, .card:focus-within .arrow { transform: translate(1px, -1px); }
 }
+
+.recent[data-shelf="true"] {
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.recent[data-shelf="true"] .header span,
+.recent[data-shelf="true"] .arrow,
+.recent[data-shelf="true"] .author { display: none; }
+.recent[data-shelf="true"] .list {
+  flex-direction: row;
+  overflow-x: auto;
+  padding: 4px 4px 14px;
+  gap: 22px;
+}
+.recent[data-shelf="true"] .card {
+  display: flex;
+  flex: 0 0 clamp(112px, 15cqw, 174px);
+  align-items: stretch;
+  flex-direction: column;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.recent[data-shelf="true"] .card:hover .title { color: var(--primary); }
+.recent[data-shelf="true"] .cover :global(.book-object) { width: 100%; }
+.recent[data-shelf="true"] .updated { font-size: 12px; }
+@container workbench (max-width: 952px) {
+  .recent[data-shelf="true"] { order: 2; margin-top: 24px; }
+}

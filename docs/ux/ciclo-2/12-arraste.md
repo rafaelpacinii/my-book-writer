@@ -29,6 +29,8 @@ Ver o destino antes de soltar, corrigir com o ponteiro e cancelar sem gravar. Os
 
 ## Aceite
 
+- [ ] Reordenar capítulos à direita com e sem Códice aberto. Redimensionar a divisória não move capítulos. Se uma mudança de layout invalidar o destino durante o arraste, cancelar sem gravar.
+
 - [ ] Teste mantém ponteiro pressionado, comprova deslocamento de vizinhos e zero chamadas de escrita antes do drop.
 - [ ] Cancelar, falhar e reabrir preservam a ordem confirmada. Reordenar volumes atualiza a série sem remover capítulos.
 - [ ] Arrastar entre estágios preserva ato, sinopse, POV, lugar e entidades. Um capítulo não some se o destino estiver vazio.

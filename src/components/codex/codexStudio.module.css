@@ -1,0 +1,219 @@
+.workspace {
+  container-type: inline-size;
+  container-name: codex-studio;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio[data-selected="true"] {
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.studio[data-selected="true"][data-list-open="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.studio[data-selected="true"][data-list-open="false"] .rail {
+  display: none;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.railToggle {
+  display: none;
+}
+
+.railBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 14px 24px;
+  scrollbar-gutter: stable;
+}
+
+.railGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.railLabel {
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.railDivider {
+  height: 1px;
+  background: var(--border);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.header {
+  flex-shrink: 0;
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 28px 32px;
+  scrollbar-gutter: stable;
+}
+
+.studio[data-selected="true"] .detail {
+  padding: 24px;
+}
+
+.toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.toolbar > a,
+.toolbar > button {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.sheetFilters {
+  flex-shrink: 0;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheetFilters :global(.library-filter-select),
+.sheetFilters :global(.library-search) {
+  flex-basis: 100%;
+  width: 100%;
+  max-width: none;
+}
+
+@container codex-studio (max-width: 860px) {
+  .studio[data-selected="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .studio[data-selected="true"][data-list-open="false"] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .studio[data-selected="true"][data-list-open="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .railToggle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .railToggle:hover {
+    background: var(--surface-hover);
+  }
+
+  .railToggle > svg:last-of-type {
+    transition: transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .rail[data-filters-open="true"] .railToggle > svg:last-of-type {
+    transform: rotate(180deg);
+  }
+
+  .rail[data-filters-open="false"] .railBody {
+    display: none;
+  }
+
+  .rail[data-filters-open="true"] .railBody {
+    max-height: min(56vh, 420px);
+    padding: 12px 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .studio[data-selected="true"] .rail[data-filters-open="false"] .sheetFilters {
+    display: none;
+  }
+
+  .studio[data-selected="true"][data-list-open="true"] .detail {
+    display: none;
+  }
+
+  .studio[data-selected="true"][data-list-open="true"] .rail {
+    border-bottom: 0;
+  }
+
+  .header {
+    padding: 16px 16px 12px;
+  }
+
+  .detail {
+    padding: 16px 16px 28px;
+  }
+
+  .studio[data-selected="true"] .detail {
+    padding: 16px;
+  }
+
+  .toolbar {
+    padding: 8px 12px;
+  }
+}

@@ -1,8 +1,11 @@
+pub mod context;
 pub mod documents;
 pub mod entities;
 pub mod gallery;
+pub mod resume;
 pub mod scopes;
 pub mod templates;
+pub mod types;
 
 use crate::error::AppError;
 use serde::Serialize;

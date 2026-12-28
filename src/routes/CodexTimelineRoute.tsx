@@ -3,5 +3,5 @@ import { Main as TimelineMain } from "@/components/codex/timeline/Main";
 
 export function CodexTimelineRoute() {
   const [params] = useSearchParams();
-  return <TimelineMain bookId={params.get("bookId")} universeId={params.get("universeId")} />;
+  return <TimelineMain key={params.toString()} bookId={params.get("bookId")} seriesId={params.get("seriesId")} universeId={params.get("universeId")} />;
 }

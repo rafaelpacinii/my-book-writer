@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listBookPlotMetadata, updateChapterPlotMetadata } from "@/lib/api/worldbuilding";
-import { listCodexEntities, resolveCodexScope } from "@/lib/api/codex";
+import { listCodexEntities } from "@/lib/api/codex";
 import { subscribeDataChanges } from "@/lib/data/changes";
 import type { CodexEntity } from "@/types/codex";
 import type { ChapterPlotMetadata, ChapterPlotStatus, UpdateChapterPlotInput } from "@/types/worldbuilding";
@@ -22,10 +22,7 @@ export function useBookPlotBoard(bookId: string, profileId?: string) {
     try {
       const rows = await listBookPlotMetadata(bookId);
       if (request !== version.current) return;
-      const resolved = await resolveCodexScope({ profile_id: profileId, book_id: bookId });
-      const scope = resolved.universe_id
-        ? { profile_id: resolved.profile_id, universe_id: resolved.universe_id }
-        : { profile_id: resolved.profile_id, book_id: resolved.book_id! };
+      const scope = { profile_id: profileId, book_id: bookId };
       const list = await listCodexEntities(scope);
       if (request !== version.current) return;
       setMetadata(rows);

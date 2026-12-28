@@ -16,68 +16,94 @@ function parents() {
   return { books: localRows<Book>("my_book_writer_books"), series: localRows<BookSeries>("my_book_writer_series"),
     universes: localRows<Universe>("my_book_writer_universes") };
 }
-function universeFor(book: Book, data: ReturnType<typeof parents>) {
-  const active = (id: string | null | undefined) => data.universes.find((world) => world.id === id
-    && world.profile_id === book.profile_id && !world.deleted_at);
-  const series = data.series.find((item) => item.id === book.series_id && item.profile_id === book.profile_id && !item.deleted_at);
-  return active(book.universe_id) ?? active(series?.universe_id);
+type Owner = { profile_id: string; book_id: string | null; series_id?: string | null; universe_id: string | null };
+export const TIMELINE_STORAGE_KEY = "my_book_writer_worldbuilding_v1";
+function project(input: Owner, data: ReturnType<typeof parents>) {
+  const profile = input.profile_id;
+  const book = data.books.find(b => b.id === input.book_id && b.profile_id === profile);
+  const series = data.series.find(s => s.id === (input.series_id ?? book?.series_id) && s.profile_id === profile);
+  const direct = data.universes.find(u => u.id === (input.universe_id ?? book?.universe_id) && u.profile_id === profile);
+  const parent = input.book_id ? book : input.series_id ? series : direct;
+  const activeSeries = series && !series.deleted_at ? series : null;
+  const universe = direct && !direct.deleted_at ? direct : data.universes.find(u =>
+    u.id === activeSeries?.universe_id && !u.deleted_at && u.profile_id === profile);
+  return { parent, universe, series: activeSeries };
 }
+
 function remember(store: CodexStore, context: StoredContext) {
-  store.contexts = [...store.contexts.filter((item) => item.id !== context.id || item.kind !== context.kind), context];
+  const i = store.contexts.findIndex(c => c.id === context.id && c.kind === context.kind && c.profile_id === context.profile_id);
+  if (i < 0) store.contexts.push(context);
+  else store.contexts[i] = context;
+}
+
+function worldData(): { timeline?: import("@/types/worldbuilding").TimelineEvent[] } {
+  const raw = localStorage.getItem(TIMELINE_STORAGE_KEY);
+  return raw ? JSON.parse(raw) : {};
 }
 export function normalizeScopes(store: CodexStore) {
   const data = parents();
-  for (const entity of store.entities) {
-    const book = data.books.find((item) => item.id === entity.book_id && item.profile_id === entity.profile_id && !item.deleted_at);
-    if (!book) continue;
-    const universe = universeFor(book, data);
-    if (!universe) continue;
-    entity.book_id = null;
-    entity.universe_id = universe.id;
-    entity.updated_at = new Date().toISOString();
-    remember(store, { id: universe.id, name: universe.name, profile_id: universe.profile_id, kind: "universe" });
+  const world = worldData();
+  const events = world.timeline ?? [];
+  const volume = (id: string | null) => data.books.find(b => b.id === id)?.series_volume ?? 0;
+  const sorted = [...events].sort((a,b) => volume(a.book_id) - volume(b.book_id)
+    || a.event_order - b.event_order || a.id.localeCompare(b.id));
+  let moved = false;
+  for (const row of [...store.entities, ...sorted]) {
+    if (row.universe_id) continue;
+    const { parent, universe, series } = project(row, data);
+    if (!parent || parent.deleted_at || (!universe && (!series || row.series_id))) continue;
+    row.origin_book_id ??= row.book_id;
+    row.origin_series_id ??= series?.id ?? null;
+    row.book_id = null;
+    row.series_id = universe ? null : series!.id;
+    row.universe_id = universe?.id ?? null;
+    if ("event_order" in row) {
+      row.event_order = events.reduce((max, e) => e !== row && !e.deleted_at && e.profile_id === row.profile_id
+        && e.universe_id === row.universe_id && (e.series_id ?? null) === row.series_id
+        ? Math.max(max, e.event_order) : max, -1) + 1;
+      moved = true;
+    }
+    const owner = universe ?? series!;
+    remember(store, { id: owner.id, name: owner.name, profile_id: owner.profile_id, kind: universe ? "universe" : "series" });
   }
+  if (moved) localStorage.setItem(TIMELINE_STORAGE_KEY, JSON.stringify(world));
 }
+
 export function resolveScope(store: CodexStore, input: CodexScopeInput): CodexScope {
   assertProfile(input.profile_id);
-  if ((input.book_id != null) === (input.universe_id != null)
-    || (input.book_id != null && !input.book_id.trim()) || (input.universe_id != null && !input.universe_id.trim())) {
-    invalid("Informe exatamente um Livro ou Universo para o Códice");
+  const ids = [input.book_id, input.series_id, input.universe_id].filter(id => id != null);
+  if (ids.length !== 1 || !ids[0].trim()) invalid("Informe um livro, série ou universo.");
+  const base = { profile_id: input.profile_id, book_id: input.book_id ?? null,
+    series_id: input.series_id ?? null, universe_id: input.universe_id ?? null };
+  const kind = input.book_id ? "book" : input.series_id ? "series" : "universe";
+  const { parent, series, universe } = project(base, parents());
+  if (parent) remember(store, { id: parent.id, name: "title" in parent ? parent.title : parent.name, kind, profile_id: input.profile_id });
+  else if (!store.contexts.some(c => c.id === ids[0] && c.kind === kind && c.profile_id === input.profile_id)) {
+    missing("Projeto não encontrado neste perfil");
   }
-  const data = parents();
-  let kind: "book" | "universe" = input.book_id ? "book" : "universe";
-  let id = input.book_id || input.universe_id!;
-  const parent = input.book_id ? data.books.find((item) => item.id === id && item.profile_id === input.profile_id)
-    : data.universes.find((item) => item.id === id && item.profile_id === input.profile_id);
-  let archived = !parent || Boolean(parent.deleted_at);
-  if (parent) {
-    remember(store, { id, name: "title" in parent ? parent.title : parent.name, kind, profile_id: input.profile_id });
-    if (input.book_id && !archived) {
-      const universe = universeFor(parent as Book, data);
-      if (universe) {
-        kind = "universe"; id = universe.id; archived = false;
-        remember(store, { id, kind, name: universe.name, profile_id: input.profile_id });
-      }
-    }
-  } else if (!store.contexts.some((item) => item.id === id && item.kind === kind && item.profile_id === input.profile_id)) {
-    missing("Livro ou Universo não encontrado neste perfil");
-  }
-  return { profile_id: input.profile_id, book_id: kind === "book" ? id : null, universe_id: kind === "universe" ? id : null, is_archived: archived };
+  if (!parent || parent.deleted_at) return { ...base, is_archived: true };
+  return { ...base, is_archived: false, origin_book_id: base.book_id, origin_series_id: series?.id ?? null,
+    book_id: series || universe ? null : base.book_id, series_id: universe ? null : series?.id ?? null,
+    universe_id: universe?.id ?? null };
 }
 export function listContexts(store: CodexStore, profile: string): CodexContext[] {
   assertProfile(profile);
   const data = parents();
   const entries: StoredContext[] = [
-    ...data.universes.filter((item) => item.profile_id === profile).map((item) => ({ id: item.id, name: item.name, kind: "universe" as const, profile_id: profile })),
-    ...data.books.filter((item) => item.profile_id === profile).map((item) => ({ id: item.id, name: item.title, kind: "book" as const, profile_id: profile })),
+    ...data.universes.map(item => ({ ...item, kind: "universe" as const })),
+    ...data.series.map(item => ({ ...item, kind: "series" as const })),
+    ...data.books.map(item => ({ ...item, name: item.title, kind: "book" as const })),
+    ...store.contexts,
   ];
+  const rows = [...store.entities, ...worldData().timeline ?? []];
   const result: CodexContext[] = [];
-  for (const context of [...entries, ...store.contexts.filter((item) => item.profile_id === profile)]) {
-    if (result.some((item) => item.id === context.id && item.kind === context.kind)) continue;
-    const scope = resolveScope(store, context.kind === "book" ? { profile_id: profile, book_id: context.id } : { profile_id: profile, universe_id: context.id });
-    const hasEntities = store.entities.some((entity) => !entity.deleted_at && (context.kind === "book" ? entity.book_id : entity.universe_id) === context.id);
-    if ((context.kind === "book" && scope.universe_id && !hasEntities) || (scope.is_archived && !hasEntities)) continue;
-    result.push({ id: context.id, name: context.name, kind: context.kind, is_archived: scope.is_archived });
+  for (const {id,kind,name,profile_id} of entries) {
+    if (profile_id !== profile || result.some(c => c.id === id && c.kind === kind)) continue;
+    const input = kind === "book" ? { profile_id, book_id: id } : kind === "series" ? { profile_id, series_id: id } : { profile_id, universe_id: id };
+    const scope = resolveScope(store, input);
+    const field = kind === "book" ? "book_id" : kind === "series" ? "series_id" : "universe_id";
+    if (scope[field] !== id || (scope.is_archived && !rows.some(e => e.profile_id === profile && !e.deleted_at && e[field] === id))) continue;
+    result.push({ id, name, kind, is_archived: scope.is_archived });
   }
-  return result.sort((a, b) => Number(a.is_archived) - Number(b.is_archived) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  return result.sort((a,b) => Number(a.is_archived) - Number(b.is_archived) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }

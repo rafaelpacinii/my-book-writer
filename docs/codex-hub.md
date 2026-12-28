@@ -1,16 +1,12 @@
-# Hub do Códice — Dia 5
+# Hub do Códice
 
-O hub está disponível em `/codex`, pela entrada **Códice** da navegação lateral. Usa os contratos do [motor de dados](codex-data.md), sem consultar SQLite ou arquivos diretamente no frontend.
+O acesso principal ao Códice fica permanentemente na barra lateral (`Início` → `Biblioteca` → `Códice`, acima dos livros recentes recolhíveis). Sem projeto aberto, o botão usa `aria-disabled="true"` e exibe a explicação por mouse, teclado e toque. Com universo, série ou livro aberto, o clique alterna o painel contextual à direita sem abandonar a tela atual ou desmontar o editor. O botão de expansão abre o ambiente completo mantendo o projeto, a busca ou a ficha na URL. O caminho `/codex` sem contexto redireciona à Biblioteca; endereços de fichas e cronologias com contexto continuam válidos.
 
-## Navegação e escopo
+O ambiente expandido reúne barra superior compacta (`Voltar ao capítulo`/`Voltar ao projeto`, título `Códice` e seletor de contexto) e navegação lateral em quatro seções: **Visão geral**, **Enciclopédia**, **Linha do tempo** e **Personalização**. Seções futuras (`Relações`, Fase 16; `Cronologia` visual, Fase 17) só serão exibidas quando implementadas.
 
-O seletor **Universo ou livro** agrupa Universos e Livros avulsos. O primeiro contexto ativo disponível é selecionado na entrada; contextos arquivados ficam identificados e disponíveis para consulta. Se não houver Livro/Universo, a tela orienta criar um na Biblioteca.
+A Visão geral prioriza busca, fichas relacionadas ao trabalho atual, recentes, favoritas, acontecimentos em ordem narrativa e obras vinculadas. A Enciclopédia alterna grade de retratos e lista, com busca sem distinção de acentos, filtros por tipo, status, tag e favoritos. O Códice mantém as preferências por contexto durante a sessão. Os endereços aceitam `bookId`, `seriesId` ou `universeId`, além do parâmetro `kind` para o tipo selecionado. Consulte as regras de compartilhamento no [motor de dados](codex-data.md).
 
-As abas **Personagens**, **Lugares** e **Conceitos** exibem a quantidade de fichas do contexto. A busca encontra nome, resumo, papel, status, arquétipo e tags, sem diferenciar maiúsculas ou acentos. A lista de fichas é ordenada por nome.
-
-O contexto e a aba são representados na URL pelos parâmetros `bookId` ou `universeId`, mais `kind=character|location|lore`. A navegação mantém histórico e funciona após recarregar. Um link com `bookId` de um livro pertencente a Universo resolve o Códice compartilhado desse Universo. IDs inexistentes, dois escopos simultâneos e falhas de persistência são apresentados como erro com nova tentativa, preservando dados.
-
-As abas suportam setas esquerda/direita, Home e End, com foco móvel e painel associado. Os controles usam o Select compartilhado e as mesmas cores, ícones e estilos de filtragem da Biblioteca.
+A Linha do tempo mantém eras ficcionais livres, lista com prévia e filtros por obra, personagem, era e texto. A ordem só muda após confirmação da gravação e os filtros suspendem a reordenação. **Personalização** separa a prévia de categorias e campos das regras de tipos de ficha. Os tipos personalizados podem ter um modelo padrão da mesma família e seu remapeamento considera as fichas de todo o perfil.
 
 ## Criação e consulta
 

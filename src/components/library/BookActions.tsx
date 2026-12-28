@@ -1,3 +1,4 @@
+import { codexHref } from "@/utils/codexHub";
 import { Link } from "react-router";
 import { MoreHorizontal } from "lucide-react";
 import { useBookMenu } from "@/hooks/useBookMenu";
@@ -14,6 +15,7 @@ export function BookActions({ bookId, title, onMove, disabled }: { bookId: strin
         <MoreHorizontal className="h-4 w-4" />
       </summary>
       <div className="absolute right-0 mt-1 flex w-44 flex-col rounded-md border border-border bg-surface p-1 text-[11px] shadow-lg">
+        <Link to={codexHref({ kind: "book", id: bookId }, "all", "overview")} className="rounded p-2.5 hover:bg-surface-hover">Abrir Códice</Link>
         {onMove && <button type="button" disabled={disabled} onClick={onMove}
           className="rounded p-2.5 text-left hover:bg-surface-hover">Mover livro</button>}
         <Link to={`/books/view${query}`} className="rounded p-2.5 hover:bg-surface-hover">Abrir livro</Link>

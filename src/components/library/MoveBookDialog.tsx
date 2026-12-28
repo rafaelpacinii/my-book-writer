@@ -9,7 +9,7 @@ export function MoveBookDialog({ move, collections }: { move: LibraryMove; colle
   const form = useLibraryMoveForm(collections, move);
   if (!move.movingBook) return null;
   return (
-    <Modal isOpen onClose={move.close} title="Mover livro">
+    <Modal isOpen={!move.impact.pending} onClose={move.close} title="Mover livro">
       <form onSubmit={form.submit} className="flex flex-col gap-4">
         <p className="text-sm">Escolha onde guardar “{move.movingBook.title}”.</p>
         <Select label="Destino" value={form.destination} disabled={move.busy}

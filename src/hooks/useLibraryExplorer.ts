@@ -20,7 +20,9 @@ export function useLibraryExplorer(books: Book[], series: BookSeries[], universe
   const typeFilter = libraryTypeIsAvailable(requestedType, scope.kind) ? requestedType : "all";
   const scopedEntries = libraryEntries(books, collections, scope);
   const typedEntries = libraryTypeEntries(books, collections, scope, scopedEntries, typeFilter);
-  const entries = filterLibraryEntries(typedEntries, { searchQuery, formatFilter, sortOrder }, scope.kind === "series");
+  const results = scope.kind === "root" && searchQuery.trim() && typeFilter === "all"
+    ? [...collections, ...books.map(book => ({ kind: "book" as const, book }))] : typedEntries;
+  const entries = filterLibraryEntries(results, { searchQuery, formatFilter, sortOrder }, scope.kind === "series");
   return {
     ...display, collections, scope, scopedEntries, entries,
     searchQuery, setSearchQuery, formatFilter, setFormatFilter, sortOrder, setSortOrder, typeFilter, setTypeFilter,

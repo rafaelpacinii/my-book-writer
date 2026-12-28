@@ -15,11 +15,13 @@
 
 Entrar no Códice e reconhecer qual mundo está ativo, onde criar uma ficha e como consultar tudo o que pertence àquele contexto. Um escritor pode começar pelo universo antes de redigir o primeiro livro.
 
+A [evolução 13B](13b-codice-contextual.md) define o acesso atual pelo menu. Os lotes abaixo descrevem o ambiente expandido.
+
 ## Lotes
 
 **13.1 · Tipos extensíveis.** Criar o registro descrito em C03. Copiar estrutura de modelos sem conteúdo pessoal. Tipos iniciais incluem personagens, lugares, organizações, povos e espécies, culturas, religiões, idiomas, objetos, sistemas de magia, tecnologias e conceitos. Tipos personalizados têm nome, ícone, família, capacidades e modelo padrão. Bloquear remoção de tipo em uso sem remapeamento explícito. Manter presets protegidos e compatibilidade dos filtros legados.
 
-**13.2 · Visão geral.** Abertura direta com seletor de livro/universo e ação Nova ficha. Oferecer criação de universo vazio pelo fluxo de domínio existente. Mostrar recentes, favoritos, fichas frequentes, livros vinculados, últimos acontecimentos, tramas e pendências de continuidade. Os blocos dependentes de 16–18 entram com seus provedores. Nunca mostrar métricas simuladas ou atalhos sem destino. No vazio, explicar a primeira ação e o escopo que será criado.
+**13.2 · Visão geral.** Abertura expandida com seletor de livro, série ou universo e ação Nova ficha. Oferecer criação de universo vazio pelo fluxo de domínio existente. Mostrar recentes, favoritos, fichas frequentes, livros vinculados, últimos acontecimentos, tramas e pendências de continuidade. Os blocos dependentes de 16–18 entram com seus provedores. Nunca mostrar métricas simuladas ou atalhos sem destino. No vazio, explicar a primeira ação e o escopo que será criado.
 
 **13.3 · Navegação local.** Visão geral, Enciclopédia, Relações, Linha do tempo, Tramas, Atlas e Modelos. Preservar moldura. Expor cronologia existente imediatamente. Em largura pequena manter seção atual, contexto e comando principal reconhecíveis. Os filtros por tipo ficam dentro da enciclopédia. Reutilizar grade A e lista B. Trocar larguras fixas por decisões baseadas na área disponível, sem reservar coluna oculta.
 

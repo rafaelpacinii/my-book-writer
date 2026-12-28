@@ -1,3 +1,4 @@
+import { CodexImpactDialog } from "@/components/codex/CodexImpactDialog";
 import React from "react";
 import { Link } from "react-router";
 import { BookSectionPage } from "@/components/books/shared/BookSectionPage";
@@ -42,6 +43,7 @@ export function Main({ bookId }: Props) {
 
   return (
     <BookSectionPage>
+      <CodexImpactDialog pending={s.impact.pending} />
       <SettingsHeader />
       <SettingsForm settings={s} />
 

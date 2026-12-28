@@ -31,6 +31,8 @@ Importar uma fotografia, enquadrar, compor a capa com título e autoria e reabri
 
 ## Aceite
 
+- [ ] Após salvar a capa, conferir a retomada na Biblioteca e no Início. Cancelar preserva a capa anterior e o marcador do último capítulo.
+
 - [ ] Formatos previstos e personalizado, imagens vertical, horizontal e quadrada, mudança de tamanho, cancelar e recuperar. Erro máximo de um pixel por arredondamento no render.
 - [ ] Reabrir mantém camadas, enquadramento e original. Cancelar livro novo não deixa registros definitivos.
 - [ ] Restaurar backup em perfil descartável, editar novamente e conferir capa nas três saídas com inclusão ligada e desligada.

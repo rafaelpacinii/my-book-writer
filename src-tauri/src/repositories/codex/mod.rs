@@ -1,7 +1,10 @@
+pub mod context;
 mod documents;
 mod entities;
 mod gallery;
+mod resume;
 mod scopes;
 mod structure;
 mod templates;
+mod types;
 pub struct CodexRepository;

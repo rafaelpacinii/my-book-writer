@@ -41,9 +41,9 @@ export function AppRoutes() {
         <Route element={<CodexLayout />}>
           <Route path="/codex" element={<CodexMain />} />
           <Route path="/codex/sheet" element={<CodexSheetMain />} />
+          <Route path="/codex/timeline" element={<CodexTimelineRoute />} />
         </Route>
         <Route path="/codex/editor" element={<CodexEditorRoute />} />
-        <Route path="/codex/timeline" element={<CodexTimelineRoute />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

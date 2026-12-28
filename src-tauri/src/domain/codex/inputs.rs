@@ -45,12 +45,16 @@ pub struct CodexScopeInput {
     pub profile_id: String,
     pub book_id: Option<String>,
     pub universe_id: Option<String>,
+    pub series_id: Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CodexScope {
     pub profile_id: String,
     pub book_id: Option<String>,
     pub universe_id: Option<String>,
+    pub series_id: Option<String>,
+    pub origin_book_id: Option<String>,
+    pub origin_series_id: Option<String>,
     pub is_archived: bool,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
@@ -78,6 +82,7 @@ pub struct CodexCategoryInput {
 pub struct CreateCodexEntityInput {
     pub scope: CodexScopeInput,
     pub kind: CodexKind,
+    pub entity_type_id: Option<String>,
     pub name: String,
     pub template_id: Option<String>,
 }
@@ -89,4 +94,32 @@ pub struct UpdateCodexEntityInput {
     pub status: Option<String>,
     pub archetype: Option<String>,
     pub tags: Option<Vec<String>>,
+    pub entity_type_id: Option<String>,
+    pub is_favorite: Option<bool>,
+}
+#[derive(Debug, Clone, Deserialize)]
+pub struct CreateCodexEntityTypeInput {
+    pub profile_id: String,
+    pub name: String,
+    pub plural_name: String,
+    pub family: CodexKind,
+    pub icon: Option<String>,
+    pub can_be_pov: Option<bool>,
+    pub can_be_location: Option<bool>,
+    pub default_template_id: Option<String>,
+}
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct UpdateCodexEntityTypeInput {
+    pub name: Option<String>,
+    pub plural_name: Option<String>,
+    pub icon: Option<String>,
+    pub can_be_pov: Option<bool>,
+    pub can_be_location: Option<bool>,
+    pub default_template_id: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize)]
+pub struct DeleteCodexEntityTypeInput {
+    pub profile_id: String,
+    pub id: String,
+    pub remap_to_type_id: Option<String>,
 }

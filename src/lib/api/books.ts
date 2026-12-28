@@ -1,3 +1,4 @@
+import { changeMembership } from "@/lib/codex/membership";
 import { publishDataChange } from "@/lib/data/changes";
 import { invoke } from "@tauri-apps/api/core";
 import type { Book, CreateBookInput, UpdateBookInput } from "@/types/book";
@@ -162,7 +163,9 @@ async function persistUpdateBook(id: string, input: UpdateBookInput): Promise<Bo
     if (oldSeriesId && oldSeriesId !== nextSeriesId) {
       compactStoredSeriesVolumes(list, oldSeriesId);
     }
-    saveStoredBooks(list);
+    if (current.series_id !== updated.series_id || current.universe_id !== updated.universe_id) {
+      changeMembership(() => saveStoredBooks(list));
+    } else saveStoredBooks(list);
     return updated;
   }
   return invoke<Book>("update_book", { id, input });

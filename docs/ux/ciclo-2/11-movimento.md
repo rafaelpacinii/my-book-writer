@@ -39,6 +39,8 @@ Para cada alvo registrar rota, pré-condição, componente, seletor ou nome aces
 
 ## Aceite
 
+- [ ] Validar o deslizamento do Códice à esquerda, reversão no meio do gesto e movimento reduzido conforme C10, sem deslocar o cursor de escrita.
+
 - [ ] Cada controle acionável gerenciado pelo app possui variante explícita ou herdada com evidência. Nenhum alvo habilitado sem resposta.
 - [ ] Sem alteração de tamanho, rolagem acidental, deslocamento de vizinhos ou espera para salvar e navegar.
 - [ ] Menu, perfil, janela, seleção e ponto de escrita continuam funcionais. Ambos os temas e redução de movimento verificados.

@@ -9,8 +9,8 @@ test("all types keep the same positions across scopes and disable only unavailab
   await page.goto("/library");
   const types = page.getByRole("group", { name: "Filtrar por tipo" });
   const geometry = () => types.getByRole("button").evaluateAll((buttons) => buttons.map((button) => {
-    const { x, y, width, height } = button.getBoundingClientRect();
-    return { x, y, width, height };
+    const { x, width, height } = button.getBoundingClientRect();
+    return { x, width, height };
   }));
   const original = await geometry();
   for (const [query, disabled] of [["universeId=world", ["Universos"]], ["seriesId=saga", ["Séries", "Universos"]]] as const) {
@@ -36,13 +36,16 @@ test("recent cards follow real update order and scope independently of catalog f
     localStorage.setItem("my_book_writer_books", JSON.stringify(books));
   });
   await page.goto("/library");
-  const recent = page.getByRole("region", { name: "Atualizados recentemente", exact: true });
-  await expect(recent.getByRole("link")).toHaveText([/Avulso/, /Volume 2/, /Atlas/]);
+  const resume = page.getByRole("region", { name: "Continuar escrevendo", exact: true });
+  await expect(resume.getByRole("heading", { name: "Avulso", exact: true })).toBeVisible();
   const filters = page.getByRole("region", { name: "Filtros da biblioteca" });
-  expect((await recent.boundingBox())!.y).toBeGreaterThan((await filters.boundingBox())!.y + (await filters.boundingBox())!.height);
+  await expect(filters).toBeVisible();
   await page.getByLabel("Buscar por título ou autor").fill("não existe");
   await expect(page.locator("[data-library-catalog]").getByRole("article")).toHaveCount(0);
-  await expect(recent.getByRole("link")).toHaveCount(3);
+  await expect(resume.getByRole("heading", { name: "Avulso", exact: true })).toBeVisible();
+  await page.goto("/library?universeId=world");
+  const recent = page.getByRole("region", { name: "Atualizados recentemente", exact: true });
+  await expect(recent.getByRole("link")).toHaveText([/Volume 2/, /Atlas/, /Volume 1/]);
   await page.goto("/library?seriesId=saga");
   await expect(recent.getByRole("link")).toHaveText([/Volume 2/, /Volume 1/]);
   await recent.getByRole("link", { name: "Retomar Volume 1", exact: true }).click();
@@ -52,7 +55,7 @@ test("recent cards follow real update order and scope independently of catalog f
 test("saving a chapter refreshes the recent order without reloading the application", async ({ page }) => {
   await seedUniverses(page);
   await page.addInitScript(() => localStorage.setItem("mbw_editor_preferences", JSON.stringify({ autosaveEnabled: false })));
-  await page.goto("/library");
+  await page.goto("/library?seriesId=saga");
   const recent = page.getByRole("region", { name: "Atualizados recentemente", exact: true });
   await recent.getByRole("link", { name: "Retomar Volume 1", exact: true }).click();
   await page.locator('a[href*="/books/editor"]').first().click();
@@ -61,6 +64,9 @@ test("saving a chapter refreshes the recent order without reloading the applicat
   await footer.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(footer.getByRole("status")).toHaveText("Salvo neste dispositivo");
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Biblioteca", exact: true }).click();
+  const resume = page.getByRole("region", { name: "Continuar escrevendo", exact: true });
+  await expect(resume.getByRole("heading", { name: "Volume 1", exact: true })).toBeVisible();
+  await page.goto("/library?seriesId=saga");
   await expect(recent.getByRole("link").first()).toHaveAccessibleName("Retomar Volume 1");
 });
 
@@ -73,10 +79,16 @@ for (const theme of ["light", "dark"]) {
       await page.clock.setFixedTime(new Date("2026-10-27T12:00:00Z"));
       await page.addInitScript((theme) => localStorage.setItem("mbw-theme-preference", theme), theme);
       await page.goto("/library");
+      const resume = page.getByRole("region", { name: "Continuar escrevendo", exact: true });
+      await expect(resume).toBeVisible();
+      await resume.getByRole("link").last().focus();
+      await expect(resume.getByRole("link").last()).toBeFocused();
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+      await page.goto("/library?universeId=world");
       const navigation = page.getByRole("navigation", { name: "Navegação da biblioteca" });
       const toggle = navigation.getByRole("button", { name: "Navegação e filtros", exact: true });
       if (await toggle.isVisible()) await toggle.click();
-      const recent = navigation.getByRole("region", { name: "Atualizados recentemente", exact: true });
+      const recent = page.getByRole("region", { name: "Atualizados recentemente", exact: true });
       await expect(recent.getByRole("link")).toHaveCount(3);
       await recent.getByRole("link").last().focus();
       await expect(recent.getByRole("link").last()).toBeFocused();
@@ -90,20 +102,19 @@ for (const theme of ["light", "dark"]) {
 test("empty libraries show guidance without fabricated recent activity", async ({ page }) => {
   await mockUI(page, { empty: true });
   await page.goto("/library");
-  const recent = page.getByRole("region", { name: "Atualizados recentemente", exact: true });
-  await expect(recent.getByRole("link")).toHaveCount(0);
-  await expect(recent).toContainText("Os livros deste acervo aparecerão aqui");
+  await expect(page.getByRole("region", { name: "Continuar escrevendo", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Seu acervo", exact: true })).toContainText("Sua biblioteca começa aqui.");
 });
 
 test("cover retry remains separate from the recent book link", async ({ page }) => {
   await mockUI(page, { books: [{ ...book, card_image_asset_id: "unavailable" }] });
   await page.goto("/library");
-  const recent = page.getByRole("region", { name: "Atualizados recentemente", exact: true });
-  await expect(recent.getByRole("img", { name: `Capa indisponível: ${book.title}`, exact: true })).toBeVisible();
+  const resume = page.getByRole("region", { name: "Continuar escrevendo", exact: true });
+  await expect(resume.getByRole("img", { name: `Capa indisponível: ${book.title}`, exact: true })).toBeVisible();
   const reads = () => page.evaluate(() => (window as unknown as { uiCalls: Record<string, number> }).uiCalls.read_image_data_url ?? 0);
   const before = await reads();
-  await recent.getByRole("button", { name: "Recarregar capa", exact: true }).click();
+  await resume.getByRole("button", { name: "Recarregar capa", exact: true }).click();
   await expect.poll(reads).toBeGreaterThan(before);
   await expect(page).toHaveURL(/\/library$/);
-  await expect(recent.getByRole("link", { name: `Retomar ${book.title}`, exact: true })).toBeVisible();
+  await expect(resume.getByRole("link", { name: "Abrir Códice", exact: true })).toBeVisible();
 });

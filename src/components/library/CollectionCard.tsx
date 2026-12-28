@@ -10,6 +10,7 @@ import type { useLibrary } from "@/hooks/useLibrary";
 export function CollectionCard({ entry, lib }: { entry: LibraryCollection; lib: ReturnType<typeof useLibrary> }) {
   const { collection, books, kind } = entry;
   const label = kind === "series" ? "Série" : "Universo";
+  const children = lib.collections.filter(c => c.kind === "series" && c.collection.universe_id === collection.id);
   const Icon = kind === "series" ? Layers : Orbit;
   return (
     <div className="grid min-w-0 rounded-lg outline-primary data-[dragging=true]:outline-2" {...lib.move.item(collection.id)}>
@@ -36,6 +37,7 @@ export function CollectionCard({ entry, lib }: { entry: LibraryCollection; lib: 
           </h2>
           <p className="mt-1.5 line-clamp-2 text-xs text-muted">{collection.description || (books.length ? "Abra para explorar os livros." : "Arraste livros para adicionar.")}</p>
           <div className="book-metadata mt-3 border-t border-border pt-2.5 text-xs text-muted">
+            {kind === "universe" && <span>{children.length} {children.length === 1 ? "série" : "séries"} · </span>}
             <span>{books.length} {books.length === 1 ? "livro" : "livros"}</span>
           </div>
         </div>

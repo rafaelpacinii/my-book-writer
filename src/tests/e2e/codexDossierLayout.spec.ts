@@ -97,7 +97,7 @@ test("appearances card distinguishes load failure and recovers on retry", async 
     let failOnce = true;
     const orig = Storage.prototype.getItem;
     Storage.prototype.getItem = function (key: string) {
-      if (key === "my_book_writer_worldbuilding_v1" && window.location.pathname.startsWith("/codex/sheet") && failOnce) {
+      if (key === "my_book_writer_worldbuilding_v1" && window.location.pathname.startsWith("/codex/sheet") && document.querySelector('[aria-label="Aparições no manuscrito"]') && failOnce) {
         failOnce = false;
         throw new Error("Falha simulada de leitura");
       }

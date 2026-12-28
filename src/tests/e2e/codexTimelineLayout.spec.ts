@@ -29,13 +29,14 @@ test("timeline supports free non-numeric eras, manual reorder persistence, entit
   await expect(list.locator("li").first()).toContainText("Fundação do Farol");
 
   // Manual reorder persists across reload
+  await list.getByRole("button", { name: "Pacto da Neblina" }).click();
   await page.getByRole("button", { name: "Mover Pacto da Neblina para cima" }).click();
   await expect(list.locator("li").first()).toContainText("Pacto da Neblina");
   await page.reload();
   await expect(list.locator("li").first()).toContainText("Pacto da Neblina");
 
   // Entity link opens the right codex sheet
-  await list.locator("li").first().getByRole("link", { name: "Porto Norte" }).click();
+  await page.getByRole("article").getByRole("link", { name: "Porto Norte" }).click();
   await expect(page).toHaveURL(/\/codex\/sheet\?/);
   await expect(page.getByRole("heading", { level: 1, name: "Porto Norte" })).toBeVisible();
 

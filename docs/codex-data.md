@@ -18,11 +18,24 @@ Novos registros usam UUIDv7. As tabelas possuem timestamps e exclusão lógica. 
 
 ## Escopo e compartilhamento
 
-Toda chamada informa `profile_id` e exatamente um `book_id` ou `universe_id`. O serviço resolve o escopo efetivo: Universo direto ativo do livro, Universo ativo da Série ou o próprio Livro. Nenhuma ficha pode pertencer simultaneamente a Livro e Universo. O banco também rejeita escopos de outro perfil.
+Toda chamada informa `profile_id` e exatamente um `book_id`, `series_id` ou `universe_id`. A resolução prioriza universo direto ativo, universo ativo da série, série ativa e livro avulso. Uma série independente sem volumes também tem Códice. O banco protege a exclusividade do proprietário e o isolamento por perfil.
 
-Ao vincular um livro a um Universo, suas fichas locais passam a pertencer ao Universo. O mesmo ocorre quando a Série desse livro é vinculada a um Universo. O trigger participa da transação existente de Livro/Série; uma falha reverte tanto o vínculo quanto a promoção das fichas. IDs, conteúdo, categorias e imagens permanecem iguais. Outros livros desse Universo passam a consultar as mesmas fichas.
+A Biblioteca apresenta a origem, o destino e a quantidade de fichas e eventos antes de confirmar um movimento com conteúdo. A transação que altera o vínculo reúne o material local no destino. Ao desfazer o vínculo, o material compartilhado fica no acervo anterior. O Códice de um proprietário excluído permanece consultável quando tem conteúdo. A extração de um modelo de estrutura continua disponível em fichas arquivadas.
 
-Fichas já compartilhadas pertencem ao Universo: retirar um livro ou uma Série não copia nem transfere o Códice do Universo para eles. Ao excluir Livro/Universo, suas fichas continuam consultáveis em um contexto arquivado. Contextos arquivados com conteúdo aparecem na listagem; editar, criar ou excluir fichas nesses contextos é bloqueado. É permitido extrair um modelo de estrutura de uma ficha arquivada.
+A migração `20261226020000_codex_series_scopes.sql` reúne os acervos dos volumes e preserva IDs, campos, imagens, documentos e vínculos. Cada volume mantém sua proveniência em `origin_book_id`. A cronologia legada incorpora os eventos em blocos pela ordem dos volumes, preservando a ordem interna. Homônimos continuam separados. O backup anterior passa pela mesma migração ao restaurar.
+
+### Extensão contextual (Fase 13.1 · `20261227010000_codex_context_and_resume.sql`)
+
+Migração aditiva preservando integralmente as 14 migrações anteriores e seus checksums:
+
+| Tabela | Responsabilidade |
+| --- | --- |
+| `codex_entity_work_links` | Associações explícitas ficha ↔ livro ou série para planejamento anterior à escrita. |
+| `codex_entity_views` | Histórico de consultas recentes por perfil, separado de `codex_entities.updated_at`. |
+| `book_writing_resume` | Último capítulo visitado, scroll, seleção e modo de leitura por perfil e livro. |
+| `codex_panel_preferences` | Preferências de largura (320–384 px), densidade, atalho e campos secundários por tipo. |
+
+`src/lib/api/codexContext.ts` (reexportado por `codex.ts` e `index.ts`) expõe `resolveCodexContextTree`, `listContextualCodexEntities`, `listCodexEntityWorkLinks`, `setCodexEntityWorkLinks`, `recordCodexEntityView`, `listRecentCodexViews`, `quickCreateCodexEntity`, `recordBookWritingResume`, `getBookWritingResume`, `getLatestWritingResume`, `getCodexPanelPreferences` e `saveCodexPanelPreferences`. As consultas contextuais agregam vínculos e campos textuais (`short_text`, `long_text`, `tags`) em lote, sem N+1 e sem carregar `document` ou imagens originais.
 
 ## Presets, campos e modelos
 

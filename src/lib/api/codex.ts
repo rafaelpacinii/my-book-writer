@@ -2,8 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { publishDataChange } from "@/lib/data/changes";
 import { codexError } from "@/lib/codex/errors";
 import * as browser from "@/lib/codex/browser";
-import type { CodexCategoryInput, CodexContext, CodexEntity, CodexKind, CodexScope, CodexScopeInput,
-  CodexSheet, CodexTemplate, CreateCodexEntityInput, UpdateCodexEntityInput } from "@/types/codex";
+import type { CodexCategoryInput, CodexContext, CodexEntity, CodexEntityType, CodexKind, CodexScope, CodexScopeInput,
+  CodexSheet, CodexTemplate, CreateCodexEntityInput, CreateCodexEntityTypeInput, DeleteCodexEntityTypeInput,
+  UpdateCodexEntityInput, UpdateCodexEntityTypeInput } from "@/types/codex";
 export { CodexError } from "@/lib/codex/errors";
 
 export async function callCodex<T>(command: string, args: Record<string, unknown>, fallback: () => T | Promise<T>, mutate = false): Promise<T> {
@@ -37,3 +38,14 @@ export const saveCodexTemplate = (scope: CodexScopeInput, entityId: string, name
   call<CodexTemplate>("save_codex_template", { scope, entityId, name }, () => browser.browserSaveTemplate(scope, entityId, name), true);
 export const deleteCodexTemplate = (profileId: string, id: string) =>
   call<void>("delete_codex_template", { profileId, id }, () => browser.browserDeleteTemplate(profileId, id), true);
+export const listCodexEntityTypes = (profileId: string) =>
+  call<CodexEntityType[]>("list_codex_entity_types", { profileId }, () => browser.browserListEntityTypes(profileId));
+export const createCodexEntityType = (input: CreateCodexEntityTypeInput) =>
+  call<CodexEntityType>("create_codex_entity_type", { input }, () => browser.browserCreateEntityType(input), true);
+export const updateCodexEntityType = (profileId: string, id: string, input: UpdateCodexEntityTypeInput) =>
+  call<CodexEntityType>("update_codex_entity_type", { profileId, id, input }, () => browser.browserUpdateEntityType(profileId, id, input), true);
+export const deleteCodexEntityType = (input: DeleteCodexEntityTypeInput) =>
+  call<void>("delete_codex_entity_type", { input }, () => browser.browserDeleteEntityType(input), true);
+export const toggleCodexEntityFavorite = (scope: CodexScopeInput, id: string, isFavorite: boolean) =>
+  call<CodexEntity>("toggle_codex_entity_favorite", { scope, id, isFavorite }, () => browser.browserToggleEntityFavorite(scope, id, isFavorite), true);
+export * from "./codexContext";

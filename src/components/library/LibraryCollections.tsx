@@ -1,3 +1,4 @@
+import { LibraryArchives } from "./LibraryArchives";
 import { ChevronDown, Library } from "lucide-react";
 import { LibraryTypeFilter } from "@/components/library/LibraryTypeFilter";
 import { LibraryFilters } from "@/components/library/LibraryFilters";
@@ -19,7 +20,8 @@ export function LibraryCollections({ lib }: { lib: ReturnType<typeof useLibrary>
           <LibraryTypeFilter value={lib.typeFilter} onChange={lib.setTypeFilter} scopeKind={lib.scope.kind} />
         </div>
         <LibraryFilters lib={lib} />
-        <LibraryRecentBooks lib={lib} />
+        {lib.scope.kind !== "root" && <LibraryRecentBooks lib={lib} />}
+        <LibraryArchives />
       </div>
     </nav>
   );

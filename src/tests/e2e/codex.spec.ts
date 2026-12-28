@@ -14,12 +14,21 @@ async function create(page: Page, name: string) {
   await expect(page.getByRole("link", { name: `Ver ficha de ${name}`, exact: true })).toBeVisible();
 }
 
+async function switchContext(page: Page, name: string) {
+  await page.getByRole("button", { name: "Trocar universo ou livro" }).click();
+  const picker = page.getByRole("dialog", { name: "Selecionar universo ou livro" });
+  await picker.getByLabel("Filtrar universos e livros").fill(name);
+  await picker.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+}
+
 test("creates all three kinds with presets, persists them and isolates books from a shared universe", async ({ page }) => {
   await seedUniverses(page);
-  await page.goto("/library");
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Códice", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Códice", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Universo ou livro")).toHaveValue("universe:world");
+  await page.goto("/books/view?bookId=v1");
+  await page.getByRole("navigation", { name: "Navegação principal" }).locator("[data-codex-trigger]").click();
+  await page.getByRole("button", { name: "Expandir Códice", exact: true }).click();
+  await page.getByRole("button", { name: "Enciclopédia" }).click();
+  await expect(page.getByRole("heading", { name: "Enciclopédia", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Aurora");
   await create(page, "Heroína de Aurora");
   await page.getByRole("tab", { name: "Lugares" }).click();
   await create(page, "Torre do Norte");
@@ -34,11 +43,11 @@ test("creates all three kinds with presets, persists them and isolates books fro
   await page.getByLabel("Buscar fichas").fill("ausente");
   await expect(page.getByRole("heading", { name: "Nenhuma ficha encontrada" })).toBeVisible();
   await page.getByRole("button", { name: "Limpar busca" }).click();
-  await page.getByLabel("Universo ou livro").selectOption("book:free");
+  await switchContext(page, "Avulso");
   await expect(page.getByRole("article")).toHaveCount(0);
   await create(page, "Pessoa do livro avulso");
   await page.goto("/codex?bookId=v1");
-  await expect(page.getByLabel("Universo ou livro")).toHaveValue("universe:world");
+  await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Aurora");
   await expect(page.getByRole("link", { name: "Ver ficha de Heroína de Aurora" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver ficha de Pessoa do livro avulso" })).toHaveCount(0);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("my_book_writer_codex_v1")!));
@@ -52,7 +61,7 @@ test("keeps context and tab through repeated history traversal and reload", asyn
   await page.goto("/codex?universeId=world&kind=character");
   await page.getByRole("tab", { name: "Lugares" }).click();
   await expect(page).toHaveURL(/kind=location/);
-  await page.getByLabel("Universo ou livro").selectOption("book:free");
+  await switchContext(page, "Avulso");
   await expect(page).toHaveURL(/bookId=free/);
   await page.getByRole("tab", { name: "Conceitos" }).click();
   await expect(page).toHaveURL(/kind=lore/);
@@ -60,20 +69,20 @@ test("keeps context and tab through repeated history traversal and reload", asyn
     await page.goBack();
     await expect(page.getByRole("tab", { name: "Lugares" })).toHaveAttribute("aria-selected", "true");
     await page.goBack();
-    await expect(page.getByLabel("Universo ou livro")).toHaveValue("universe:world");
+    await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Aurora");
     await page.goForward();
-    await expect(page.getByLabel("Universo ou livro")).toHaveValue("book:free");
+    await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Avulso");
     await page.goForward();
     await expect(page.getByRole("tab", { name: "Conceitos" })).toHaveAttribute("aria-selected", "true");
   }
   await page.reload();
-  await expect(page.getByLabel("Universo ou livro")).toHaveValue("book:free");
+  await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Avulso");
   await expect(page.getByRole("tab", { name: "Conceitos" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("retries IPC failures, preserves form values and prevents duplicate submission or closing while saving", async ({ page }) => {
   await mockCodex(page);
-  await page.goto("/codex");
+  await page.goto("/codex?bookId=pagination-test");
   await expect(page.locator("main").getByRole("alert")).toContainText("Não foi possível carregar as fichas.");
   await page.getByRole("button", { name: "Tentar novamente" }).click();
   const trigger = page.getByRole("button", { name: "Nova ficha", exact: true });
@@ -102,20 +111,19 @@ test("handles missing contexts, invalid deep links and corrupt storage without o
     localStorage.setItem("my_book_writer_universes", "[]");
   });
   await page.goto("/codex");
-  await expect(page.getByRole("heading", { name: "Seu mundo começa com uma história" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Nova ficha", exact: true })).toBeDisabled();
-  await expect(page.getByRole("link", { name: "Ir para a Biblioteca" })).toHaveAttribute("href", "/library");
+  await expect(page).toHaveURL(/\/library$/);
+
   await page.goto("/codex?bookId=missing");
-  await expect(page.locator("main").getByRole("alert")).toContainText("Livro ou Universo não encontrado neste perfil");
+  await expect(page.locator("main").getByRole("alert")).toContainText("Projeto não encontrado neste perfil");
   await page.goto("/codex?bookId=missing&universeId=missing");
-  await expect(page.locator("main").getByRole("alert")).toContainText("Escolha apenas um Livro ou Universo");
+  await expect(page.locator("main").getByRole("alert")).toContainText("Escolha apenas um livro, série ou universo");
   await page.evaluate(() => localStorage.setItem("my_book_writer_codex_v1", "{corrupt"));
-  await page.goto("/codex");
+  await page.goto("/codex?bookId=missing");
   await expect(page.locator("main").getByRole("alert")).toContainText("Seus dados foram preservados");
   expect(await page.evaluate(() => localStorage.getItem("my_book_writer_codex_v1"))).toBe("{corrupt");
   await page.evaluate(() => localStorage.removeItem("my_book_writer_codex_v1"));
-  await page.getByRole("button", { name: "Tentar novamente" }).click();
-  await expect(page.getByRole("heading", { name: "Seu mundo começa com uma história" })).toBeVisible();
+  await page.goto("/codex");
+  await expect(page).toHaveURL(/\/library$/);
 });
 
 test("archived universes retain readable sheets and disable creation", async ({ page }) => {
@@ -139,9 +147,9 @@ for (const theme of ["light", "dark"]) {
     await seedUniverses(page);
     await page.addInitScript((theme) => localStorage.setItem("mbw-theme-preference", theme), theme);
     await page.setViewportSize({ width: 440, height: 850 });
-    await page.goto("/codex");
+    await page.goto("/codex?universeId=world");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    await page.getByRole("button", { name: /Contexto e filtros/ }).click();
+
     const first = page.getByRole("tab", { name: "Personagens" });
     await first.focus();
     await page.keyboard.press("ArrowRight");

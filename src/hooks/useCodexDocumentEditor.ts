@@ -32,6 +32,7 @@ import type { SaveStatus } from "@/components/books/editor/useChapterEditor";
 
 export function useCodexDocumentEditor(params: {
   bookId: string | null;
+  seriesId: string | null;
   universeId: string | null;
   entityId: string;
   fieldId: string;
@@ -65,11 +66,12 @@ export function useCodexDocumentEditor(params: {
 
   const requestedScope: CodexScopeInput | null = useMemo(() => {
     if (!profile || !params.entityId || !params.fieldId) return null;
-    if (params.bookId && params.universeId) return null;
+    if ([params.bookId, params.seriesId, params.universeId].filter(x => x !== null).length !== 1) return null;
+    if (params.seriesId) return { profile_id: profile.id, series_id: params.seriesId };
     if (params.bookId) return { profile_id: profile.id, book_id: params.bookId };
     if (params.universeId) return { profile_id: profile.id, universe_id: params.universeId };
     return null;
-  }, [profile, params.bookId, params.universeId, params.entityId, params.fieldId]);
+  }, [profile, params.bookId, params.seriesId, params.universeId, params.entityId, params.fieldId]);
 
   useEffect(() => {
     if (profileLoading) return;
@@ -84,9 +86,7 @@ export function useCodexDocumentEditor(params: {
     void (async () => {
       try {
         const resolved = await resolveCodexScope(requestedScope);
-        const eff: CodexScopeInput = resolved.universe_id
-          ? { profile_id: resolved.profile_id, universe_id: resolved.universe_id }
-          : { profile_id: resolved.profile_id, book_id: resolved.book_id! };
+        const eff = requestedScope;
         const loaded = await getOrCreateCodexDocument(eff, params.entityId, params.fieldId);
         const list = await listCodexDocumentVersions(eff, loaded.id);
         if (!active) return;

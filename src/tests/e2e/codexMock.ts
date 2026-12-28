@@ -22,6 +22,11 @@ export async function mockCodex(page: Page) {
       runtime.codexCalls[command] = (runtime.codexCalls[command] ?? 0) + 1;
       if (command === "list_codex_contexts") return [{ id: book.id, name: book.title, kind: "book", is_archived: false }];
       if (command === "resolve_codex_scope") return { profile_id: book.profile_id, book_id: book.id, universe_id: null, is_archived: false };
+      if (command === "list_codex_entity_types") return [
+        { id: "type-character", profile_id: book.profile_id, slug: "character", name: "Personagem", plural_name: "Personagens",
+          family: "character", icon: "user-round", can_be_pov: true, can_be_location: false, default_template_id: null,
+          is_system: true, position: 0, created_at: book.created_at, updated_at: book.updated_at, deleted_at: null },
+      ];
       if (command === "list_codex_templates") return [template];
       if (command === "list_codex_entities") {
         if (runtime.codexCalls[command] === 1) throw { code: "storage", message: "Não foi possível carregar as fichas." };
