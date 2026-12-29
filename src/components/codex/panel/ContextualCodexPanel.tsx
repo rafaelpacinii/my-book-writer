@@ -14,36 +14,34 @@ import styles from "./codexPanel.module.css";
 interface Props {
   panel: CodexPanelStore;
   overlay: boolean;
+  side?: "left" | "right";
   isOpen?: boolean;
   instantExit?: boolean;
+  inertBehindOverlay?: boolean;
 }
 
-export function ContextualCodexPanel({ panel, overlay, isOpen = true, instantExit = false }: Props) {
-  const vm = useContextualCodexPanelMotion({ panel, isOpen, overlay, instantExit });
+export function ContextualCodexPanel({
+  panel, overlay, side = "right", isOpen = true, instantExit = false, inertBehindOverlay = false,
+}: Props) {
+  const vm = useContextualCodexPanelMotion({ panel, isOpen, overlay, side, instantExit });
   if (!vm.motion.isMounted) {
-    return (
-      <DiscardChangesModal isOpen={panel.discardPromptOpen}
-        onClose={panel.cancelDiscardQuickCreate} onDiscard={panel.confirmDiscardQuickCreate} />
-    );
+    return <DiscardChangesModal isOpen={panel.discardPromptOpen} onClose={panel.cancelDiscardQuickCreate} onDiscard={panel.confirmDiscardQuickCreate} />;
   }
   const isOverlay = vm.motion.effectiveMode === "overlay";
+  const panelClass = `${styles.panel} ${side === "left" ? styles.panelLeft : ""} ${isOverlay ? `${styles.overlay} ${side === "left" ? styles.overlayLeft : ""}` : ""}`;
   return (
     <>
-      {isOverlay && (
-        <div className={styles.scrim} data-panel-scrim="true" data-panel-state={vm.motion.state}
-          aria-hidden="true" onClick={panel.closePanel} />
-      )}
+      {isOverlay && <div className={styles.scrim} data-panel-scrim="true" data-panel-state={vm.motion.state} aria-hidden="true" onClick={panel.closePanel} />}
       <aside id="contextual-codex-panel" ref={vm.ref} aria-label="Códice contextual"
         onKeyDown={vm.onKeyDown} onTransitionEnd={vm.motion.onTransitionEnd}
         {...vm.motion.panelAttrs}
+        inert={inertBehindOverlay ? true : vm.motion.panelAttrs.inert}
         data-resizing={vm.resizing ? "true" : undefined}
         style={{ width: `${panel.panelWidth}px` }}
-        className={`${styles.panel} ${isOverlay ? styles.overlay : ""}`}>
+        className={panelClass}>
         {!isOverlay && (
-          <CodexPanelResizeHandle width={panel.panelWidth}
-            onLiveResize={panel.setPanelWidthLocal}
-            onCommitResize={panel.saveWidth}
-            onResizingChange={vm.setResizing} />
+          <CodexPanelResizeHandle width={panel.panelWidth} side={side}
+            onLiveResize={panel.setPanelWidthLocal} onCommitResize={panel.saveWidth} onResizingChange={vm.setResizing} />
         )}
         <CodexPanelHeader title={vm.title} showBack={panel.panelView !== "list"}
           onBack={vm.leaveToList} onExpand={() => panel.expandToFullCodex()} onClose={panel.closePanel} />
@@ -59,8 +57,7 @@ export function ContextualCodexPanel({ panel, overlay, isOpen = true, instantExi
         {panel.panelView === "detail" && <CodexPanelDetail panel={panel} />}
         {panel.panelView === "create" && <CodexPanelQuickCreate panel={panel} />}
       </aside>
-      <DiscardChangesModal isOpen={panel.discardPromptOpen}
-        onClose={panel.cancelDiscardQuickCreate} onDiscard={panel.confirmDiscardQuickCreate} />
+      <DiscardChangesModal isOpen={panel.discardPromptOpen} onClose={panel.cancelDiscardQuickCreate} onDiscard={panel.confirmDiscardQuickCreate} />
     </>
   );
 }

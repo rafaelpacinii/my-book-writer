@@ -38,14 +38,9 @@ export function Main({ bookId, chapterId }: MainProps) {
     <div data-editor-focus={ed.isFocusMode} className={`${styles.workspace} flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground`}>
       <EditorTopBars state={state} bookId={bookId} />
       <EditorWorkspace
-        ed={ed} rev={rev} ver={ver} chapterId={chapterId} bookId={bookId}
-        headingNumber={state.headingNumber} isReviewOpen={state.isReviewOpen}
-        onOpenReview={() => { state.setIsReviewOpen(true); }}
-        onCloseReview={() => state.setIsReviewOpen(false)}
-        isVersionOpen={state.isVersionOpen}
-        onCloseVersion={() => state.setIsVersionOpen(false)}
+        ed={ed} rev={rev} ver={ver} rightPanel={state.rightPanel}
+        chapterId={chapterId} bookId={bookId} headingNumber={state.headingNumber}
         isCodexOpen={state.isCodexOpen}
-        onCloseCodex={() => state.setIsCodexOpen(false)}
       />
       <EditorFooter wordCount={ed.wordCount} readingTime={ed.readingTime} viewMode={ed.viewMode}
         onViewModeChange={ed.setViewMode} saveStatus={ed.saveStatus} autosaveEnabled={ed.preferences.autosaveEnabled}

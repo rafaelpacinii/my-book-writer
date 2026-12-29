@@ -1,3 +1,29 @@
+# Ciclo de UX 2 · Fase 20.1–20.3 · Laterais independentes no editor (C10)
+
+**28/12/2026 · Antigravity · Branch `feature/editor-20-panels` sobre `develop` (`e795772`, após PR #150 / 13C.1 e PR #151 / 11B).** Ficha: `docs/ux/ciclo-2/20-paineis.md` · Contratos: `docs/ux/ciclo-2/contratos.md`.
+
+## Objetivo e plano Impeccable (`shape` → `extract`, `layout`, `adapt`, `harden`)
+
+Reposicionar o Códice contextual à **esquerda** no editor e unificar **Capítulos, Revisão e Histórico** em uma única lateral direita com abas (`tablist`/`tab`/`tabpanel`) e fallback de seletor compacto quando a largura do cabeçalho não comportar os três nomes. Ambos os lados são independentes (sem exclusão mútua), respeitam C01 v1.2, C02 (`@dnd-kit`), a regra exata de `560 px` úteis no editor e no máximo **1** sobreposição ativa por vez.
+
+- **Modo:** `Operate` (navegação, revisão, versões e consulta); `Read` no detalhe da ficha.
+- **Composição aprovada (20.1):** `[Menu principal] → [Códice (esquerda, 320–384 px)] → [Manuscrito] → [Capítulos | Revisão | Histórico (direita, 360 px / trilho 48 px)]`. O Códice global no `AppShell` permanece como está até `13C.2`.
+- **Critérios de aceite:** largura estável sem saltos ao alternar abas, teclado `ArrowLeft`/`ArrowRight`/`Home`/`End` + `Enter`/`Space` + `Tab`, preservação de rascunhos de comentário e rótulo de snapshot por capítulo, seleção reversa em parágrafo 43 acentuado repetido (contínuo e paginado), modo foco preservando arranjo anterior, divisória esquerda ampliando para a direita com cancelamento por `Escape`, e `C02` intacto à direita.
+- **Execução — CONCLUÍDA (navegador / Vitest / governança):**
+  - **Modelo C10 puro:** `src/utils/editorPanelsLayout.ts` + `editorPanelsLayout.test.ts` (fronteira exata `559 / 560 / 561 px`, ambos acoplados a `1440 px`, precedência por `lastOpenedSide`, no máximo 1 overlay ativo, modo foco ocultando lateral direita).
+  - **Códice contextual à esquerda:** `codexPanel.module.css`, `CodexPanelResizeHandle.tsx` (`side="left"`: arrastar/seta direita amplia, `Escape` cancela), `useContextualCodexPanelMotion.ts`, `ContextualCodexPanel.tsx`.
+  - **Lateral direita unificada (`Capítulos | Revisão | Histórico`, todos `.tsx <= 70` linhas):** `useEditorRightPanelState.ts`, `useEditorPanelsLayout.ts`, `useMainEditorState.ts` (removida exclusão mútua entre esquerda e direita), `useCodexSelection.ts` (invalida por revisão e retorna `boolean`), `useSnapshotForm.ts` + `NewSnapshotForm.tsx` + `VersionDrawerBody.tsx` (rascunho do rótulo preservado por capítulo), `src/components/books/editor/rightPanel/*` (`EditorRightPanel`, `EditorRightPanelHeader` com `tablist` + fallback `<select>`, `EditorRightPanelCollapsed`, `EditorRightPanelBody`, `ChaptersTabPanel` com C02 `@dnd-kit`, `ReviewTabPanel`, `VersionsTabPanel`, `useRightPanelHeader`, `useRightPanelCollapseFocus`, `editorRightPanel.module.css`) e `EditorWorkspace.tsx`.
+  - **Verificações realmente executadas:**
+    - `python3 scripts/ai_checks.py verify --scope frontend && python3 scripts/ai_checks.py verify --scope governance && git diff --check`: **exit 0** — `tsc --noEmit`, `eslint src --max-warnings=0`, Vitest **34/34 arquivos · 148/148 testes**, `check:ui` (todos os `.tsx <= 70` linhas), `vite build` (**791 ms**), `webdriver.test.mjs` **4/4**, governança **26/26** (`0.2.0-beta.1`).
+    - Playwright (Chromium + Firefox, prévia estática isolada `http://127.0.0.1:32571`, encerrada ao final, zero baselines alterados):
+      - Matriz completa (`editorPanels`, `editorChrome`, `editorCodexReturn`, `review`, `reviewConcurrency`, `versionHistory`, `sidePanelMotion`, `liveReorder`, `contextualCodex`, `uiMotion`): **158/164** na primeira passada (100% de `editorChrome`, `editorCodexReturn`, `contextualCodex`, `review`, `reviewConcurrency`, `versionHistory`, `liveReorder` e `uiMotion` verdes).
+      - Revalidação pós-correção (`useRightPanelCollapseFocus.ts` + escopo de botão no trilho em `editorPanels.spec.ts`): `sidePanelMotion` **22/22** e `editorPanels` **10/10** verdes nos dois motores.
+  - **Auditoria visual Impeccable (`shape`, `extract`, `layout`, `adapt`, `harden`, `critique`, `audit`, `polish`):** inspecionadas 10 capturas em `docs/testes/fase-20-1-3/` (gitignored) — claro e escuro em `1440×900` (ambos lados acoplados, troca estável de abas sem salto, trilho direito recolhido simétrico de `48 px`) e `800×600` (overlay único à esquerda). Sem defeitos visuais remanescentes.
+  - **Pendências / limitações:** `phases34Worldbuilding.spec.ts` (teste legado de Quick Peek) não foi alterado nem incluído nesta bateria; homologação desktop Tauri (WebView2 Windows / WebKitGTK Linux) permanece pendente.
+  - **Próxima ação:** passar para **13C.2** (`feature/ux-13c-codex-panel` — entrada global do Códice à esquerda no `AppShell` e escolha de projeto sem sair de Início/raiz da Biblioteca). Nenhum commit, push ou PR foi executado.
+
+---
+
 # Ciclo de UX 2 · Fase 11B · Movimento de todos os menus laterais
 
 **28/12/2026 · Antigravity · Branch `feature/ux-11b-side-panels` sobre `develop` (`50f24b5`, merge da PR #150 / Fase 13C.1).** [Ficha 11B](docs/ux/ciclo-2/11b-paineis-movimento.md) · [Contratos C01/C10](docs/ux/ciclo-2/contratos.md) · [Coordenação](docs/ux/ciclo-2/coordenacao.md)

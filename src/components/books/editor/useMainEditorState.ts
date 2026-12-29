@@ -1,6 +1,7 @@
+import React from "react";
 import { useCodexSelection } from "./useCodexSelection";
-import React, { useState } from "react";
 import { useChapterEditor } from "./useChapterEditor";
+import { useEditorRightPanelState } from "./useEditorRightPanelState";
 import { useReview } from "@/hooks/useReview";
 import { useChapterVersions } from "@/hooks/useChapterVersions";
 import { useCodexPanel } from "@/hooks/useCodexPanel";
@@ -14,9 +15,6 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
     ed.saveStatus !== "saved", !ed.isLoading && ed.chapter?.id === chapterId);
   const ver = useChapterVersions(chapterId, ed.chapter?.track_changes_enabled ?? false);
   const codex = useCodexPanel();
-  const [panel, setPanel] = useState<"review" | "versions" | null>(null);
-  const isReviewOpen = panel === "review" && !codex.isOpen;
-  const isVersionOpen = panel === "versions" && !codex.isOpen;
   const isCodexOpen = codex.isOpen;
 
   const { restore: restoreSelection, captureAnchor } = useCodexSelection(ed.contentRef, chapterId, {
@@ -25,7 +23,21 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
     contentRevision: ed.chapter?.content_revision ?? 0,
     viewMode: ed.viewMode,
   });
+
+  const rightPanel = useEditorRightPanelState({
+    chapterId,
+    isOpen: ed.isDrawerOpen,
+    setIsOpen: ed.setIsDrawerOpen,
+    restoreSelection,
+  });
+
+  const isReviewOpen = rightPanel.isOpen && rightPanel.activeTab === "review";
+  const isVersionOpen = rightPanel.isOpen && rightPanel.activeTab === "versions";
   const returning = React.useRef(false);
+  const onOpenCodexRef = React.useRef(() => rightPanel.setLastOpenedSide("left"));
+  React.useEffect(() => {
+    onOpenCodexRef.current = () => rightPanel.setLastOpenedSide("left");
+  });
 
   React.useLayoutEffect(() => {
     if (!codex.isOpen && returning.current) restoreSelection();
@@ -34,7 +46,7 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
 
   React.useEffect(() => {
     codex.registerEditorCallbacks(
-      () => setPanel(null),
+      () => onOpenCodexRef.current(),
       () => { returning.current = true; },
     );
     codex.registerEditorSession(captureAnchor, ed.saveNow);
@@ -44,23 +56,20 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
     };
   });
 
-  const setIsReviewOpen = (open: boolean) => {
-    if (open) codex.closePanel();
-    setPanel((current) => open ? "review" : current === "review" ? null : current);
-  };
-  const setIsVersionOpen = (open: boolean) => {
-    if (open) codex.closePanel();
-    setPanel((current) => open ? "versions" : current === "versions" ? null : current);
-  };
+  const setIsReviewOpen = () => rightPanel.toggleExternalTab("review");
+  const setIsVersionOpen = () => rightPanel.toggleExternalTab("versions");
   const setIsCodexOpen = (open: boolean) => {
-    if (open) { setPanel(null); codex.openPanel(); }
-    else { returning.current = isCodexOpen; codex.closePanel(); }
+    if (open) {
+      rightPanel.setLastOpenedSide("left");
+      codex.openPanel();
+    } else {
+      returning.current = isCodexOpen;
+      codex.closePanel();
+    }
   };
 
   React.useEffect(() => {
-    if (ed.lastSavedAt && ver.trackChanges) {
-      void ver.refreshVersions();
-    }
+    if (ed.lastSavedAt && ver.trackChanges) void ver.refreshVersions();
   }, [ed.lastSavedAt, ver.trackChanges, ver.refreshVersions]);
 
   React.useEffect(() => {
@@ -71,12 +80,10 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
         ed.setIsFocusMode((prev) => !prev);
       } else if (matchesShortcut(e, ed.preferences.shortcuts.versionsDrawer)) {
         e.preventDefault();
-        codex.closePanel();
-        setPanel((current) => current === "versions" ? null : "versions");
+        rightPanel.toggleExternalTab("versions");
       } else if (matchesShortcut(e, ed.preferences.shortcuts.reviewDrawer)) {
         e.preventDefault();
-        codex.closePanel();
-        setPanel((current) => current === "review" ? null : "review");
+        rightPanel.toggleExternalTab("review");
       } else if (matchesShortcut(e, ed.preferences.shortcuts.newChapter)) {
         e.preventDefault();
         ed.setIsNewChapterModalOpen(true);
@@ -84,7 +91,7 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
     };
     window.addEventListener("keydown", handleKeys);
     return () => window.removeEventListener("keydown", handleKeys);
-  }, [ed.preferences.shortcuts, ed.setIsFocusMode, ed.setIsNewChapterModalOpen, codex]);
+  }, [ed.preferences.shortcuts, ed.setIsFocusMode, ed.setIsNewChapterModalOpen, rightPanel]);
 
   const standardIndex = ed.chapters
     .slice(0, ed.currentIndex)
@@ -92,11 +99,10 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
   const headingNumber = formatChapterHeadingLabel(ed.chapter || { chapter_type: "standard" }, standardIndex);
 
   return {
-    ed, rev, ver,
+    ed, rev, ver, rightPanel,
     isReviewOpen, setIsReviewOpen,
     isVersionOpen, setIsVersionOpen,
     isCodexOpen, setIsCodexOpen,
     headingNumber,
   };
 }
-

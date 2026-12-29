@@ -8,9 +8,10 @@ export function useContextualCodexPanelMotion(options: {
   panel: CodexPanelStore;
   isOpen: boolean;
   overlay: boolean;
+  side?: "left" | "right";
   instantExit?: boolean;
 }) {
-  const { panel, isOpen, overlay, instantExit = false } = options;
+  const { panel, isOpen, overlay, side = "right", instantExit = false } = options;
   const { pathname } = useLocation();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -18,7 +19,7 @@ export function useContextualCodexPanelMotion(options: {
 
   const motion = useSidePanelMotion({
     isOpen,
-    side: "right",
+    side,
     mode: overlay ? "overlay" : "fixed",
     routeKey: pathname,
     instantExit,

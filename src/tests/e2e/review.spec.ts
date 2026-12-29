@@ -137,9 +137,13 @@ test("new and edited drafts survive closing, history and focus while staying sco
   await expect(panel(page).getByLabel("Editar comentário")).toHaveValue("Edição ainda em andamento");
   await page.keyboard.press("Control+Shift+h"); await page.keyboard.press("Control+Shift+r");
   await expect(panel(page).getByLabel("Novo comentário", { exact: true })).toHaveValue("Rascunho do primeiro capítulo");
-  await page.getByRole("complementary").filter({ hasText: "Capítulos" }).getByText(second.title, { exact: true }).click();
+  await page.getByRole("tab", { name: "Capítulos", exact: true }).click();
+  await page.getByRole("complementary", { name: "Capítulos", exact: true }).getByText(second.title, { exact: true }).click();
+  await page.getByRole("tab", { name: /Revisão/ }).click();
   await expect(panel(page).getByLabel("Novo comentário", { exact: true })).toHaveValue("");
-  await page.getByRole("complementary").filter({ hasText: "Capítulos" }).getByText(chapter.title, { exact: true }).click();
+  await page.getByRole("tab", { name: "Capítulos", exact: true }).click();
+  await page.getByRole("complementary", { name: "Capítulos", exact: true }).getByText(chapter.title, { exact: true }).click();
+  await page.getByRole("tab", { name: /Revisão/ }).click();
   await expect(panel(page).getByLabel("Novo comentário", { exact: true })).toHaveValue("Rascunho do primeiro capítulo");
 });
 
