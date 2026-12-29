@@ -30,6 +30,7 @@ test("codex keeps its list, search and scroll while changing sheets and protects
   await page.getByLabel("Buscar fichas").fill("Aurora");
   await page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 1", exact: true }).click();
   await page.getByRole("button", { name: "Ver fichas", exact: true }).click();
+  await expect(page.locator("#codex-navigation")).toHaveAttribute("data-panel-settled", "true");
   const list = page.locator("[data-codex-list]");
   await list.evaluate((element) => { element.setAttribute("data-persisted", "yes"); element.scrollTop = 280; });
   const previousScroll = await list.evaluate((element) => element.scrollTop);

@@ -7,8 +7,12 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  overflow: hidden;
   background: var(--app-chrome);
   color: var(--foreground);
+  transition:
+    width var(--motion-enter) var(--motion-ease-out),
+    padding var(--motion-enter) var(--motion-ease-out);
 }
 
 .sidebar-section-label {

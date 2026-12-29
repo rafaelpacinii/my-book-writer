@@ -2,6 +2,8 @@ import type { ChapterVersionSummary } from "@/types/chapterVersion";
 
 export interface VersionDrawerProps {
   isOpen: boolean;
+  overlay?: boolean;
+  instantExit?: boolean;
   onClose: () => void;
   versions: ChapterVersionSummary[];
   trackChanges: boolean;

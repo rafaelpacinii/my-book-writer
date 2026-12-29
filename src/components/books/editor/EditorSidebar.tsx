@@ -7,28 +7,29 @@ import { EditorSidebarCollapsed } from "./EditorSidebarCollapsed";
 import { EditorSidebarHeader } from "./EditorSidebarHeader";
 import { SortableSidebarItem } from "./SortableSidebarItem";
 import { EditorSidebarItem } from "./EditorSidebarItem";
+import { useEditorSidebarMotion } from "./useEditorSidebarMotion";
 import type { EditorSidebarProps } from "./editorSidebarTypes";
 
 export function EditorSidebar(p: EditorSidebarProps) {
   const dnd = useSortableListDnd(p.chapters, p.onReorderChapters);
-  if (!p.isOpen) return <EditorSidebarCollapsed onToggleOpen={p.onToggleOpen} />;
+  const { asideRef, expandButtonRef, motion } = useEditorSidebarMotion(p.isOpen);
+  if (!motion.isMounted) {
+    return <EditorSidebarCollapsed buttonRef={expandButtonRef} onToggleOpen={p.onToggleOpen} />;
+  }
 
   const labeled = labelChapters(dnd.ordered);
   const activeEntry = dnd.activeId ? labeled.find((entry) => entry.chapter.id === dnd.activeId) : undefined;
 
   return (
-    <aside className="w-[244px] h-full shrink-0 border-r border-border bg-surface flex flex-col justify-between py-4 px-3 select-none">
+    <aside ref={asideRef} onTransitionEnd={motion.onTransitionEnd} {...motion.panelAttrs}
+      className="w-[244px] h-full shrink-0 border-r border-border bg-surface flex flex-col justify-between py-4 px-3 select-none">
       <div className="flex-1 flex flex-col min-h-0">
         <EditorSidebarHeader onToggleOpen={p.onToggleOpen} />
         <DragDropProvider key={dnd.resetKey} sensors={dndSensors} onDragStart={dnd.onDragStart} onDragOver={dnd.onDragOver} onDragEnd={dnd.onDragEnd}>
           <div className="flex-1 overflow-y-auto space-y-1.5 pr-1" data-drag-active={Boolean(dnd.activeId) || undefined}>
             {labeled.map(({ chapter: chap, label }, index) => (
               <SortableSidebarItem
-                key={chap.id}
-                id={chap.id}
-                index={index}
-                badge={label}
-                title={chap.title}
+                key={chap.id} id={chap.id} index={index} badge={label} title={chap.title}
                 isActive={chap.id === p.currentChapterId}
                 onClick={() => p.onSelectChapter(chap.id)}
                 onDeleteClick={p.onDeleteChapter ? () => p.onDeleteChapter?.(chap) : undefined}
@@ -49,12 +50,8 @@ export function EditorSidebar(p: EditorSidebarProps) {
         </p>
       </div>
       <div className="pt-3 border-t border-border mt-2">
-        <button
-          type="button"
-          data-motion="secondary"
-          onClick={p.onNewChapterClick}
-          className="w-full h-11 rounded-lg border border-control-border bg-surface hover:bg-surface-hover text-[13px] font-bold text-foreground flex items-center justify-center cursor-pointer"
-        >
+        <button type="button" data-motion="secondary" onClick={p.onNewChapterClick}
+          className="w-full h-11 rounded-lg border border-control-border bg-surface hover:bg-surface-hover text-[13px] font-bold text-foreground flex items-center justify-center cursor-pointer">
           + Novo capítulo
         </button>
       </div>

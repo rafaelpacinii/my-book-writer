@@ -22,11 +22,11 @@
   grid-template-columns: 320px minmax(0, 1fr);
 }
 
-.studio[data-selected="true"][data-list-open="false"] {
+.studio[data-selected="true"][data-list-mounted="false"] {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.studio[data-selected="true"][data-list-open="false"] .rail {
+.studio[data-selected="true"][data-list-mounted="false"] .rail {
   display: none;
 }
 
