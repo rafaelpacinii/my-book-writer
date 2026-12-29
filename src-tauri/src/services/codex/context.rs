@@ -4,7 +4,36 @@ use crate::error::AppError;
 use crate::repositories::codex::CodexRepository as Repo;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, OnceLock};
 use uuid::Uuid;
+
+const MAX_QUICK_CREATE_IDEMPOTENCY_ENTRIES: usize = 512;
+
+fn quick_create_cache() -> &'static Mutex<HashMap<(String, String), String>> {
+    static CACHE: OnceLock<Mutex<HashMap<(String, String), String>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn lookup_idempotent_entity(profile_id: &str, request_id: &str) -> Option<String> {
+    let cache = quick_create_cache().lock().ok()?;
+    cache
+        .get(&(profile_id.to_string(), request_id.to_string()))
+        .cloned()
+}
+
+fn store_idempotent_entity(profile_id: &str, request_id: &str, entity_id: &str) {
+    if let Ok(mut cache) = quick_create_cache().lock() {
+        if cache.len() >= MAX_QUICK_CREATE_IDEMPOTENCY_ENTRIES {
+            if let Some(evict) = cache.keys().next().cloned() {
+                cache.remove(&evict);
+            }
+        }
+        cache.insert(
+            (profile_id.to_string(), request_id.to_string()),
+            entity_id.to_string(),
+        );
+    }
+}
 
 fn fold_char(ch: char) -> char {
     match ch.to_ascii_lowercase() {
@@ -22,6 +51,7 @@ fn fold_char(ch: char) -> char {
 
 pub(super) fn normalize_search(text: &str) -> String {
     text.chars()
+        .filter(|ch| !('\u{0300}'..='\u{036F}').contains(ch))
         .flat_map(|ch| {
             let folded = fold_char(ch);
             folded.to_lowercase()
@@ -487,6 +517,13 @@ impl CodexService<'_> {
             .filter(|s| !s.is_empty())
             .map(str::to_string);
         let favorites_only = input.favorites_only.unwrap_or(false);
+        let entity_ids_filter: Option<HashSet<String>> = input.entity_ids.as_ref().map(|ids| {
+            ids.iter()
+                .map(|s| s.trim())
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect()
+        });
 
         let coverage_series_books: HashSet<&str> = if coverage_kind == "series" {
             books
@@ -503,6 +540,11 @@ impl CodexService<'_> {
         for entity in entities {
             if !seen.insert(entity.id.clone()) {
                 continue;
+            }
+            if let Some(ref ids) = entity_ids_filter {
+                if !ids.contains(&entity.id) {
+                    continue;
+                }
             }
             let etype = entity
                 .entity_type_id
@@ -787,6 +829,20 @@ impl CodexService<'_> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let scope = Repo::scope(&mut tx, &input.scope).await?;
         writable(&scope)?;
+        let request_id = input
+            .client_request_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+        if let Some(ref req_id) = request_id {
+            if let Some(existing_id) = lookup_idempotent_entity(&scope.profile_id, req_id) {
+                if let Ok(existing_sheet) = Repo::sheet(&mut tx, &scope, &existing_id).await {
+                    tx.commit().await?;
+                    return Ok(existing_sheet);
+                }
+            }
+        }
         presets::ensure(&mut tx, &scope.profile_id).await?;
         types::ensure_system_types(&mut tx, &scope.profile_id).await?;
         let resolved_type = if let Some(ref type_id) = input.entity_type_id {
@@ -872,6 +928,9 @@ impl CodexService<'_> {
         }
         let sheet = Repo::sheet(&mut tx, &scope, &id).await?;
         tx.commit().await?;
+        if let Some(ref req_id) = request_id {
+            store_idempotent_entity(&scope.profile_id, req_id, &sheet.entity.id);
+        }
         Ok(sheet)
     }
 }

@@ -52,6 +52,7 @@ export interface ContextualCodexQueryInput {
   query?: string | null;
   entity_type_id?: string | null;
   kind?: CodexKind | null;
+  entity_ids?: string[] | null;
   favorites_only?: boolean | null;
   status?: string | null;
   limit?: number | null;
@@ -150,6 +151,7 @@ export interface QuickCreateCodexEntityInput {
   associate_book_id?: string | null;
   associate_series_id?: string | null;
   link_chapter_id?: string | null;
+  client_request_id?: string | null;
 }
 
 export interface CodexPanelPreferences {

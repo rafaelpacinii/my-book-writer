@@ -94,11 +94,11 @@ test("category jump menu handles 12 categories and Escape closes inner gallery m
 test("appearances card distinguishes load failure and recovers on retry", async ({ page }) => {
   await seedUniverses(page);
   await page.addInitScript(() => {
-    let failOnce = true;
+    let failCount = 0;
     const orig = Storage.prototype.getItem;
     Storage.prototype.getItem = function (key: string) {
-      if (key === "my_book_writer_worldbuilding_v1" && window.location.pathname.startsWith("/codex/sheet") && document.querySelector('[aria-label="Aparições no manuscrito"]') && failOnce) {
-        failOnce = false;
+      if (key === "my_book_writer_worldbuilding_v1" && window.location.pathname.startsWith("/codex/sheet") && document.querySelector('[aria-label="Aparições no manuscrito"]') && failCount < 2) {
+        failCount += 1;
         throw new Error("Falha simulada de leitura");
       }
       return orig.call(this, key);

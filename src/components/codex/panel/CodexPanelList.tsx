@@ -1,64 +1,61 @@
-import { useMemo } from "react";
+import { Archive } from "lucide-react";
 import { CodexPanelGroup } from "./CodexPanelGroup";
-import { groupInitialContextualCodex, rankContextualCodexEntities } from "@/utils/codexContextualSearch";
+import { CodexPanelState } from "./CodexPanelState";
+import { takeUniqueCodexEntities } from "@/utils/codexContextualSearch";
 import type { CodexPanelStore } from "@/hooks/useCodexPanelStore";
 import styles from "./codexPanel.module.css";
 
 export function CodexPanelList({ panel }: { panel: CodexPanelStore }) {
   const scope = panel.ownerScope;
-  const hasQuery = Boolean(panel.query.trim());
-  const ranked = useMemo(() => rankContextualCodexEntities(panel.items, {
-    query: panel.query,
-    entityTypeId: panel.entityTypeFilter === "all" ? null : panel.entityTypeFilter,
-    favoritesOnly: panel.favoritesOnly,
-    status: panel.statusFilter || null,
-  }), [panel.items, panel.query, panel.entityTypeFilter, panel.favoritesOnly, panel.statusFilter]);
-
-  const groups = useMemo(() => groupInitialContextualCodex(ranked), [ranked]);
   if (!scope) return null;
 
-  if (panel.isLoading && panel.items.length === 0) {
-    return <p className="p-4 text-xs text-muted">Carregando fichas…</p>;
-  }
-  if (panel.error) {
-    return (
-      <div role="alert" className="p-4 text-xs text-danger">
-        <p>{panel.error}</p>
-        <button type="button" onClick={panel.refresh} className="mt-2 font-semibold underline">Tentar novamente</button>
-      </div>
-    );
-  }
-  if (ranked.length === 0) {
-    return (
-      <div className="p-4 text-center text-xs text-muted">
-        <p>{hasQuery ? "Nenhuma ficha corresponde à busca." : "Este Códice ainda não possui fichas."}</p>
-        {!panel.isArchived && (
-          <button type="button" onClick={() => panel.openQuickCreate(hasQuery ? { name: panel.query.trim() } : null)}
-            className="mt-2 font-semibold text-primary hover:underline">
-            Criar nova ficha
-          </button>
-        )}
-      </div>
-    );
+  if ((panel.isLoading && (!panel.hasLoaded || panel.items.length === 0)) || panel.error || panel.items.length === 0) {
+    return <CodexPanelState panel={panel} />;
   }
 
   const covLabel = panel.effectiveCoverage?.kind === "universe" ? "Neste universo" : "Nesta obra";
-  if (hasQuery) {
-    return (
-      <div className={styles.scroll}>
-        <CodexPanelGroup title="Neste capítulo" list={ranked.filter((i) => i.match_tier === "chapter")} scope={scope} onSelect={panel.openEntityDetail} />
-        <CodexPanelGroup title={covLabel} list={ranked.filter((i) => i.match_tier === "coverage")} scope={scope} onSelect={panel.openEntityDetail} />
-        <CodexPanelGroup title="No restante do universo" list={ranked.filter((i) => i.match_tier === "rest_of_owner")} scope={scope} showOrigin onSelect={panel.openEntityDetail} />
-      </div>
-    );
-  }
+  const inChapter = panel.items.filter((i) => i.match_tier === "chapter");
+  const inCoverage = panel.items.filter((i) => i.match_tier === "coverage");
+  const restOfOwner = panel.items.filter((i) => i.match_tier === "rest_of_owner");
+
+  const used = new Set<string>();
+  const initialChapter = takeUniqueCodexEntities(inChapter, used, 12);
+  const initialCoverage = takeUniqueCodexEntities(inCoverage, used, 12);
+  const initialFavorites = takeUniqueCodexEntities(panel.favoriteItems, used, 8);
+  const initialRecent = takeUniqueCodexEntities(panel.recentItems, used, 6);
+  const remaining = takeUniqueCodexEntities(panel.items, used, panel.items.length);
 
   return (
-    <div className={styles.scroll}>
-      <CodexPanelGroup title="Neste capítulo" list={groups.inChapter} scope={scope} onSelect={panel.openEntityDetail} />
-      <CodexPanelGroup title={covLabel} list={groups.inCoverage} scope={scope} onSelect={panel.openEntityDetail} />
-      <CodexPanelGroup title="Favoritos" list={groups.favorites} scope={scope} onSelect={panel.openEntityDetail} />
-      <CodexPanelGroup title="Consultados recentemente" list={groups.recent} scope={scope} showOrigin onSelect={panel.openEntityDetail} />
+    <div ref={panel.listScrollRef} className={styles.scroll}>
+      {panel.isArchived && (
+        <p className="flex items-center gap-1.5 rounded-lg bg-surface-hover px-2.5 py-1.5 text-[11px] text-muted">
+          <Archive size={13} aria-hidden="true" />Códice arquivado · Somente leitura
+        </p>
+      )}
+      {panel.hasAnyFilter ? (
+        <>
+          <p role="status" className="text-[11px] text-muted tabular-nums">
+            {panel.totalCount} {panel.totalCount === 1 ? "resultado" : "resultados"}
+          </p>
+          <CodexPanelGroup title="Neste capítulo" list={inChapter} scope={scope} onSelect={panel.openEntityDetail} />
+          <CodexPanelGroup title={covLabel} list={inCoverage} scope={scope} onSelect={panel.openEntityDetail} />
+          <CodexPanelGroup title="No restante do universo" list={restOfOwner} scope={scope} showOrigin onSelect={panel.openEntityDetail} />
+        </>
+      ) : (
+        <>
+          <CodexPanelGroup title="Neste capítulo" list={initialChapter} scope={scope} onSelect={panel.openEntityDetail} />
+          <CodexPanelGroup title={covLabel} list={initialCoverage} scope={scope} onSelect={panel.openEntityDetail} />
+          <CodexPanelGroup title="Favoritos" list={initialFavorites} scope={scope} onSelect={panel.openEntityDetail} />
+          <CodexPanelGroup title="Consultados recentemente" list={initialRecent} scope={scope} showOrigin onSelect={panel.openEntityDetail} />
+          <CodexPanelGroup title="Todas as fichas" list={remaining} scope={scope} showOrigin onSelect={panel.openEntityDetail} />
+        </>
+      )}
+      {panel.hasMore && (
+        <button type="button" data-motion="secondary" disabled={panel.isLoadingMore} onClick={panel.loadMore}
+          className="inline-flex h-8 w-full shrink-0 items-center justify-center rounded-lg border border-control-border bg-background px-3 text-xs font-medium text-foreground hover:bg-surface-hover disabled:opacity-50">
+          {panel.isLoadingMore ? "Carregando…" : `Carregar mais (${panel.items.length} de ${panel.totalCount})`}
+        </button>
+      )}
     </div>
   );
 }

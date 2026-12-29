@@ -21,7 +21,14 @@ export function Main({ bookId, chapterId }: MainProps) {
     : goals?.book_word_goal
       ? `Livro: ${goals.book_total_words.toLocaleString("pt-BR")}/${goals.book_word_goal.toLocaleString("pt-BR")}`
       : null;
-  useChapterVisit(bookId, chapterId, !ed.isLoading && ed.chapter?.id === chapterId, ed.viewMode, ed.book?.profile_id);
+  useChapterVisit(
+    bookId,
+    chapterId,
+    !ed.isLoading && ed.chapter?.id === chapterId,
+    ed.viewMode,
+    ed.book?.profile_id,
+    ed.chapter?.content_revision,
+  );
   useSaveBeforeNavigation(Boolean(ed.chapter), ed.saveNow);
 
   if (ed.isLoading || (ed.chapter && ed.chapter.id !== chapterId)) return <EditorSkeleton />;

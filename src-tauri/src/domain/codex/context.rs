@@ -54,6 +54,8 @@ pub struct ContextualCodexQueryInput {
     pub query: Option<String>,
     pub entity_type_id: Option<String>,
     pub kind: Option<CodexKind>,
+    #[serde(default)]
+    pub entity_ids: Option<Vec<String>>,
     pub favorites_only: Option<bool>,
     pub status: Option<String>,
     pub limit: Option<i64>,
@@ -161,6 +163,8 @@ pub struct QuickCreateCodexEntityInput {
     pub associate_book_id: Option<String>,
     pub associate_series_id: Option<String>,
     pub link_chapter_id: Option<String>,
+    #[serde(default)]
+    pub client_request_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -1,3 +1,42 @@
+# Ciclo de UX 2 · Fase 13C.1 · Correções funcionais do Códice (Lotes A–E)
+
+Data: 28/12/2026. Branch `feature/ux-13c-codex-experience` no worktree `/home/rafael/dev/projetos/pessoais/my-book-writer-ux-13c`, base `develop` (`3cdd6435638a6a985153b7f444d41133b1fee40f`). Manual de referência consultado na raiz principal (`/home/rafael/dev/projetos/pessoais/my-book-writer/docs/ux/ciclo-2/`).
+
+## Objetivo e plano Impeccable (`shape`)
+
+Corrigir as cinco fragilidades críticas de consulta, navegação, criação e estados do Códice mantendo a disposição atual das laterais (Capítulos à esquerda, Códice/Revisão/Histórico à direita), sem migrações SQLite nem mudanças de direção visual.
+
+- **Modo:** `Operate` para busca, filtros, paginação, criação rápida e breadcrumbs; `Read` para detalhe da ficha e Visão geral.
+- **Identidade preservada:** `PRODUCT.md`, `DESIGN.md`, `EB Garamond` / `Inter`, tokens semânticos, barra superior `48 px` e menu lateral `48/216 px`.
+- **Critérios de aceite (A–E):**
+  - **A · Breadcrumbs:** derivação única da seção (`Visão geral`, `Enciclopédia`, `Linha do tempo`, `Personalização`, ficha e documento) mantendo o projeto solicitado, link `Códice` para Visão geral do projeto, `aria-current="page"` e compactação acessível `…` em `800×600`.
+  - **B · Busca completa antes da paginação:** `query`, filtros, abrangência, `entity_ids`, `offset` e `limit` no serviço nativo e na prévia web; `total_count`; ordem estável; deduplicação por ID; descarte de respostas antigas; Zuleica encontrada além das primeiras 500 de 512 fichas; homônimos e referências resolvidos no acervo inteiro; isolamento por perfil.
+  - **C · Expandir e voltar:** preservar consulta, filtros (com e sem texto), abrangência, ficha, rolagem e seleção orientada do editor (incluindo parágrafos repetidos), sem prosa na URL, descartando âncoras inválidas em capítulo removido/alterado.
+  - **D · Criação rápida protegida:** confirmação explícita ao sair com rascunho (Escape, Cancelar, fechar, expandir, trocar projeto, links e histórico), Escape fecha direto se vazio, bloqueio de envio duplo, `client_request_id` idempotente contra gravação incerta, limpeza na troca de perfil e preservação de valores em erro.
+  - **E · Estados vazios e recentes:** distinguir carregamento, vazio editável (ação única de criação), busca/filtros sem resultado (exibindo termo/recorte e limpar), favoritos vazios, erro recuperável e arquivado somente leitura; separar “Consultadas recentemente” de “Editadas recentemente”.
+
+## Estado da execução — CONCLUÍDA (navegador / Vitest / Rust-SQLite)
+
+- **Lote A · Breadcrumbs unificados:** concluído (`CODEX_SECTION_LABELS`, `resolveCodexRouteSection`, `codexProjectFromParams`, `useTitleBarCrumbs`, `useCodexHub`, `CodexHeader`, `CodexSectionNav` com `aria-current="page"`, compactação acessível `…` via `useCompactCrumbs` + `TitleBarCrumbOverflow` sem oscilação de `ResizeObserver`).
+- **Lote B · Busca em todo o acervo antes da paginação:** concluído (`entity_ids` em `ContextualCodexQueryInput` TS/Rust, dobramento de marcas combinantes Unicode em `normalize_search`, `useCodexPanelSearch` com `PAGE_SIZE = 50`, descarte de respostas antigas por sequência monotônica, `loadMore()`, favoritos e consultados recentemente independentes da página 1, resolução de referências por ID em `useCodexPanelSheet`, homônimos no acervo inteiro em `useQuickCreateCodex` e lookup por seleção em `useCodexPanelStore`).
+- **Lote C · Expandir e voltar com contexto:** concluído (`editorSelectionAnchor.ts`, `handoff.ts` em `sessionStorage`, captura de âncora orientada em `useCodexSelection`, restauração validada por revisão/tamanho em `useChapterVisit`, prioridade do handoff sobre preferências em `useCodexHub`, restauração do painel ao retornar ao mesmo `projectKey` via `lastExpandedRef`, guarda de `originHref` no carregamento inicial `null -> profileId`, fallback de capítulo removido em `useCodexBackTarget` e `EditorNotFound`).
+- **Lote D · Criação rápida protegida:** concluído (`client_request_id` idempotente em TS/Rust/browserContext com cache limitado a 512 entradas gravado após commit, guarda `DiscardChangesModal` em Escape/Voltar/Cancelar/Fechar/Scrim/Expandir/links/histórico/`beforeunload`, reset de `panelView` para `"list"` ao confirmar descarte, trava síncrona contra clique duplo e limpeza na troca de perfil).
+- **Lote E · Estados vazios e recentes:** concluído (`CodexPanelState`, `CodexPanelFooter` com `hideCreate`, `CodexCatalogGuidance`, landmarks `aria-label` em `CodexOverviewEntityList`, separação entre “Consultadas recentemente” via `codex_entity_views` e “Editadas recentemente” via `updated_at`, gravação de visita movida para `codex/sheet/Main.tsx` para evitar escrita duplicada pelo breadcrumb).
+- **Impeccable (`shape`, `craft-floor`, `clarify`, `harden`, `adapt`, `critique`, `audit`, `polish`):** inspecionadas 11 capturas em `docs/testes/fase-13c-1/` (gitignored) cobrindo claro e escuro em `800×600`, `1440×900` e `1920×1080`. Achado corrigido: `CodexPanelState` sem `flex-1` elevava o rodapé ao meio do painel; ajustado com `min-h-0 flex-1 justify-center overflow-y-auto` e revalidado visualmente em claro e escuro.
+- **Verificações realmente executadas:**
+  - `python3 scripts/ai_checks.py verify --scope all`: **exit 0** — governança **26/26** (`0.2.0-beta.1`), `npx tsc --noEmit`, `eslint src --max-warnings=0`, Vitest **32/32 arquivos · 136/136 testes**, `npm run check:ui` (todos os `.tsx <= 70` linhas), `vite build` (**668 ms**, aviso de chunk > 500 kB mantido), `cargo fmt --check`, `cargo check --locked`, `cargo test --locked --lib` **97 aprovados, 0 falhas, 4 ignorados** (inclui `contextual_search_filters_512_entities_before_pagination_and_keeps_idempotency`).
+  - `git diff --check`: **limpo (exit 0)**.
+  - Playwright (Chromium + Firefox, prévia estática isolada `http://127.0.0.1:32571`, dados sintéticos):
+    - Matriz completa (`contextualCodex`, `editorCodexReturn`, `uiSidebar`, `codex` incl. `codex13c`/`codexSheet`/`codexCatalog`/`codexDossierLayout`/`codexStructure`/`codexTimelineLayout`, `worldHub`, `libraryRecentBooks`, `panelWorkspaces`): **210/214** na passada completa (2 falhas idênticas nos dois motores: `codex.spec.ts:29` e `codexDossierLayout.spec.ts:94`), corrigidas em seguida.
+    - Revalidação pós-correção (`codex.spec.ts`, `codexDossierLayout.spec.ts`, `codex13c.spec.ts`): **72/72 aprovados**.
+    - Revalidação pós-polimento de `CodexPanelState.tsx` (`codex13c.spec.ts`, `contextualCodex.spec.ts`): **42/42 aprovados**.
+    - **Zero baselines visuais alterados.**
+- **Evidência desktop / pendências:** testes Rust/SQLite nativos reais executados via `cargo test --locked --lib` (97/97). Homologação de runtime desktop Tauri/WebView2 (Windows) e WebKitGTK (Linux) com banco sintético isolado e reinicialização permanece **pendente** — testes de navegador/mock não substituem prova de desktop.
+- **Migrações:** zero alterações ou adições em `src-tauri/migrations/`.
+- **Próxima ação:** passar para a fase **11B** (movimento lateral unificado), preservando o manual atualizado em `/home/rafael/dev/projetos/pessoais/my-book-writer/docs/ux/ciclo-2/`. Nenhum commit, push, PR ou merge foi executado.
+
+---
+
 # Fase 13.1 · Códice contextual e experiência de escrita (C03 v3 + coordenação C10)
 
 Data: 27/12/2026. Branch `feature/worldbuilding-13-hub` (preservando todas as alterações locais não commitadas e as 14 migrações já aplicadas).

@@ -103,13 +103,53 @@
 .titlebar-current {
   color: var(--foreground);
   font-weight: 500;
-  max-width: 160px;
+  max-width: min(220px, 42vw);
   min-width: 0;
+  flex-shrink: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
 }
+.titlebar-overflow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 24px;
+  padding-inline: 4px;
+  border-radius: 5px;
+  color: var(--muted);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.titlebar-overflow-btn:hover { background: var(--surface-hover); color: var(--foreground); }
+.titlebar-overflow-menu {
+  position: fixed;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 4px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+.titlebar-overflow-item {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--foreground);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titlebar-overflow-item:hover,
+.titlebar-overflow-item:focus-visible { background: var(--surface-hover); outline: none; }
 @media (max-width: 699px) {
   .titlebar-title, .titlebar-sidebar-desktop { display: none; }
   .titlebar-sidebar-mobile { display: flex; }

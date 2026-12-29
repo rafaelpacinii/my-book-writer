@@ -191,6 +191,7 @@ fn context_tree_counts_distinct_and_ignores_origin_book_id_as_appearance() {
                 associate_book_id: Some(vol2.clone()),
                 associate_series_id: Some(saga_norte.clone()),
                 link_chapter_id: Some(ch12.clone()),
+                client_request_id: None,
             })
             .await
             .unwrap();
@@ -205,6 +206,7 @@ fn context_tree_counts_distinct_and_ignores_origin_book_id_as_appearance() {
                 associate_book_id: Some(sul1.clone()),
                 associate_series_id: None,
                 link_chapter_id: None,
+                client_request_id: None,
             })
             .await
             .unwrap();
@@ -219,6 +221,7 @@ fn context_tree_counts_distinct_and_ignores_origin_book_id_as_appearance() {
                 associate_book_id: Some(origem.clone()),
                 associate_series_id: None,
                 link_chapter_id: None,
+                client_request_id: None,
             })
             .await
             .unwrap();
@@ -273,6 +276,7 @@ fn context_tree_counts_distinct_and_ignores_origin_book_id_as_appearance() {
                 query: None,
                 entity_type_id: None,
                 kind: None,
+                entity_ids: None,
                 favorites_only: None,
                 status: None,
                 limit: None,
@@ -292,6 +296,7 @@ fn context_tree_counts_distinct_and_ignores_origin_book_id_as_appearance() {
                 query: Some("arthur".into()),
                 entity_type_id: None,
                 kind: None,
+                entity_ids: None,
                 favorites_only: None,
                 status: None,
                 limit: None,
@@ -365,6 +370,7 @@ fn quick_create_rolls_back_on_invalid_link_and_searches_text_fields_only() {
                 associate_book_id: Some(vol2.clone()),
                 associate_series_id: None,
                 link_chapter_id: Some("capitulo-inexistente".into()),
+                client_request_id: None,
             })
             .await
             .unwrap_err();
@@ -387,6 +393,7 @@ fn quick_create_rolls_back_on_invalid_link_and_searches_text_fields_only() {
                 associate_book_id: Some(avulso),
                 associate_series_id: None,
                 link_chapter_id: None,
+                client_request_id: None,
             })
             .await
             .unwrap_err();
@@ -409,6 +416,7 @@ fn quick_create_rolls_back_on_invalid_link_and_searches_text_fields_only() {
                 associate_book_id: None,
                 associate_series_id: None,
                 link_chapter_id: None,
+                client_request_id: None,
             })
             .await
             .unwrap();
@@ -445,6 +453,7 @@ fn quick_create_rolls_back_on_invalid_link_and_searches_text_fields_only() {
                 query: Some("esmeralda".into()),
                 entity_type_id: None,
                 kind: None,
+                entity_ids: None,
                 favorites_only: None,
                 status: None,
                 limit: None,
@@ -463,6 +472,7 @@ fn quick_create_rolls_back_on_invalid_link_and_searches_text_fields_only() {
                 query: Some("segredodocumento".into()),
                 entity_type_id: None,
                 kind: None,
+                entity_ids: None,
                 favorites_only: None,
                 status: None,
                 limit: None,
@@ -627,5 +637,222 @@ fn views_resume_and_panel_preferences_persist_without_mutating_editorial_timesta
         assert_eq!(saved_prefs.density, "editorial");
         assert_eq!(saved_prefs.shortcut, "Ctrl+Alt+C");
         assert_eq!(saved_prefs.secondary_fields_by_type["character"].len(), 2);
+    });
+}
+
+#[test]
+fn contextual_search_filters_512_entities_before_pagination_and_keeps_idempotency() {
+    tauri::async_runtime::block_on(async {
+        let (pool, profile, aurora, _s1, _s2, _v1, _v2, _sul1, _origem, _avulso, _ch12) =
+            setup_aurora().await;
+        let svc = CodexService::new(&pool);
+        let scope = CodexScopeInput {
+            profile_id: profile.clone(),
+            book_id: None,
+            series_id: None,
+            universe_id: Some(aurora.clone()),
+        };
+
+        // Insert 509 filler entities + 3 Zuleica variants directly into SQLite (total 512).
+        for idx in 0..509 {
+            let id = format!("ent-{idx:03}");
+            let name = format!("Figurante {idx:03}");
+            sqlx::query(
+                "INSERT INTO codex_entities (id, profile_id, book_id, series_id, universe_id, kind, name, position, is_favorite, tags_json, created_at, updated_at)
+                 VALUES (?1, ?2, NULL, NULL, ?3, 'character', ?4, ?5, 0, '[]', '2026-12-28T10:00:00Z', '2026-12-28T10:00:00Z')",
+            )
+            .bind(&id)
+            .bind(&profile)
+            .bind(&aurora)
+            .bind(&name)
+            .bind(idx as i64)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        for (pos, (id, name, fav)) in [
+            ("ent-zuleica-1", "Zuleica", 0i64),
+            ("ent-zuleica-2", "Zuléica", 1i64),
+            ("ent-zuleica-3", "Zuleica", 0i64),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            sqlx::query(
+                "INSERT INTO codex_entities (id, profile_id, book_id, series_id, universe_id, kind, name, position, is_favorite, tags_json, created_at, updated_at)
+                 VALUES (?1, ?2, NULL, NULL, ?3, 'character', ?4, ?5, ?6, '[]', '2026-12-28T10:00:00Z', '2026-12-28T10:00:00Z')",
+            )
+            .bind(id)
+            .bind(&profile)
+            .bind(&aurora)
+            .bind(name)
+            .bind(509 + pos as i64)
+            .bind(fav)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+
+        // Unfiltered window of 500 does not include Zuleica.
+        let win = svc
+            .list_contextual_entities(ContextualCodexQueryInput {
+                scope: scope.clone(),
+                coverage_kind: None,
+                coverage_id: None,
+                chapter_id: None,
+                query: None,
+                entity_type_id: None,
+                kind: None,
+                entity_ids: None,
+                favorites_only: None,
+                status: None,
+                limit: Some(500),
+                offset: Some(0),
+            })
+            .await
+            .unwrap();
+        assert_eq!(win.total_count, 512);
+        assert_eq!(win.items.len(), 500);
+        assert!(!win.items.iter().any(|i| i.entity.id == "ent-zuleica-1"));
+
+        // Search finds all 3 Zuleica variants across the full corpus.
+        let hit = svc
+            .list_contextual_entities(ContextualCodexQueryInput {
+                scope: scope.clone(),
+                coverage_kind: None,
+                coverage_id: None,
+                chapter_id: None,
+                query: Some("zuleica".into()),
+                entity_type_id: None,
+                kind: None,
+                entity_ids: None,
+                favorites_only: None,
+                status: None,
+                limit: Some(50),
+                offset: Some(0),
+            })
+            .await
+            .unwrap();
+        assert_eq!(hit.total_count, 3);
+
+        // entity_ids resolves reference beyond first 500.
+        let resolved = svc
+            .list_contextual_entities(ContextualCodexQueryInput {
+                scope: scope.clone(),
+                coverage_kind: None,
+                coverage_id: None,
+                chapter_id: None,
+                query: None,
+                entity_type_id: None,
+                kind: None,
+                entity_ids: Some(vec!["ent-zuleica-2".into()]),
+                favorites_only: None,
+                status: None,
+                limit: Some(10),
+                offset: Some(0),
+            })
+            .await
+            .unwrap();
+        assert_eq!(resolved.total_count, 1);
+        assert_eq!(resolved.items[0].entity.id, "ent-zuleica-2");
+
+        // Contiguous pagination yields all 512 unique IDs.
+        let mut seen = std::collections::HashSet::new();
+        for offset in (0..512).step_by(50) {
+            let page = svc
+                .list_contextual_entities(ContextualCodexQueryInput {
+                    scope: scope.clone(),
+                    coverage_kind: None,
+                    coverage_id: None,
+                    chapter_id: None,
+                    query: None,
+                    entity_type_id: None,
+                    kind: None,
+                    entity_ids: None,
+                    favorites_only: None,
+                    status: None,
+                    limit: Some(50),
+                    offset: Some(offset),
+                })
+                .await
+                .unwrap();
+            for item in page.items {
+                assert!(seen.insert(item.entity.id));
+            }
+        }
+        assert_eq!(seen.len(), 512);
+
+        // Profile isolation.
+        let foreign = svc
+            .list_contextual_entities(ContextualCodexQueryInput {
+                scope: CodexScopeInput {
+                    profile_id: "other-profile".into(),
+                    book_id: None,
+                    series_id: None,
+                    universe_id: Some(aurora.clone()),
+                },
+                coverage_kind: None,
+                coverage_id: None,
+                chapter_id: None,
+                query: Some("zuleica".into()),
+                entity_type_id: None,
+                kind: None,
+                entity_ids: None,
+                favorites_only: None,
+                status: None,
+                limit: Some(10),
+                offset: Some(0),
+            })
+            .await;
+        assert!(foreign.is_err());
+
+        // Quick-create idempotency via client_request_id.
+        let c1 = svc
+            .quick_create_entity(QuickCreateCodexEntityInput {
+                scope: scope.clone(),
+                name: "Lorian".into(),
+                kind: CodexKind::Character,
+                entity_type_id: None,
+                summary: None,
+                template_id: None,
+                associate_book_id: None,
+                associate_series_id: None,
+                link_chapter_id: None,
+                client_request_id: Some("rust-idem-1".into()),
+            })
+            .await
+            .unwrap();
+        let c1_retry = svc
+            .quick_create_entity(QuickCreateCodexEntityInput {
+                scope: scope.clone(),
+                name: "Lorian".into(),
+                kind: CodexKind::Character,
+                entity_type_id: None,
+                summary: None,
+                template_id: None,
+                associate_book_id: None,
+                associate_series_id: None,
+                link_chapter_id: None,
+                client_request_id: Some("rust-idem-1".into()),
+            })
+            .await
+            .unwrap();
+        assert_eq!(c1.entity.id, c1_retry.entity.id);
+        let c2 = svc
+            .quick_create_entity(QuickCreateCodexEntityInput {
+                scope,
+                name: "Lorian".into(),
+                kind: CodexKind::Character,
+                entity_type_id: None,
+                summary: None,
+                template_id: None,
+                associate_book_id: None,
+                associate_series_id: None,
+                link_chapter_id: None,
+                client_request_id: Some("rust-idem-2".into()),
+            })
+            .await
+            .unwrap();
+        assert_ne!(c1.entity.id, c2.entity.id);
     });
 }

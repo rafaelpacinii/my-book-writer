@@ -5,11 +5,12 @@ import styles from "./codexPanel.module.css";
 interface Props {
   fields: CodexField[];
   allItems: ContextualCodexEntity[];
+  resolvedNames?: Record<string, string>;
   onNavigateEntity: (id: string) => void;
 }
 
-export function CodexPanelDetailFields({ fields, allItems, onNavigateEntity }: Props) {
-  const byId = new Map(allItems.map((i) => [i.entity.id, i.entity]));
+export function CodexPanelDetailFields({ fields, allItems, resolvedNames = {}, onNavigateEntity }: Props) {
+  const byId = new Map(allItems.map((i) => [i.entity.id, i.entity.name]));
   const { scalars, longs, refs } = splitFilledCodexFields(fields);
   if (scalars.length === 0 && longs.length === 0 && refs.length === 0) return null;
 
@@ -44,7 +45,7 @@ export function CodexPanelDetailFields({ fields, allItems, onNavigateEntity }: P
             {f.ids.map((id) => (
               <button key={id} type="button" onClick={() => onNavigateEntity(id)}
                 className="flex items-center justify-between rounded-md border border-border bg-background px-2.5 py-1.5 text-left text-xs font-medium text-foreground hover:bg-surface-hover">
-                <span className="truncate">{byId.get(id)?.name ?? "Ficha indisponível"}</span>
+                <span className="truncate">{resolvedNames[id] ?? byId.get(id) ?? "Ficha indisponível"}</span>
               </button>
             ))}
           </div>

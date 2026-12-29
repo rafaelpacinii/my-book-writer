@@ -50,8 +50,9 @@ export function CodexPanelQuickCreate({ panel }: { panel: CodexPanelStore }) {
         {form.error && <p role="alert" className="text-xs text-danger">{form.error}</p>}
       </div>
       <div className={styles.footer}>
-        <button type="button" onClick={form.cancel} className="text-xs font-medium text-muted hover:text-foreground">Cancelar</button>
-        <button type="submit" disabled={form.busy || !form.name.trim()}
+        <button type="button" data-motion="link" disabled={form.busy} onClick={form.cancel}
+          className="text-xs font-medium text-muted hover:text-foreground disabled:opacity-50">Cancelar</button>
+        <button type="submit" data-motion="primary" disabled={form.busy || !form.name.trim()}
           className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50">
           {form.busy ? "Criando..." : "Criar ficha"}
         </button>

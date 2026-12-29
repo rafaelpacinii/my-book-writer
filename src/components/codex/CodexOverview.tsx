@@ -42,7 +42,8 @@ export function CodexOverview({ hub }: { hub: CodexHub }) {
           </form>
           {overview.error && <p role="alert" className="text-xs text-danger">{overview.error}</p>}
           <CodexOverviewLists scope={hub.scope} entities={hub.entities} types={hub.types}
-            books={overview.books} events={overview.events} />
+            books={overview.books} events={overview.events} recentViews={overview.recentViews}
+            onExploreEntries={() => hub.chooseSection("entries")} />
         </>
       )}
 

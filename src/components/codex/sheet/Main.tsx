@@ -7,7 +7,7 @@ import { useCodexWorkspace } from "@/hooks/useCodexWorkspace";
 import styles from "@/components/codex/codexWorkspace.module.css";
 
 export function Main() {
-  const page = useCodexSheetPage();
+  const page = useCodexSheetPage(true, true);
   const hub = useCodexWorkspace();
   const error = hub.error ?? page.error;
   return (

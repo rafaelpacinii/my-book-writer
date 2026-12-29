@@ -328,10 +328,17 @@ export const browserListContextualEntities = (input: ContextualCodexQueryInput):
     const needle = normalizeCodexSearch((input.query ?? "").trim());
     const typeFilter = (input.entity_type_id ?? "").trim();
     const statusFilter = (input.status ?? "").trim();
+    const entityIdsFilter = input.entity_ids
+      ? new Set(input.entity_ids.map((id) => id.trim()).filter(Boolean))
+      : null;
     const seriesBooks = new Set(coverageKind === "series" ? books.filter((b) => b.series_id === coverageId).map((b) => b.id) : []);
 
+    const seen = new Set<string>();
     const ranked: Array<{ tier: number; score: number; name: string; item: ContextualCodexEntity }> = [];
     for (const entity of entities) {
+      if (seen.has(entity.id)) continue;
+      seen.add(entity.id);
+      if (entityIdsFilter && !entityIdsFilter.has(entity.id)) continue;
       const etype = entity.entity_type_id ? typesById.get(entity.entity_type_id) : undefined;
       if (typeFilter && entity.entity_type_id !== typeFilter && etype?.slug !== typeFilter && entity.kind !== typeFilter) continue;
       if (input.favorites_only && !entity.is_favorite) continue;
@@ -467,12 +474,35 @@ export const browserListRecentViews = (scopeInput: CodexScopeInput, limit?: numb
       .slice(0, max);
   });
 
-export const browserQuickCreateEntity = (input: QuickCreateCodexEntityInput) =>
-  transaction((store) => {
+const MAX_QUICK_CREATE_CACHE = 512;
+const quickCreateIdempotencyCache = new Map<string, string>();
+
+function rememberQuickCreate(key: string, entityId: string) {
+  if (quickCreateIdempotencyCache.size >= MAX_QUICK_CREATE_CACHE) {
+    const oldest = quickCreateIdempotencyCache.keys().next().value;
+    if (oldest !== undefined) quickCreateIdempotencyCache.delete(oldest);
+  }
+  quickCreateIdempotencyCache.set(key, entityId);
+}
+
+export const browserQuickCreateEntity = (input: QuickCreateCodexEntityInput) => {
+  const reqId = (input.client_request_id ?? "").trim();
+  const cacheKey = reqId ? `${input.scope.profile_id}\0${reqId}` : "";
+  const created = transaction((store) => {
     const worldSnapshot = localStorage.getItem(TIMELINE_STORAGE_KEY);
     try {
       const owner = resolveScope(store, input.scope);
       writable(owner);
+      if (cacheKey) {
+        const existingId = quickCreateIdempotencyCache.get(cacheKey);
+        if (existingId) {
+          try {
+            return sheet(store, owner, existingId);
+          } catch {
+            // Entity was deleted or moved; proceed to create a new record.
+          }
+        }
+      }
       const name = label(input.name);
       const summary = input.summary !== undefined && input.summary !== null ? optionalText(input.summary) : null;
       ensurePresets(store, owner.profile_id);
@@ -523,6 +553,9 @@ export const browserQuickCreateEntity = (input: QuickCreateCodexEntityInput) =>
       throw error;
     }
   });
+  if (cacheKey) rememberQuickCreate(cacheKey, created.entity.id);
+  return created;
+};
 
 function resumeStatusFor(store: CodexStore, profileId: string, bookId: string): BookWritingResumeStatus | null {
   const book = localRows<Book>("my_book_writer_books").find((b) => b.id === bookId && b.profile_id === profileId && !b.deleted_at);

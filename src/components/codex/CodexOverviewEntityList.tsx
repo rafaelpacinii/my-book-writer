@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CodexImageView } from "./CodexImageView";
 import { Link } from "react-router";
 import type { LucideIcon } from "lucide-react";
@@ -10,18 +11,24 @@ interface Props {
   icon?: LucideIcon;
   iconClassName?: string;
   emptyText: string;
+  emptyAction?: ReactNode;
   entities: CodexEntity[];
   types: CodexEntityType[];
   scope: CodexScopeInput;
 }
 
-export function CodexOverviewEntityList({ title, icon: Icon, iconClassName, emptyText, entities, types, scope }: Props) {
+export function CodexOverviewEntityList({ title, icon: Icon, iconClassName, emptyText, emptyAction, entities, types, scope }: Props) {
   return (
-    <section className="min-w-0">
+    <section aria-label={title} className="min-w-0">
       <h2 className="mb-3 flex items-center gap-2 font-display text-xl text-foreground">
         {Icon && <Icon size={16} className={iconClassName} aria-hidden="true" />}{title}
       </h2>
-      {entities.length === 0 ? <p className="text-xs text-muted">{emptyText}</p> : (
+      {entities.length === 0 ? (
+        <div className="flex flex-col items-start gap-2 text-xs text-muted">
+          <p>{emptyText}</p>
+          {emptyAction}
+        </div>
+      ) : (
         <ul className="space-y-1.5">{entities.map((entity) => (
           <li key={entity.id}>
             <Link to={codexSheetHref(scope, entity.id, entity.kind)} data-motion="list-item"

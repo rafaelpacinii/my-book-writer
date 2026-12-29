@@ -1,9 +1,33 @@
 import { parseEntityTags } from "./codexDossier";
-import type { CodexContext, CodexEntity, CodexEntityType, CodexFilterKind, CodexKind, CodexScopeInput, CodexViewSection } from "@/types/codex";
+import type { CodexContext, CodexEntity, CodexEntityType, CodexFilterKind, CodexKind, CodexProjectKind, CodexScopeInput, CodexViewSection } from "@/types/codex";
 import { resolveEntityType } from "@/lib/codex/types";
 
 export const codexKinds = ["character", "location", "lore"] as const;
 export const codexSections = ["entries", "overview", "templates"] as const;
+export const CODEX_SECTION_LABELS: Record<CodexViewSection, string> = {
+  overview: "Visão geral",
+  entries: "Enciclopédia",
+  timeline: "Linha do tempo",
+  templates: "Personalização",
+};
+
+export function resolveCodexRouteSection(pathname: string, searchParams: URLSearchParams): CodexViewSection {
+  if (pathname === "/codex/timeline") return "timeline";
+  if (pathname === "/codex/sheet" || pathname === "/codex/editor") return "entries";
+  const view = searchParams.get("view");
+  return codexSections.find((item) => item === view) ?? "entries";
+}
+
+export function codexProjectFromParams(searchParams: URLSearchParams): { kind: CodexProjectKind; id: string } | null {
+  const bookId = searchParams.get("bookId");
+  const seriesId = searchParams.get("seriesId");
+  const universeId = searchParams.get("universeId");
+  const entries: Array<{ kind: CodexProjectKind; id: string }> = [];
+  if (bookId) entries.push({ kind: "book", id: bookId });
+  if (seriesId) entries.push({ kind: "series", id: seriesId });
+  if (universeId) entries.push({ kind: "universe", id: universeId });
+  return entries.length === 1 ? entries[0] : null;
+}
 export const codexLabels: Record<CodexKind, { singular: string; plural: string }> = {
   character: { singular: "Personagem", plural: "Personagens" },
   location: { singular: "Lugar", plural: "Lugares" },
@@ -92,6 +116,38 @@ export function filterCodex(
     ].filter(Boolean).join(" "));
     return haystack.includes(needle);
   }).sort((a, b) => a.name.localeCompare(b.name, "pt-BR") || a.id.localeCompare(b.id));
+}
+
+export function formatCodexFilterSummary(args: {
+  query: string;
+  typeFilter: string;
+  favoritesOnly: boolean;
+  statusFilter: string;
+  tag?: string;
+  types: CodexEntityType[];
+}): string {
+  const parts: string[] = [];
+  if (args.query.trim()) parts.push(`“${args.query.trim()}”`);
+  if (args.typeFilter !== "all") {
+    const found = args.types.find((t) => t.id === args.typeFilter || t.slug === args.typeFilter);
+    parts.push(found?.plural_name ?? args.typeFilter);
+  }
+  if (args.favoritesOnly) parts.push("Favoritos");
+  if (args.statusFilter.trim()) parts.push(`Status: ${args.statusFilter.trim()}`);
+  if (args.tag?.trim()) parts.push(`Tag: ${args.tag.trim()}`);
+  return parts.join(" · ");
+}
+
+export function codexFilterClearLabel(args: {
+  query: string;
+  typeFilter: string;
+  favoritesOnly: boolean;
+  statusFilter: string;
+  tag?: string;
+}): string {
+  const onlyQuery = Boolean(args.query.trim())
+    && args.typeFilter === "all" && !args.favoritesOnly && !args.statusFilter.trim() && !args.tag?.trim();
+  return onlyQuery ? "Limpar busca" : "Limpar filtros";
 }
 
 export function matchesEntityTypeFilter(

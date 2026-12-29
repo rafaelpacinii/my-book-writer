@@ -100,6 +100,21 @@ export function groupInitialContextualCodex(
   return { inChapter, inCoverage, favorites, recent };
 }
 
+export function takeUniqueCodexEntities<T extends { entity: { id: string } }>(
+  list: T[],
+  used: Set<string>,
+  max: number,
+): T[] {
+  const out: T[] = [];
+  for (const item of list) {
+    if (out.length >= max) break;
+    if (used.has(item.entity.id)) continue;
+    used.add(item.entity.id);
+    out.push(item);
+  }
+  return out;
+}
+
 export function findCodexHomonyms<T extends Pick<CodexEntity, "id" | "name">>(
   entities: T[],
   name: string,
