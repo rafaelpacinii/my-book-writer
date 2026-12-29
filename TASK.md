@@ -1,3 +1,72 @@
+# Ciclo de UX 2 · Fase 11B · Movimento de todos os menus laterais
+
+**28/12/2026 · Antigravity · Branch `feature/ux-11b-side-panels` sobre `develop` (`50f24b5`, merge da PR #150 / Fase 13C.1).** [Ficha 11B](docs/ux/ciclo-2/11b-paineis-movimento.md) · [Contratos C01/C10](docs/ux/ciclo-2/contratos.md) · [Coordenação](docs/ux/ciclo-2/coordenacao.md)
+
+## Objetivo e plano Impeccable (`shape` + `animate`)
+
+Unificar a entrada e saída deslizante reversível e interruptível em todas as superfícies laterais que abrem/fecham no aplicativo, preservando integralmente o nó editável do editor, a seleção orientada, o arraste C02 (`@dnd-kit`), o foco acessível e o modo `prefers-reduced-motion: reduce`. Mantém as posições atuais (Capítulos à esquerda; Códice, Revisão e Histórico à direita) — a transferência de lados acontece em 20.1–20.3 e 13C.2.
+
+- **Modo:** `Operate` (transições rápidas e contidas de continuidade espacial: `--motion-enter` `200 ms` com `--motion-ease-out` na entrada; `--motion-normal` `180 ms` com `--motion-ease` na saída).
+- **Momento focal:** o painel nasce na borda de origem, retorna pelo mesmo lado e inverte suavemente a partir da posição atual quando interrompido, sem animar o manuscrito nem criar *containing block* sobre `DragOverlay` em repouso (`transform: none` quando `data-panel-settled="true"`).
+- **Lote 11B.1 · Inventário completo de superfícies laterais:**
+  1. `AppSidebar` / `.workspace-navigation` (global, esquerda): desktop fixo `48 ↔ 216 px`; mobile `< 700 px` sobreposto `216 px` + scrim. Disparadores: `Expandir menu`/`Recolher menu` e `Abrir menu`/`Fechar menu`.
+  2. `ContextualCodexPanel` (global + `/books/editor`, direita): fixo/sobreposto pela regra exata de `560 px` úteis (descontando reserva esquerda); redimensionável `320–384 px` sem transição nem IPC por pixel (`Escape` cancela arraste).
+  3. `EditorSidebar` (`/books/editor`, esquerda): recolhido `48 px` ↔ aberto `244 px` com C02 `@dnd-kit` protegido (`transform: none` em repouso).
+  4. `EditorReviewPanel` / `ReviewDrawer` (`/books/editor`, direita): fixo/sobreposto pela mesma regra de `560 px` úteis + scrim + trap de foco.
+  5. `EditorVersionPanel` / `VersionDrawer` (`/books/editor`, direita): fixo/sobreposto pela mesma regra de `560 px` úteis + scrim + trap de foco.
+  6. `CodexDocVersionPanel` (`/codex/editor`, direita): fixo/sobreposto pela mesma regra de `560 px` úteis + scrim + trap de foco.
+  7. `CodexNavigation` (`/codex/sheet`, esquerda): alternado por `Ver fichas`/`Ocultar lista` sem desmontar o detalhe nem perder rascunho.
+  8. `LibraryCollections` (`/library`, esquerda desktop / gaveta superior estreita `<= 952 px` grade ou `<= 740 px` lista): coluna estática no desktop (preserva C02); gaveta animada em contêiner estreito.
+  9. `SheetLocalDrawer` (`/codex/sheet`, gaveta local): anima abertura/fechamento em `none ↔ ativo`, mantendo o contêiner estável sem re-animar na troca entre `identity`/`gallery`/`appearances`/`relations`.
+- **Colunas estáticas e controles flutuantes (excluídos do slide lateral):** `CodexSectionNav`, `PreviewToc`, `VersionsSidebar`, `EditorFloatingToolbar`, `ActionPopover`, `CodexContextPopover`, `TitleBarCrumbOverflow`, `SidebarTooltip`, `Modal`.
+- **Nota sobre CI da PR #150:** merge concluído em `50f24b5` com 4/5 checks verdes (`Detect affected scopes`, `Governance`, `Frontend`, `Native Rust`). `Browser static export` atingiu timeout por 24 falhas pré-existentes já presentes em `develop` (desde a PR #143 / `LibraryResumeStrip`, run `52209666219`). A única regressão introduzida pela PR #150 (`src/hooks/useCompactCrumbs.ts` compactando caminhos de 3 níveis em `uiBookNavigation.spec.ts:51`) foi corrigida e validada em Chromium e Firefox.
+- **Execução — CONCLUÍDA (navegador / Vitest / governança):**
+  - **Núcleo C01 v1.2:** `src/utils/sidePanelMotion.ts`, `src/utils/sidePanelMotion.test.ts`, `src/hooks/useSidePanelMotion.ts`, `src/hooks/useOverlayFocusTrap.ts`, `src/hooks/useCodexOverlayMode.ts` (com `reservedWidth` para fronteira exata `559 / 560 / 561 px`), `src/components/shared/interactions.css` (`--motion-enter` `200 ms`, `--motion-normal` `180 ms`, `transform: none` quando `data-panel-settled="true"` para C02 `@dnd-kit`, `data-resizing="true"` sem transição, scrim coordenado e `prefers-reduced-motion: reduce`).
+  - **9 superfícies integradas (todos os `.tsx <= 70` linhas):** `AppSidebar`/`.workspace-navigation` (`useMobileViewport.ts`, `AppShell.tsx`, `sidebar.css`, `workspace.css`), `ContextualCodexPanel` + `CodexPanelResizeHandle` (`useContextualCodexPanelMotion.ts`, sem IPC por pixel, `Escape` cancela arraste), `EditorSidebar` (`useEditorSidebarMotion.ts`, `EditorSidebarCollapsed.tsx`), `EditorReviewPanel`/`ReviewDrawer`/`review.module.css`, `EditorVersionPanel`/`VersionDrawer`/`versions/types.ts` (`useEditorPanelsLayout.ts`), `CodexDocVersionPanel` + `CodexDocVersionControls.tsx` + `codex/editor/Main.tsx`, `CodexNavigation` + `CodexWorkspace.tsx` (`routeKey` inclui `selectedId`) + `codexStudio.module.css`, `LibraryCollections` + `panelWorkspace.module.css`, `SheetLocalDrawer.tsx` (contêiner estável na troca de abas).
+  - **Verificações realmente executadas:**
+    - `python3 scripts/ai_checks.py verify --scope frontend && python3 scripts/ai_checks.py verify --scope governance && git diff --check`: **exit 0** — `tsc --noEmit`, `eslint src --max-warnings=0`, Vitest **33/33 arquivos · 142/142 testes**, `check:ui` (todos os `.tsx <= 70` linhas), `vite build`, `webdriver.test.mjs` **4/4**, governança **26/26** (`0.2.0-beta.1`).
+    - Playwright (Chromium + Firefox, prévia estática isolada `http://127.0.0.1:32571`, zero baselines alterados):
+      - Matriz completa (`uiMotion`, `uiHover`, `uiSidebar`, `liveReorder`, `contextualCodex`, `editorCodexReturn`, `panelWorkspaces`, `review`, `versionHistory`, `sidePanelMotion`, `codex13c`): **178/192** na primeira passada (100% das suítes pré-existentes verdes, exceto `panelWorkspaces.spec.ts:27` por `scrollTop` durante entrada da lista).
+      - Revalidação pós-ajuste (`panelWorkspaces -g "codex keeps its list"`, `sidePanelMotion`, `uiBookNavigation -g "titlebar keeps the only book path"`): **100% verde nos dois motores** (incluindo `559/560/561 px` com menu compacto e expandido, `data-panel-settled`, inversão na reabertura, movimento reduzido, preservação de seleção/digitação/`Ctrl+Z` em contínuo e paginado, C02 `@dnd-kit`, `Escape` em redimensionamento e criação rápida protegida 13C.1D).
+  - **Auditoria visual Impeccable (`shape`, `animate`, `adapt`, `harden`, `critique`, `audit`, `polish`):** inspecionadas 8 capturas em `docs/testes/fase-11b/` (gitignored) — sequência de abertura/fechamento esquerdo e direito, comparação com movimento reduzido e fronteira `559 px` (overlay com scrim) vs `560 px` (fixo) em claro e escuro. Sem defeitos visuais remanescentes.
+  - **Pendências / limitações:** homologação nativa desktop Tauri (WebView2 Windows / WebKitGTK Linux) e correção das 24 falhas pré-existentes de `develop` (PR #143) permanecem pendentes em entregas próprias.
+  - **Próxima ação:** passar para a fase **20.1–20.3** (reposicionamento independente das laterais no editor, conforme C10). Nenhum commit, push ou PR da Fase 11B foi executado.
+
+---
+
+# Ciclo de UX 2 · Revisão do manual e passagem para 13C.1
+
+**28/12/2026 · Codex · Planejamento em `develop` sobre `3cdd643`.** [Manual oficial](docs/ux/ciclo-2/README.md) · [Instrução para Antigravity](docs/ux/ciclo-2/prompt-antigravity.md) · [Aceite A–E](docs/ux/ciclo-2/13c-experiencia-codice.md)
+
+- **Objetivo.** Recuperar o planejamento das fases 11–22 em Markdown versionável e preparar a implementação pelo Antigravity. Preservar R01–R10, C01–C11 e as quinze jornadas anteriores. Ampliar para J20.
+- **Escopo.** Índice, pesquisa, coordenação, contratos, prompts, novas fichas 11B e 13C, dependências das fichas existentes e referências no mapa e no registro visual. Sem mudança de aplicativo, dados ou migração.
+- **Decisões.** As fases 11, 12 e 13, incluindo 13B, são a base concluída. A configuração à direita descrita no histórico abaixo registra o aplicativo recuperado. O novo destino aprovado é Códice independente à esquerda, Capítulos, Revisão e Histórico em abas à direita, slide em todos os menus laterais e escolha de projeto no painel pelo Início e pela raiz da Biblioteca. Durante a escrita, mostrar menções locais e o estado do capítulo. Destaque opcional e ficha completa sob demanda.
+- **Aceite documental.** Uma sequência, instrução independente da conversa, links locais válidos e nenhum arquivo do manual ignorado. A [pesquisa](docs/ux/ciclo-2/pesquisa-codice.md) separa evidência de partida e testes a executar.
+- **Verificação desta revisão.** `python3 scripts/ai_checks.py verify --scope governance` aprovado (26/26), `git diff --check` sem erros. Inspeção local dos 22 arquivos do manual com 149 links internos válidos, sequências R01–R10, C01–C11 e J1–J20 completas e nenhum arquivo ignorado segundo `git check-ignore --no-index`. Sem execução de testes do aplicativo nesta alteração documental.
+- **Próxima ação.** Antigravity implementa 13C.1 A–E em `feature/ux-13c-codex-experience`. A próxima passagem é 11B. Codex revisa os resultados. A homologação desktop de 13B continua pendente. Os resultados abaixo pertencem a entregas anteriores.
+
+<details>
+<summary>Comandos propostos para publicar somente o planejamento, após autorização</summary>
+
+Executar na raiz com as mudanças documentais sobre a base conferida. Revisar o conteúdo preparado antes do commit. A branch de documentação é independente da branch de implementação.
+
+```bash
+git status --short --branch
+git switch -c feature/ux-ciclo-2-plano-13c
+git add -- TASK.md docs/README.md docs/frontend-design.md
+git add -- docs/ux/ciclo-2/{README,contratos,coordenacao,pesquisa-codice,prompt-antigravity,prompt-codex}.md
+git add -- docs/ux/ciclo-2/{11b-paineis-movimento,13b-codice-contextual,13c-experiencia-codice,14-fichas,15-galeria,16-relacoes,17-atlas,18-tramas,19-capas,20-paineis,21-escrita,22-validacao}.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(ux): atualizar o ciclo 2 e preparar a fase 13C do Códice"
+git push -u origin feature/ux-ciclo-2-plano-13c
+gh pr create --base develop --head feature/ux-ciclo-2-plano-13c --title "docs(ux): atualizar o ciclo 2 e preparar a fase 13C do Códice" --body "Consolida o manual versionável, a pesquisa, as decisões das laterais e as jornadas J1–J20. Define a execução do lote 13C.1 pelo Antigravity. Mudança exclusivamente documental."
+```
+
+</details>
+
+---
+
 # Ciclo de UX 2 · Fase 13C.1 · Correções funcionais do Códice (Lotes A–E)
 
 Data: 28/12/2026. Branch `feature/ux-13c-codex-experience` no worktree `/home/rafael/dev/projetos/pessoais/my-book-writer-ux-13c`, base `develop` (`3cdd6435638a6a985153b7f444d41133b1fee40f`). Manual de referência consultado na raiz principal (`/home/rafael/dev/projetos/pessoais/my-book-writer/docs/ux/ciclo-2/`).

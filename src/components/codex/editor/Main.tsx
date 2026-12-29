@@ -1,7 +1,8 @@
+import { useRef } from "react";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
 import { EditorSaveIndicator } from "@/components/books/editor/EditorSaveIndicator";
-import { usePanelOverlay } from "@/components/books/editor/usePanelOverlay";
+import { useCodexOverlayMode } from "@/hooks/useCodexOverlayMode";
 import { CodexEditorHeader } from "./CodexEditorHeader";
 import { CodexEditorCanvas } from "./CodexEditorCanvas";
 import { CodexDocVersionPanel } from "./CodexDocVersionPanel";
@@ -18,7 +19,8 @@ interface Props {
 
 export function Main(props: Props) {
   const ed = useCodexDocumentEditor(props);
-  const surface = usePanelOverlay(ed.historyOpen, 980);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const overlay = useCodexOverlayMode(workspaceRef, ed.historyOpen, 384, 0);
   useSaveBeforeNavigation(Boolean(ed.doc && !ed.archived), ed.saveNow);
 
   if (ed.error && !ed.doc) {
@@ -30,9 +32,11 @@ export function Main(props: Props) {
       skeleton={<div className="h-full w-full p-8"><div className="skeleton-pulse h-96 rounded-xl" /></div>}>
       <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
         <CodexEditorHeader ed={ed} entityId={props.entityId} />
-        <div className="relative flex min-h-0 flex-1 overflow-hidden">
-          <div ref={surface} className="flex min-w-0 flex-1"><CodexEditorCanvas ed={ed} /></div>
-          <CodexDocVersionPanel ed={ed} />
+        <div ref={workspaceRef} className="relative flex min-h-0 flex-1 overflow-hidden">
+          <div inert={ed.historyOpen && overlay ? true : undefined} className="flex min-w-0 flex-1">
+            <CodexEditorCanvas ed={ed} />
+          </div>
+          <CodexDocVersionPanel ed={ed} overlay={overlay} />
         </div>
         <footer role="region" aria-label="Status do documento"
           className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-4 py-2 text-xs text-muted select-none">

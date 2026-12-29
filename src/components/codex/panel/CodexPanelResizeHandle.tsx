@@ -1,37 +1,64 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import styles from "./codexPanel.module.css";
 
 interface Props {
   width: number;
-  onResize: (next: number) => void;
+  onLiveResize: (next: number) => void;
+  onCommitResize: (next: number) => void;
+  onResizingChange?: (resizing: boolean) => void;
 }
 
-export function CodexPanelResizeHandle({ width, onResize }: Props) {
-  const startRef = useRef<{ x: number; w: number } | null>(null);
+export function CodexPanelResizeHandle({ width, onLiveResize, onCommitResize, onResizingChange }: Props) {
+  const startRef = useRef<{ x: number; w: number; last: number } | null>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !startRef.current) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const origin = startRef.current.w;
+      startRef.current = null;
+      onLiveResize(origin);
+      onResizingChange?.(false);
+      handleRef.current?.focus();
+    };
+    window.addEventListener("keydown", cancelOnEscape, true);
+    return () => window.removeEventListener("keydown", cancelOnEscape, true);
+  }, [onLiveResize, onResizingChange]);
+
+  const finishDrag = (el: HTMLDivElement, pointerId: number, commit: boolean) => {
+    const current = startRef.current;
+    startRef.current = null;
+    if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
+    onResizingChange?.(false);
+    if (!current) return;
+    if (commit) onCommitResize(current.last);
+    else onLiveResize(current.w);
+  };
 
   return (
-    <div role="separator" tabIndex={0} aria-orientation="vertical"
+    <div ref={handleRef} role="separator" tabIndex={0} aria-orientation="vertical"
       aria-label="Redimensionar painel do Códice"
       aria-valuemin={320} aria-valuemax={384} aria-valuenow={width}
       className={styles.resizeHandle}
       onPointerDown={(e) => {
-        startRef.current = { x: e.clientX, w: width };
+        startRef.current = { x: e.clientX, w: width, last: width };
+        onResizingChange?.(true);
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
         if (!startRef.current) return;
         const delta = startRef.current.x - e.clientX;
-        onResize(Math.min(384, Math.max(320, startRef.current.w + delta)));
+        const next = Math.min(384, Math.max(320, Math.round(startRef.current.w + delta)));
+        startRef.current.last = next;
+        onLiveResize(next);
       }}
-      onPointerUp={(e) => {
-        startRef.current = null;
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      }}
+      onPointerUp={(e) => finishDrag(e.currentTarget, e.pointerId, true)}
+      onPointerCancel={(e) => finishDrag(e.currentTarget, e.pointerId, false)}
       onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); onResize(Math.min(384, width + 12)); }
-        else if (e.key === "ArrowRight") { e.preventDefault(); onResize(Math.max(320, width - 12)); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); onCommitResize(Math.min(384, width + 12)); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); onCommitResize(Math.max(320, width - 12)); }
       }}
     />
   );

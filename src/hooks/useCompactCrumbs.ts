@@ -24,9 +24,9 @@ export function useCompactCrumbs(crumbs: TitleBarCrumb[]): CompactCrumbsResult {
   useLayoutEffect(() => {
     const nav = navRef.current;
     const list = listRef.current;
-    if (!nav || !list || crumbs.length <= 2) return;
+    if (!nav || !list || crumbs.length <= 3) return;
 
-    const maxLevel = Math.max(0, crumbs.length - 2);
+    const maxLevel = Math.max(0, crumbs.length - 3);
     const width = nav.clientWidth;
     if (lastNavWidthRef.current === 0) lastNavWidthRef.current = width;
     if (list.scrollWidth > width + 1 && collapseLevel < maxLevel) {
@@ -49,10 +49,10 @@ export function useCompactCrumbs(crumbs: TitleBarCrumb[]): CompactCrumbsResult {
     return () => observer.disconnect();
   }, [crumbs.length, collapseLevel, key]);
 
-  if (collapseLevel === 0 || crumbs.length <= 2) {
+  if (collapseLevel === 0 || crumbs.length <= 3) {
     return { navRef, listRef, leading: crumbs, hidden: [], trailing: [] };
   }
-  const hiddenCount = Math.min(collapseLevel, crumbs.length - 2);
+  const hiddenCount = Math.min(collapseLevel, crumbs.length - 3);
   return {
     navRef,
     listRef,

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
 import { DiscardChangesModal } from "@/components/books/settings/DiscardChangesModal";
+import { useContextualCodexPanelMotion } from "@/hooks/useContextualCodexPanelMotion";
 import { CodexPanelHeader } from "./CodexPanelHeader";
 import { CodexPanelResizeHandle } from "./CodexPanelResizeHandle";
 import { CodexScopePicker } from "./CodexScopePicker";
@@ -11,51 +11,48 @@ import { CodexPanelFooter } from "./CodexPanelFooter";
 import type { CodexPanelStore } from "@/hooks/useCodexPanelStore";
 import styles from "./codexPanel.module.css";
 
-export function ContextualCodexPanel({ panel, overlay }: { panel: CodexPanelStore; overlay: boolean }) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const ref = useRef<HTMLElement>(null);
+interface Props {
+  panel: CodexPanelStore;
+  overlay: boolean;
+  isOpen?: boolean;
+  instantExit?: boolean;
+}
 
-  useLayoutEffect(() => {
-    const sel = panel.panelView === "list" ? 'input[type="search"]'
-      : panel.panelView === "create" ? "input" : "[data-codex-back]";
-    ref.current?.querySelector<HTMLElement>(sel)?.focus();
-  }, [panel.panelView, panel.selectedEntityId]);
-
-  const leaveToList = () => panel.requestLeaveQuickCreate(() => {
-    panel.setQuickCreatePrefill(null);
-    panel.setPanelView("list");
-    panel.setSelectedEntityId(null);
-  });
-  function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key !== "Escape" || e.defaultPrevented || e.nativeEvent.isComposing || panel.discardPromptOpen) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (pickerOpen) return setPickerOpen(false);
-    if (panel.panelView !== "list") return leaveToList();
-    if (panel.query) return panel.setQuery("");
-    panel.closePanel();
+export function ContextualCodexPanel({ panel, overlay, isOpen = true, instantExit = false }: Props) {
+  const vm = useContextualCodexPanelMotion({ panel, isOpen, overlay, instantExit });
+  if (!vm.motion.isMounted) {
+    return (
+      <DiscardChangesModal isOpen={panel.discardPromptOpen}
+        onClose={panel.cancelDiscardQuickCreate} onDiscard={panel.confirmDiscardQuickCreate} />
+    );
   }
-
-  const title = panel.panelView === "create" ? "Nova ficha rápida" : panel.panelView === "detail" ? "Ficha" : "Códice";
-  const hideCreate = panel.panelView === "list" && !panel.isLoading && !panel.error
-    && panel.items.length === 0 && !panel.hasAnyFilter
-    && (panel.tree?.root.entity_count ?? 0) === 0 && !panel.isArchived;
-
+  const isOverlay = vm.motion.effectiveMode === "overlay";
   return (
     <>
-      {overlay && <div className={styles.scrim} aria-hidden="true" onClick={panel.closePanel} />}
-      <aside id="contextual-codex-panel" ref={ref} aria-label="Códice contextual"
-        onKeyDown={onKeyDown} style={{ width: `${panel.panelWidth}px` }}
-        className={`${styles.panel} ${overlay ? styles.overlay : ""}`}>
-        {!overlay && <CodexPanelResizeHandle width={panel.panelWidth} onResize={panel.saveWidth} />}
-        <CodexPanelHeader title={title} showBack={panel.panelView !== "list"}
-          onBack={leaveToList} onExpand={() => panel.expandToFullCodex()} onClose={panel.closePanel} />
+      {isOverlay && (
+        <div className={styles.scrim} data-panel-scrim="true" data-panel-state={vm.motion.state}
+          aria-hidden="true" onClick={panel.closePanel} />
+      )}
+      <aside id="contextual-codex-panel" ref={vm.ref} aria-label="Códice contextual"
+        onKeyDown={vm.onKeyDown} onTransitionEnd={vm.motion.onTransitionEnd}
+        {...vm.motion.panelAttrs}
+        data-resizing={vm.resizing ? "true" : undefined}
+        style={{ width: `${panel.panelWidth}px` }}
+        className={`${styles.panel} ${isOverlay ? styles.overlay : ""}`}>
+        {!isOverlay && (
+          <CodexPanelResizeHandle width={panel.panelWidth}
+            onLiveResize={panel.setPanelWidthLocal}
+            onCommitResize={panel.saveWidth}
+            onResizingChange={vm.setResizing} />
+        )}
+        <CodexPanelHeader title={vm.title} showBack={panel.panelView !== "list"}
+          onBack={vm.leaveToList} onExpand={() => panel.expandToFullCodex()} onClose={panel.closePanel} />
         {panel.panelView === "list" && (
           <>
-            <CodexScopePicker panel={panel} open={pickerOpen} onToggle={setPickerOpen} />
+            <CodexScopePicker panel={panel} open={vm.pickerOpen} onToggle={vm.setPickerOpen} />
             <CodexPanelSearch panel={panel} />
             <CodexPanelList panel={panel} />
-            <CodexPanelFooter archived={panel.isArchived} hideCreate={hideCreate}
+            <CodexPanelFooter archived={panel.isArchived} hideCreate={vm.hideCreate}
               onCreate={() => panel.openQuickCreate(null)} onExpand={() => panel.expandToFullCodex()} />
           </>
         )}

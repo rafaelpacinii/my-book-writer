@@ -38,7 +38,8 @@
 @media (max-width: 699px) {
   .workspace-navigation { position: fixed; inset: var(--app-titlebar-height) auto 0 0; z-index: 50; visibility: hidden; }
   .workspace-navigation[data-open="true"] { visibility: visible; }
-  .workspace-sidebar { box-shadow: 12px 0 40px color-mix(in srgb, var(--foreground) 20%, transparent); }
+  .workspace-navigation[data-panel-state="closed"] { transform: translateX(-100%); pointer-events: none; }
+  .workspace-sidebar { box-shadow: 12px 0 40px color-mix(in srgb, var(--foreground) 20%, transparent); transition: none; }
   .workspace-main { padding: 28px 20px 24px; }
 }
 @media (max-width: 430px) {

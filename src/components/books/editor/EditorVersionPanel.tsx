@@ -9,12 +9,12 @@ interface Props {
   bookId: string;
   chapterId: string;
   isOpen: boolean;
+  overlay?: boolean;
+  instantExit?: boolean;
   onClose: () => void;
 }
 
-export function EditorVersionPanel({ ver, ed, bookId, chapterId, isOpen, onClose }: Props) {
-  if (!isOpen) return null;
-
+export function EditorVersionPanel({ ver, ed, bookId, chapterId, isOpen, overlay = false, instantExit = false, onClose }: Props) {
   const saveFirst = async () => {
     if (!await ed.saveNow()) throw new Error("Não foi possível salvar o rascunho. Tente novamente antes de continuar.");
   };
@@ -23,6 +23,8 @@ export function EditorVersionPanel({ ver, ed, bookId, chapterId, isOpen, onClose
     <VersionDrawer
       key={chapterId}
       isOpen={isOpen}
+      overlay={overlay}
+      instantExit={instantExit}
       onClose={onClose}
       bookId={bookId}
       chapterId={chapterId}

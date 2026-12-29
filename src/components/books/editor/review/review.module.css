@@ -1,14 +1,27 @@
 .drawer {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   width: 384px;
   height: 100%;
   min-height: 0;
-  z-index: 20;
+  max-width: 100%;
+  z-index: 25;
   border-left: 1px solid var(--border);
   background: var(--surface);
 }
-@media (max-width: 1000px) {
-  .drawer { position: absolute; inset: 0; width: 100%; border-left: 0; }
+
+.overlay {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, 384px);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--app-chrome) 52%, transparent);
+  z-index: 20;
 }

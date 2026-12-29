@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Navigate, useLocation } from "react-router";
 import { PageContent } from "@/components/shared/PageContent";
 import { CodexHeader } from "@/components/codex/CodexHeader";
 import { CodexExpandedTopBar } from "@/components/codex/CodexExpandedTopBar";
@@ -6,11 +7,11 @@ import { CodexSectionNav } from "./CodexSectionNav";
 import { CodexWorkspaceControls } from "@/components/codex/CodexWorkspaceControls";
 import { CodexNavigation } from "@/components/codex/CodexNavigation";
 import { CodexCreateDialog } from "@/components/codex/CodexCreateDialog";
-import { Navigate } from "react-router";
 import { SheetEditingProvider } from "@/components/codex/sheet/SheetEditingProvider";
 import { CodexWorkspaceContext } from "@/lib/codex/workspace";
 import { useCodexHub } from "@/hooks/useCodexHub";
 import { useCodexPanels } from "@/hooks/useCodexPanels";
+import { useSidePanelMotion } from "@/hooks/useSidePanelMotion";
 import { contextKey } from "@/utils/codexHub";
 import styles from "@/components/codex/codexStudio.module.css";
 
@@ -20,8 +21,10 @@ export function CodexWorkspace({ children }: { children: ReactNode }) {
 
 function WorkspaceContent({ children }: { children: ReactNode }) {
   const hub = useCodexHub();
+  const { pathname } = useLocation();
   const selectionKey = `${hub.context ? contextKey(hub.context) : "none"}:${hub.kind}`;
   const view = useCodexPanels(hub.selectedId, `${selectionKey}:${hub.section}:${hub.search}:${hub.view}`);
+  const listMotion = useSidePanelMotion({ isOpen: view.listOpen, side: "left", mode: "fixed", routeKey: `${pathname}:${hub.selectedId ?? ""}` });
 
   return (
     <CodexWorkspaceContext.Provider value={hub}>
@@ -32,8 +35,10 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
         ) : hub.selectedId ? (
           <>
             <CodexWorkspaceControls hub={hub} listOpen={view.listOpen} toggleList={view.toggleList} />
-            <div className={styles.studio} data-selected="true" data-list-open={view.listOpen}>
-              <CodexNavigation hub={hub} filtersOpen={view.filtersOpen} toggleFilters={view.toggleFilters} />
+            <div className={styles.studio} data-selected="true"
+              data-list-open={view.listOpen} data-list-mounted={listMotion.isMounted}>
+              <CodexNavigation hub={hub} filtersOpen={view.filtersOpen} toggleFilters={view.toggleFilters}
+                panelAttrs={listMotion.panelAttrs} onTransitionEnd={listMotion.onTransitionEnd} />
               <section ref={view.detailRef} className={styles.detail} onScroll={view.rememberScroll}
                 aria-label="Conteúdo da ficha" data-codex-detail tabIndex={0}>{children}</section>
             </div>

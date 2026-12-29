@@ -309,6 +309,10 @@ export function useCodexPanelStore() {
     setStatusFilter("");
   }, []);
 
+  const setPanelWidthLocal = useCallback((nextWidth: number) => {
+    setPanelWidth(Math.min(384, Math.max(320, Math.round(nextWidth))));
+  }, []);
+
   const saveWidth = useCallback((nextWidth: number) => {
     const clamped = Math.min(384, Math.max(320, Math.round(nextWidth)));
     setPanelWidth(clamped);
@@ -381,7 +385,14 @@ export function useCodexPanelStore() {
       return;
     }
     requestAnimationFrame(() => {
-      triggerRef.current?.focus();
+      const target = triggerRef.current;
+      if (target && target.isConnected && !target.closest("[inert]")) {
+        target.focus();
+        return;
+      }
+      const fallbackTrigger = Array.from(document.querySelectorAll<HTMLElement>("[data-codex-trigger]"))
+        .find((el) => el.getClientRects().length > 0 && !el.closest("[inert]"));
+      (fallbackTrigger ?? document.getElementById("main-content"))?.focus();
     });
   }, []);
 
@@ -631,7 +642,7 @@ export function useCodexPanelStore() {
     error: treeRes.error || searchState.error,
     effectiveCoverage, isManualCoverage: Boolean(manualCoverage),
     setCoverage, resetCoverage,
-    panelWidth, saveWidth, shortcut,
+    panelWidth, setPanelWidthLocal, saveWidth, shortcut,
     announcement, disabledHintOpen, setDisabledHintOpen,
     expandToFullCodex, refresh,
     isLinkedToActiveChapter, toggleLinkToActiveChapter, linkBusy, linkError,

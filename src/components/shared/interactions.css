@@ -277,9 +277,83 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* C01 v1.2: Reversible, interruptible side-panel slides (Phase 11B).
+   Settled open panels clear transform so fixed drag overlays (C02) keep viewport coordinates. */
+[data-side-panel] {
+  will-change: transform;
+}
+
+[data-side-panel][data-panel-state="open"] {
+  transition:
+    transform var(--motion-enter) var(--motion-ease-out),
+    opacity var(--motion-enter) var(--motion-ease-out);
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+[data-side-panel][data-panel-state="closing"] {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    opacity var(--motion-normal) var(--motion-ease);
+  pointer-events: none;
+}
+
+[data-side-panel="left"][data-panel-state="opening"],
+[data-side-panel="left"][data-panel-state="closing"] {
+  transform: translateX(-100%);
+  opacity: 0.96;
+}
+
+[data-side-panel="right"][data-panel-state="opening"],
+[data-side-panel="right"][data-panel-state="closing"] {
+  transform: translateX(100%);
+  opacity: 0.96;
+}
+
+[data-side-panel="top"][data-panel-state="opening"],
+[data-side-panel="top"][data-panel-state="closing"] {
+  transform: translateY(-10px);
+  opacity: 0;
+}
+
+[data-side-panel][data-panel-state="open"][data-panel-settled="true"] {
+  transform: none;
+  will-change: auto;
+}
+
+[data-side-panel][data-resizing="true"] {
+  transition: none !important;
+}
+
+[data-panel-scrim="true"] {
+  transition: opacity var(--motion-enter) var(--motion-ease-out);
+  opacity: 1;
+}
+
+[data-panel-scrim="true"][data-panel-state="opening"],
+[data-panel-scrim="true"][data-panel-state="closing"] {
+  opacity: 0;
+}
+
+[data-panel-scrim="true"][data-panel-state="closing"] {
+  transition: opacity var(--motion-normal) var(--motion-ease);
+  pointer-events: none;
+}
+
 /* Immediate non-spatial equivalents under reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  :where([data-motion], .book-card, .book-stage .book-object, .application-modal > div, .library-create-menu:popover-open, [data-dnd-card="true"]) {
+  :where(
+    [data-motion],
+    [data-side-panel],
+    [data-panel-scrim="true"],
+    .workspace-sidebar,
+    .workspace-navigation,
+    .book-card,
+    .book-stage .book-object,
+    .application-modal > div,
+    .library-create-menu:popover-open,
+    [data-dnd-card="true"]
+  ) {
     animation: none !important;
     transition: none !important;
   }
@@ -296,6 +370,7 @@
     [data-motion="toggle"] svg,
     [data-motion="icon"] svg,
     [data-motion="thumb"] img,
+    [data-side-panel][data-panel-state="open"],
     .book-card:hover .book-stage .book-object,
     [data-dnd-card="true"]
   ) {
