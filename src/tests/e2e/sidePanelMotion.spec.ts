@@ -29,11 +29,11 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto(editorURL);
     await expect(page.locator('[contenteditable="true"]')).toBeVisible();
 
-    // Right panel (ContextualCodexPanel): open, settle, rapid close+reopen mid-exit
+    // Left panel (ContextualCodexPanel): open, settle, rapid close+reopen mid-exit
     const codexBtn = page.locator("[data-codex-trigger]");
     await codexBtn.click();
     const codex = page.locator("#contextual-codex-panel");
-    await expect(codex).toHaveAttribute("data-side-panel", "right");
+    await expect(codex).toHaveAttribute("data-side-panel", "left");
     await expect(codex).toHaveAttribute("data-panel-state", "open");
     await expect(codex).toHaveAttribute("data-panel-settled", "true");
     await expect(codex).toHaveCSS("transform", "none");
@@ -46,8 +46,8 @@ for (const theme of ["light", "dark"] as const) {
     await expect(codex).toHaveAttribute("data-panel-state", "open");
     await expect(codex).toHaveAttribute("data-panel-settled", "true");
 
-    // Left panel (EditorSidebar): settled transform must be none for @dnd-kit C02, closes with inert and restores trigger focus
-    const chapters = page.locator('aside[data-side-panel="left"]');
+    // Right panel (EditorRightPanel): settled transform must be none for @dnd-kit C02, closes with inert and restores trigger focus
+    const chapters = page.locator('#editor-right-panel[data-side-panel="right"]');
     await expect(chapters).toHaveAttribute("data-panel-settled", "true");
     await expect(chapters).toHaveCSS("transform", "none");
     await chapters.getByTitle("Recolher barra lateral").click();
@@ -118,9 +118,9 @@ for (const menuExpanded of [false, true]) {
       localStorage.setItem("mbw_sidebar_collapsed", expanded ? "false" : "true");
     }, menuExpanded);
     const menuWidth = menuExpanded ? 216 : 48;
-    const chapterWidth = 244;
+    const rightWidth = 360;
     const codexWidth = 340;
-    const reserved = menuWidth + chapterWidth + codexWidth;
+    const reserved = menuWidth + rightWidth + codexWidth;
 
     await page.setViewportSize({ width: reserved + 561, height: 900 });
     await page.goto(editorURL);
@@ -200,7 +200,7 @@ test("11B resize disables transition, Escape cancels resize, and quick-create gu
   const initialWidth = Math.round((await codex.boundingBox())!.width);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x - 30, box.y + box.height / 2, { steps: 3 });
+  await page.mouse.move(box.x + 30, box.y + box.height / 2, { steps: 3 });
   await expect(codex).toHaveAttribute("data-resizing", "true");
   expect(await codex.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
   await page.keyboard.press("Escape");

@@ -1,0 +1,136 @@
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 360px;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  z-index: 25;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, 384px);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--app-chrome) 52%, transparent);
+  z-index: 20;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.tablist {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tab:hover:not([aria-selected="true"]) {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-hover);
+  color: var(--muted);
+}
+
+.badgeWarning {
+  background: color-mix(in srgb, var(--warning) 18%, transparent);
+  color: var(--warning);
+}
+
+.compactSelect {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--control-border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.collapsedRail {
+  width: 48px;
+  height: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  user-select: none;
+}
+
+.railButton {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.railButton:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+.railButtonActive {
+  background: var(--primary-soft);
+  color: var(--primary);
+}

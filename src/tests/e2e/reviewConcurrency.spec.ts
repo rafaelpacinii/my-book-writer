@@ -6,7 +6,11 @@ import type { CreateCommentInput, ReviewComment } from "@/types/review";
 const second = { ...chapter, id: "review-second", title: "Segundo capítulo", position: 1 };
 const url = `/books/editor?bookId=${book.id}&chapterId=${chapter.id}`;
 const panel = (page: Page) => page.getByRole("complementary", { name: "Revisão do capítulo", exact: true });
-const chapters = (page: Page) => page.getByRole("complementary").filter({ hasText: "Capítulos" });
+async function switchChapter(page: Page, title: string) {
+  await page.getByRole("tab", { name: "Capítulos", exact: true }).click();
+  await page.getByRole("complementary", { name: "Capítulos", exact: true }).getByText(title, { exact: true }).click();
+  await page.getByRole("tab", { name: /Revisão/ }).click();
+}
 
 interface AuditWindow {
   __TAURI_INTERNALS__: { invoke: (command: string, args: Record<string, unknown>) => Promise<unknown> };
@@ -68,10 +72,10 @@ async function setup(page: Page, mode: "list" | "create" | "error" | "chapter") 
 
 test("late chapter loads cannot replace the current chapter's review", async ({ page }) => {
   await setup(page, "list");
-  await chapters(page).getByText(second.title, { exact: true }).click();
+  await switchChapter(page, second.title);
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as AuditWindow).reviewAudit.releaseList)).toBe("function");
   await expect(panel(page).getByRole("status")).toHaveText("Carregando revisão");
-  await chapters(page).getByText(chapter.title, { exact: true }).click();
+  await switchChapter(page, chapter.title);
   await expect(panel(page).getByText("Comentário correto do primeiro", { exact: true })).toBeVisible();
   await page.evaluate(async () => {
     (window as unknown as AuditWindow).reviewAudit.releaseList?.();
@@ -86,7 +90,7 @@ test("a late comment stays associated with its original chapter", async ({ page 
   await panel(page).getByLabel("Novo comentário", { exact: true }).fill("Comentário sendo salvo no primeiro");
   await panel(page).getByRole("button", { name: "Comentar", exact: true }).click();
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as AuditWindow).reviewAudit.releaseCreate)).toBe("function");
-  await chapters(page).getByText(second.title, { exact: true }).click();
+  await switchChapter(page, second.title);
   await expect(page).toHaveURL(new RegExp("chapterId=" + second.id));
   await expect(panel(page).getByLabel("Novo comentário", { exact: true })).toHaveValue("");
   await page.evaluate(async () => {
@@ -99,7 +103,7 @@ test("a late comment stays associated with its original chapter", async ({ page 
 
 test("a failed native load has an explicit retry instead of pretending the chapter has no comments", async ({ page }) => {
   await setup(page, "error");
-  await chapters(page).getByText(second.title, { exact: true }).click();
+  await switchChapter(page, second.title);
   await expect(panel(page).getByRole("alert")).toContainText("Não foi possível carregar");
   await expect(panel(page).getByText("Nenhum comentário nesta lista.", { exact: true })).toHaveCount(0);
   await page.evaluate(() => { (window as unknown as AuditWindow).reviewAudit.fail = false; });
@@ -109,12 +113,15 @@ test("a failed native load has an explicit retry instead of pretending the chapt
 
 test("loading another chapter blocks review and save actions until its actual draft is ready", async ({ page }) => {
   await setup(page, "chapter");
-  await chapters(page).getByText(second.title, { exact: true }).click();
+  await page.getByRole("tab", { name: "Capítulos", exact: true }).click();
+  await page.getByRole("complementary", { name: "Capítulos", exact: true }).getByText(second.title, { exact: true }).click();
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as AuditWindow).reviewAudit.releaseChapter)).toBe("function");
   await expect(panel(page)).toHaveCount(0);
   await page.keyboard.press("Control+s");
   expect(await page.evaluate(() => (window as unknown as AuditWindow).reviewAudit.saves)).toBe(0);
   await page.evaluate(() => (window as unknown as AuditWindow).reviewAudit.releaseChapter?.());
-  await expect(panel(page).getByLabel("Novo comentário", { exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Revisão/ })).toBeVisible();
   await expect(page.locator('input[placeholder="Título do capítulo..."]')).toHaveValue(second.title);
+  await page.getByRole("tab", { name: /Revisão/ }).click();
+  await expect(panel(page).getByLabel("Novo comentário", { exact: true })).toBeVisible();
 });

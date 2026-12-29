@@ -16,6 +16,8 @@ export interface VersionDrawerProps {
   onRetry: () => Promise<void>;
   bookId?: string;
   chapterId?: string;
+  snapshotDraft?: string;
+  onSnapshotDraftChange?: (value: string) => void;
 }
 
 export interface VersionCardProps {

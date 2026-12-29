@@ -4,10 +4,12 @@ import { Camera, Plus } from "lucide-react";
 
 interface Props {
   onCreate: (description?: string) => Promise<void>;
+  draft?: string;
+  onDraftChange?: (value: string) => void;
 }
 
-export function NewSnapshotForm({ onCreate }: Props) {
-  const form = useSnapshotForm(onCreate);
+export function NewSnapshotForm({ onCreate, draft, onDraftChange }: Props) {
+  const form = useSnapshotForm(onCreate, draft, onDraftChange);
 
   return (
     <form onSubmit={form.submit} className="flex flex-col gap-2">
