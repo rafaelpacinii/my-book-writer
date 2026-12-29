@@ -19,7 +19,12 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
   const isVersionOpen = panel === "versions" && !codex.isOpen;
   const isCodexOpen = codex.isOpen;
 
-  const restoreSelection = useCodexSelection(ed.contentRef, chapterId);
+  const { restore: restoreSelection, captureAnchor } = useCodexSelection(ed.contentRef, chapterId, {
+    profileId: ed.book?.profile_id ?? null,
+    bookId,
+    contentRevision: ed.chapter?.content_revision ?? 0,
+    viewMode: ed.viewMode,
+  });
   const returning = React.useRef(false);
 
   React.useLayoutEffect(() => {
@@ -32,7 +37,11 @@ export function useMainEditorState(bookId: string, chapterId: string): MainEdito
       () => setPanel(null),
       () => { returning.current = true; },
     );
-    return () => codex.registerEditorCallbacks(null, null);
+    codex.registerEditorSession(captureAnchor, ed.saveNow);
+    return () => {
+      codex.registerEditorCallbacks(null, null);
+      codex.registerEditorSession(null, null);
+    };
   });
 
   const setIsReviewOpen = (open: boolean) => {

@@ -26,7 +26,7 @@ test("creates all three kinds with presets, persists them and isolates books fro
   await page.goto("/books/view?bookId=v1");
   await page.getByRole("navigation", { name: "Navegação principal" }).locator("[data-codex-trigger]").click();
   await page.getByRole("button", { name: "Expandir Códice", exact: true }).click();
-  await page.getByRole("button", { name: "Enciclopédia" }).click();
+  await page.getByRole("button", { name: "Enciclopédia", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Enciclopédia", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Aurora");
   await create(page, "Heroína de Aurora");

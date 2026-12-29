@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { codexHref, filterCodex } from "@/utils/codexHub";
+import {
+  CODEX_SECTION_LABELS,
+  codexFilterClearLabel,
+  codexHref,
+  codexProjectFromParams,
+  filterCodex,
+  formatCodexFilterSummary,
+  resolveCodexRouteSection,
+} from "@/utils/codexHub";
 import type { CodexEntity, CodexEntityType } from "@/types/codex";
 
 const baseType = (id: string, slug: string, name: string, family: "character" | "location" | "lore"): CodexEntityType => ({
@@ -46,5 +54,30 @@ describe("codexHub C03 filtering and URLs", () => {
     expect(codexHref({ id: "w1", kind: "universe" }, "character")).toBe("/codex?universeId=w1&kind=character");
     expect(codexHref({ id: "w1", kind: "universe" }, "all", "overview")).toBe("/codex?universeId=w1&view=overview");
     expect(codexHref({ id: "w1", kind: "universe" }, "all", "templates")).toBe("/codex?universeId=w1&view=templates");
+  });
+
+  it("derives unified section and requested project from route and params (Lote A)", () => {
+    expect(resolveCodexRouteSection("/codex", new URLSearchParams("bookId=v2&view=overview"))).toBe("overview");
+    expect(resolveCodexRouteSection("/codex", new URLSearchParams("bookId=v2&view=entries"))).toBe("entries");
+    expect(resolveCodexRouteSection("/codex", new URLSearchParams("bookId=v2&kind=location"))).toBe("entries");
+    expect(resolveCodexRouteSection("/codex", new URLSearchParams("universeId=world"))).toBe("entries");
+    expect(resolveCodexRouteSection("/codex", new URLSearchParams("bookId=v2&view=templates"))).toBe("templates");
+    expect(resolveCodexRouteSection("/codex/timeline", new URLSearchParams("bookId=v2"))).toBe("timeline");
+    expect(resolveCodexRouteSection("/codex/sheet", new URLSearchParams("bookId=v2&entityId=e1"))).toBe("entries");
+    expect(resolveCodexRouteSection("/codex/editor", new URLSearchParams("bookId=v2&entityId=e1&fieldId=f1"))).toBe("entries");
+    expect(CODEX_SECTION_LABELS.templates).toBe("Personalização");
+    expect(codexProjectFromParams(new URLSearchParams("bookId=v2&view=overview"))).toEqual({ kind: "book", id: "v2" });
+    expect(codexProjectFromParams(new URLSearchParams("seriesId=s1"))).toEqual({ kind: "series", id: "s1" });
+    expect(codexProjectFromParams(new URLSearchParams("universeId=u1"))).toEqual({ kind: "universe", id: "u1" });
+    expect(codexProjectFromParams(new URLSearchParams("bookId=v2&universeId=u1"))).toBeNull();
+  });
+
+  it("formats active filter summary and clear label (Lote E)", () => {
+    expect(formatCodexFilterSummary({ query: "", typeFilter: "t-loc", favoritesOnly: true, statusFilter: "", types }))
+      .toBe("Lugars · Favoritos");
+    expect(codexFilterClearLabel({ query: "Lorian", typeFilter: "all", favoritesOnly: false, statusFilter: "" }))
+      .toBe("Limpar busca");
+    expect(codexFilterClearLabel({ query: "", typeFilter: "t-loc", favoritesOnly: true, statusFilter: "" }))
+      .toBe("Limpar filtros");
   });
 });

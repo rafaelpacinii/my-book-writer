@@ -32,6 +32,29 @@ export async function mockCodex(page: Page) {
         if (runtime.codexCalls[command] === 1) throw { code: "storage", message: "Não foi possível carregar as fichas." };
         return sheets.map((sheet) => sheet.entity);
       }
+      if (command === "list_recent_codex_views") return [];
+      if (command === "list_contextual_codex_entities") {
+        return {
+          owner: { profile_id: book.profile_id, book_id: book.id, universe_id: null, is_archived: false },
+          coverage_kind: "book",
+          coverage_id: book.id,
+          total_count: sheets.length,
+          items: sheets.map((s) => ({
+            entity: s.entity,
+            entity_type_name: "Personagem",
+            entity_type_icon: "user-round",
+            match_tier: "coverage",
+            in_active_chapter: false,
+            in_coverage: true,
+            explicit_book_ids: [],
+            explicit_series_ids: [],
+            narrative_book_ids: [],
+            context_labels: [book.title],
+            last_viewed_at: null,
+            searchable_fields_preview: "",
+          })),
+        };
+      }
       if (command === "get_codex_sheet") return sheets.find((sheet) => sheet.entity.id === args?.id);
       if (command === "create_codex_entity") {
         await new Promise((resolve) => setTimeout(resolve, 500));

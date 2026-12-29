@@ -43,6 +43,19 @@ export async function mockUI(page: Page, options: { delay?: number; failBooks?: 
           case "list_timeline_events": return [];
           case "list_codex_contexts": return [];
           case "list_codex_entities": return [];
+          case "list_codex_entity_types": return [];
+          case "list_recent_codex_views": return [];
+          case "list_contextual_codex_entities": {
+            const input = (args?.input as { scope?: { book_id?: string }; coverage_kind?: string; coverage_id?: string } | undefined) ?? {};
+            const bid = input.scope?.book_id ?? book.id;
+            return {
+              owner: { profile_id: profile.id, book_id: bid, series_id: null, universe_id: null, is_archived: false },
+              coverage_kind: input.coverage_kind ?? "book",
+              coverage_id: input.coverage_id ?? bid,
+              total_count: 0,
+              items: [],
+            };
+          }
           case "resolve_codex_scope": return {
             profile_id: book.profile_id,
             book_id: (args?.scope as { book_id?: string } | undefined)?.book_id ?? book.id,

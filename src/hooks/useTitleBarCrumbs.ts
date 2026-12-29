@@ -7,7 +7,13 @@ import { useLibraryCrumbs } from "@/hooks/useLibraryCrumbs";
 import { getBookById } from "@/lib/api/books";
 import { subscribeDataChanges } from "@/lib/data/changes";
 import { useCodexSheetPage } from "@/hooks/useCodexSheetPage";
-import { codexSheetHref } from "@/utils/codexHub";
+import {
+  CODEX_SECTION_LABELS,
+  codexHref,
+  codexProjectFromParams,
+  codexSheetHref,
+  resolveCodexRouteSection,
+} from "@/utils/codexHub";
 
 export type { TitleBarCrumb } from "@/types/navigation";
 
@@ -55,16 +61,21 @@ export function useTitleBarCrumbs(): TitleBarCrumb[] {
 
   if (pathname === "/library") return libraryCrumbs;
   if (pathname.startsWith("/codex")) {
+    const project = codexProjectFromParams(searchParams);
     const path = bookId ? [...ancestors, { label: currentBook?.title || "Livro",
       href: "/books/view?" + new URLSearchParams({ bookId }) }] : libraryCrumbs;
-    const params = new URLSearchParams(searchParams);
-    for (const key of ["entityId", "fieldId", "view"]) params.delete(key);
-    path.push({ label: "Códice", href: "/codex?" + params });
-    if (pathname === "/codex/timeline") path.push({ label: "Linha do tempo" });
+    const codexOverviewHref = project ? codexHref(project, "all", "overview") : "/codex";
+    const codexEntriesHref = project ? codexHref(project, "all", "entries") : "/codex";
+    const section = resolveCodexRouteSection(pathname, searchParams);
+    path.push({ label: "Códice", href: codexOverviewHref });
     if (pathname === "/codex/sheet" || pathname === "/codex/editor") {
-      path.push({ label: codex.sheet?.entity.name ?? "Ficha", href: codex.scope && codex.sheet
-        ? codexSheetHref(codex.scope, codex.sheet.entity.id) : undefined });
+      path.push({ label: CODEX_SECTION_LABELS.entries, href: codexEntriesHref });
+      const entityId = searchParams.get("entityId");
+      const sheetHref = codex.scope && entityId ? codexSheetHref(codex.scope, entityId) : undefined;
+      path.push({ label: codex.sheet?.entity.name ?? "Ficha", href: pathname === "/codex/editor" ? sheetHref : undefined });
       if (pathname === "/codex/editor") path.push({ label: "Documento" });
+    } else {
+      path.push({ label: CODEX_SECTION_LABELS[section] });
     }
     return path;
   }

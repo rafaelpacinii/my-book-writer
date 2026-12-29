@@ -8,8 +8,9 @@ import { useResource } from "@/hooks/useResource";
 import { codexScopeResource, emptyCodexScope } from "@/lib/data/codexResources";
 import { toggleCodexEntityFavorite } from "@/lib/api/codex";
 import {
-  codexHref, codexSections, codexSheetHref, codexTimelineHref, contextKey, contextScope, filterCodex,
+  codexHref, codexSheetHref, codexTimelineHref, contextKey, contextScope, filterCodex, resolveCodexRouteSection,
 } from "@/utils/codexHub";
+import { consumeCodexExpandHandoff } from "@/lib/codex/handoff";
 import type { CodexEntity, CodexFilterKind, CodexScopeInput, CodexViewSection } from "@/types/codex";
 
 function readPref(key: string): { view?: "grid" | "list"; favoritesOnly?: boolean; statusFilter?: string; tag?: string; search?: string } {
@@ -51,9 +52,7 @@ export function useCodexHub() {
   const project = scope?.book_id ? { id: scope.book_id, kind: "book" as const }
     : scope?.series_id ? { id: scope.series_id, kind: "series" as const } : context;
   const data = useCodex(scope);
-  const section: CodexViewSection = pathname === "/codex/timeline"
-    ? "timeline"
-    : (codexSections.find((item) => item === params.get("view")) ?? "entries");
+  const section: CodexViewSection = resolveCodexRouteSection(pathname, params);
   const paramKind = params.get("kind");
   const selectedEntity = data.entities.find((item) => item.id === selectedId);
   const kind: CodexFilterKind = selectedEntity
@@ -66,6 +65,8 @@ export function useCodexHub() {
   const backKind: CodexFilterKind = selectedId ? lastCatalogKindRef.current : kind;
 
   const ctxKey = context ? `${profile.profile?.id}:${contextKey(context)}` : "none";
+  const projKey = project ? contextKey(project) : "none";
+  const ownerKey = context ? contextKey(context) : null;
   const [prefKey, setPrefKey] = useState(ctxKey);
   const [tag, setTag] = useState("");
   const [search, setSearch] = useState("");
@@ -76,14 +77,25 @@ export function useCodexHub() {
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
+    const handoff = profile.profile?.id && context
+      ? consumeCodexExpandHandoff(profile.profile.id, projKey, ownerKey)
+      : null;
     const saved = readPref(ctxKey);
     setPrefKey(ctxKey);
-    setSearch(saved.search ?? "");
-    setTag(saved.tag ?? "");
-    setView(saved.view ?? "grid");
-    setFavoritesOnly(Boolean(saved.favoritesOnly));
-    setStatusFilter(saved.statusFilter ?? "");
-  }, [ctxKey]);
+    if (handoff) {
+      setSearch(handoff.query);
+      setTag("");
+      setView(saved.view ?? "grid");
+      setFavoritesOnly(handoff.favoritesOnly);
+      setStatusFilter(handoff.statusFilter);
+    } else {
+      setSearch(saved.search ?? "");
+      setTag(saved.tag ?? "");
+      setView(saved.view ?? "grid");
+      setFavoritesOnly(Boolean(saved.favoritesOnly));
+      setStatusFilter(saved.statusFilter ?? "");
+    }
+  }, [ctxKey, projKey, ownerKey, profile.profile?.id, context]);
 
   useEffect(() => {
     if (!context || prefKey !== ctxKey) return;

@@ -8,7 +8,7 @@ import styles from "./codexPanel.module.css";
 
 export function CodexPanelDetail({ panel }: { panel: CodexPanelStore }) {
   const scope = panel.ownerScope;
-  const { sheet, error, loading } = useCodexPanelSheet(scope, panel.selectedEntityId);
+  const { sheet, resolvedNames, error, loading } = useCodexPanelSheet(scope, panel.selectedEntityId);
 
   if (loading) return <p className="p-4 text-xs text-muted">Carregando ficha…</p>;
   if (error || !sheet || !scope) return (
@@ -42,7 +42,8 @@ export function CodexPanelDetail({ panel }: { panel: CodexPanelStore }) {
         </div>
       </div>
       {e.summary && <p className="m-0 text-xs leading-relaxed text-foreground">{e.summary}</p>}
-      <CodexPanelDetailFields fields={sheet.fields} allItems={panel.items} onNavigateEntity={panel.openEntityDetail} />
+      <CodexPanelDetailFields fields={sheet.fields} allItems={panel.items}
+        resolvedNames={resolvedNames} onNavigateEntity={panel.openEntityDetail} />
       {panel.linkError && <p role="alert" className="text-xs text-danger">{panel.linkError}</p>}
       <div className="mt-1 flex flex-wrap gap-2 border-t border-border pt-3">
         {panel.activeProject?.chapterId && !panel.isArchived && (

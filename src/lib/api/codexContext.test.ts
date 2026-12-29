@@ -165,4 +165,95 @@ describe("Códice contextual API (browser mirror + IPC contract)", () => {
       "save_codex_panel_preferences",
     ]);
   });
+
+  it("filters before pagination across 512 entities, resolves Zuleica, homonyms, entity_ids, and isolates profiles (Lote B)", async () => {
+    const aurora = await createUniverse({ profile_id: profile, name: "Aurora" });
+    const now = "2026-12-28T10:00:00.000Z";
+    const entities = Array.from({ length: 509 }, (_, idx) => ({
+      id: `ent-${String(idx).padStart(3, "0")}`,
+      profile_id: profile,
+      book_id: null,
+      series_id: null,
+      universe_id: aurora.id,
+      kind: "character",
+      name: `Figurante ${String(idx).padStart(3, "0")}`,
+      summary: null,
+      role: null,
+      status: null,
+      archetype: null,
+      tags_json: "[]",
+      position: idx,
+      is_favorite: idx === 508,
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
+    }));
+    entities.push(
+      { ...entities[0], id: "ent-zuleica-1", name: "Zuleica", position: 509, is_favorite: false },
+      { ...entities[0], id: "ent-zuleica-2", name: "Zuléica", position: 510, is_favorite: true },
+      { ...entities[0], id: "ent-zuleica-3", name: "Zuleica", position: 511, is_favorite: false },
+    );
+    data.set("my_book_writer_codex_v1", JSON.stringify({
+      version: 1,
+      assets: [],
+      entityTypes: [],
+      workLinks: [],
+      entityViews: [],
+      writingResumes: [],
+      panelPreferences: [],
+      contexts: [{ id: aurora.id, profile_id: profile, name: "Aurora", kind: "universe" }],
+      categories: [],
+      fields: [],
+      images: [],
+      templates: [],
+      entities,
+    }));
+
+    const scope = { profile_id: profile, universe_id: aurora.id };
+    const first500 = await api.listContextualCodexEntities({ scope, offset: 0, limit: 500 });
+    expect(first500.total_count).toBe(512);
+    expect(first500.items).toHaveLength(500);
+    expect(first500.items.some((i) => i.entity.id === "ent-zuleica-1")).toBe(false);
+
+    const search = await api.listContextualCodexEntities({ scope, query: "zuleica", offset: 0, limit: 50 });
+    expect(search.total_count).toBe(3);
+    expect(search.items.map((i) => i.entity.id).sort()).toEqual(["ent-zuleica-1", "ent-zuleica-2", "ent-zuleica-3"]);
+
+    const favSearch = await api.listContextualCodexEntities({ scope, query: "zuleica", favorites_only: true, offset: 0, limit: 50 });
+    expect(favSearch.total_count).toBe(1);
+    expect(favSearch.items[0].entity.id).toBe("ent-zuleica-2");
+
+    const byIds = await api.listContextualCodexEntities({ scope, entity_ids: ["ent-zuleica-1"], offset: 0, limit: 10 });
+    expect(byIds.total_count).toBe(1);
+    expect(byIds.items[0].entity.name).toBe("Zuleica");
+
+    // Full contiguous pagination has 0 gaps and 0 duplicates.
+    const seenIds = new Set<string>();
+    for (let offset = 0; offset < 512; offset += 50) {
+      const page = await api.listContextualCodexEntities({ scope, offset, limit: 50 });
+      for (const item of page.items) {
+        expect(seenIds.has(item.entity.id)).toBe(false);
+        seenIds.add(item.entity.id);
+      }
+    }
+    expect(seenIds.size).toBe(512);
+
+    // Other profile cannot read Aurora's entities.
+    await expect(api.listContextualCodexEntities({
+      scope: { profile_id: "other-profile", universe_id: aurora.id },
+      query: "zuleica",
+    })).rejects.toThrow();
+  });
+
+  it("ensures quick_create idempotency via client_request_id without merging homonyms (Lote D)", async () => {
+    const b = await createBook({ profile_id: profile, title: "Livro D", author_name: "A", format_id: "fmt-br-14x21", font_preset_id: "font-merriweather" });
+    const scope = { profile_id: profile, book_id: b.id };
+    const first = await api.quickCreateCodexEntity({ scope, name: "Lorian", kind: "character", client_request_id: "req-13c-1" });
+    const retry = await api.quickCreateCodexEntity({ scope, name: "Lorian", kind: "character", client_request_id: "req-13c-1" });
+    expect(retry.entity.id).toBe(first.entity.id);
+    const homonym = await api.quickCreateCodexEntity({ scope, name: "Lorian", kind: "character", client_request_id: "req-13c-2" });
+    expect(homonym.entity.id).not.toBe(first.entity.id);
+    const listed = await api.listContextualCodexEntities({ scope, query: "lorian" });
+    expect(listed.total_count).toBe(2);
+  });
 });

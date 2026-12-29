@@ -57,7 +57,7 @@ export const contextualCodexResource = (input: ContextualCodexQueryInput) =>
   cached(contextualQueries, JSON.stringify([
     ...key(input.scope), input.coverage_kind ?? null, input.coverage_id ?? null,
     input.chapter_id ?? null, input.query ?? null, input.entity_type_id ?? null,
-    input.kind ?? null, input.favorites_only ?? false, input.status ?? null,
+    input.kind ?? null, input.entity_ids ?? null, input.favorites_only ?? false, input.status ?? null,
     input.limit ?? null, input.offset ?? null,
   ]), () => listContextualCodexEntities(input));
 export const latestWritingResumeResource = (profileId: string) =>

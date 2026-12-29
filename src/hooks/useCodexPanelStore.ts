@@ -2,17 +2,31 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "r
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useProfile } from "@/hooks/useProfile";
 import { useCodexEntityTypes } from "@/hooks/useCodexEntityTypes";
+import { useCodexPanelSearch } from "@/hooks/useCodexPanelSearch";
+import { useInternalLinkNavigation } from "@/hooks/useInternalLinkNavigation";
 import { useResource } from "@/hooks/useResource";
 import {
   codexContextTreeResource,
   codexPanelPreferencesResource,
-  contextualCodexResource,
   emptyCodexScope,
 } from "@/lib/data/codexResources";
 import {
+  listContextualCodexEntities,
   recordCodexEntityView,
   saveCodexPanelPreferences,
 } from "@/lib/api/codex";
+import {
+  clearCodexHandoffs,
+  clearCodexOrigin,
+  clearCodexPanelReturn,
+  peekCodexPanelReturn,
+  readCodexOrigin,
+  saveCodexExpandHandoff,
+  saveCodexOrigin,
+  saveCodexPanelReturn,
+  saveEditorReturnAnchor,
+  type EditorReturnAnchor,
+} from "@/lib/codex/handoff";
 import { listBookPlotMetadata, updateChapterPlotMetadata } from "@/lib/api/worldbuilding";
 import { subscribeDataChanges } from "@/lib/data/changes";
 import { SheetNavigationContext } from "@/lib/codex/editing";
@@ -26,7 +40,6 @@ import type {
   CodexProjectKind,
   CodexScope,
   CodexScopeInput,
-  ContextualCodexResult,
 } from "@/types/codex";
 import type { ChapterPlotMetadata } from "@/types/worldbuilding";
 import { createResource } from "@/lib/data/resource";
@@ -40,7 +53,8 @@ export interface QuickCreatePrefill {
 }
 
 const emptyTreeResource = createResource<CodexContextTree | null>(async () => null);
-const emptyCtxQueryResource = createResource<ContextualCodexResult | null>(async () => null);
+const emptyPrefsResource = createResource<CodexPanelPreferences | null>(async () => null);
+
 function toScopeInput(owner: CodexScope | null | undefined, fallback: CodexScopeInput | null): CodexScopeInput | null {
   if (!owner) return fallback;
   if (owner.universe_id) return { profile_id: owner.profile_id, universe_id: owner.universe_id };
@@ -48,17 +62,13 @@ function toScopeInput(owner: CodexScope | null | undefined, fallback: CodexScope
   if (owner.book_id) return { profile_id: owner.profile_id, book_id: owner.book_id };
   return fallback;
 }
-const emptyPrefsResource = createResource<CodexPanelPreferences | null>(async () => null);
-const ORIGIN_STORAGE_KEY = "mbw_codex_origin_href";
 
-function readStoredOrigin(): string | null {
-  try { return sessionStorage.getItem(ORIGIN_STORAGE_KEY); } catch { return null; }
-}
-function writeStoredOrigin(href: string | null) {
-  try {
-    if (href) sessionStorage.setItem(ORIGIN_STORAGE_KEY, href);
-    else sessionStorage.removeItem(ORIGIN_STORAGE_KEY);
-  } catch { /* ignore */ }
+function toOwnerKey(owner: CodexScope | null | undefined): string | null {
+  if (!owner) return null;
+  if (owner.universe_id) return `universe:${owner.universe_id}`;
+  if (owner.series_id) return `series:${owner.series_id}`;
+  if (owner.book_id) return `book:${owner.book_id}`;
+  return null;
 }
 
 export function useCodexPanelStore() {
@@ -90,22 +100,34 @@ export function useCodexPanelStore() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const [quickCreatePrefill, setQuickCreatePrefill] = useState<QuickCreatePrefill | null>(null);
+  const [quickCreateDirty, setQuickCreateDirty] = useState(false);
+  const [quickCreateBusy, setQuickCreateBusy] = useState(false);
+  const [discardPromptOpen, setDiscardPromptOpen] = useState(false);
   const [manualCoverageByProject, setManualCoverageByProject] = useState<Record<string, { kind: CodexProjectKind; id: string }>>({});
   const [panelWidth, setPanelWidth] = useState(340);
   const [shortcut, setShortcut] = useState("Mod+Shift+K");
   const [announcement, setAnnouncement] = useState("");
   const [disabledHintOpen, setDisabledHintOpen] = useState(false);
-  const [originHref, setOriginHref] = useState<string | null>(() => readStoredOrigin());
+  const [originHref, setOriginHref] = useState<string | null>(() => readCodexOrigin(profileId));
   const [plotMetadata, setPlotMetadata] = useState<ChapterPlotMetadata | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [pendingScrollTop, setPendingScrollTop] = useState<number | null>(null);
+
   const triggerRef = useRef<HTMLElement | null>(null);
+  const listScrollRef = useRef<HTMLDivElement | null>(null);
   const beforeCloseRef = useRef<(() => void) | null>(null);
   const onOpenPanelRef = useRef<(() => void) | null>(null);
+  const captureEditorAnchorRef = useRef<(() => EditorReturnAnchor | null) | null>(null);
+  const saveEditorRef = useRef<(() => Promise<boolean>) | null>(null);
   const lastProfileRef = useRef<string | null>(profileId);
   const lastProjectRef = useRef<string | null>(projectKey);
-  const lastEditorBookRef = useRef<string | null>(null);
+  const lastExpandedRef = useRef<boolean>(isExpandedRoute);
+  const pendingDiscardActionRef = useRef<(() => void) | null>(null);
+  const discardReturnFocusRef = useRef<HTMLElement | null>(null);
+  const discardResetRef = useRef<(() => void) | null>(null);
+  const lookupSeqRef = useRef(0);
 
   const prefsRes = useResource(profileId ? codexPanelPreferencesResource(profileId) : emptyPrefsResource);
   useEffect(() => {
@@ -114,39 +136,85 @@ export function useCodexPanelStore() {
     setShortcut(prefsRes.data.shortcut || "Mod+Shift+K");
   }, [prefsRes.data]);
 
-  // Reset state cleanly on profile switch or leaving a project
+  // Reset state and transient handoffs cleanly on real profile switch (not initial null -> profile load)
   useEffect(() => {
-    if (lastProfileRef.current !== profileId) {
-      lastProfileRef.current = profileId;
-      setIsOpen(false);
-      setPanelView("list");
-      setQuery("");
-      setSelectedEntityId(null);
-      setManualCoverageByProject({});
-      setOriginHref(null);
-      writeStoredOrigin(null);
-    }
+    if (lastProfileRef.current === profileId) return;
+    const switchedProfile = lastProfileRef.current !== null;
+    lastProfileRef.current = profileId;
+    if (!switchedProfile) return;
+    lookupSeqRef.current += 1;
+    clearCodexHandoffs();
+    setIsOpen(false);
+    setPanelView("list");
+    setQuery("");
+    setEntityTypeFilter("all");
+    setFavoritesOnly(false);
+    setStatusFilter("");
+    setSelectedEntityId(null);
+    setQuickCreatePrefill(null);
+    setQuickCreateDirty(false);
+    setQuickCreateBusy(false);
+    setDiscardPromptOpen(false);
+    pendingDiscardActionRef.current = null;
+    setManualCoverageByProject({});
+    setOriginHref(null);
+    setPendingScrollTop(null);
   }, [profileId]);
 
+  useEffect(() => {
+    setOriginHref(readCodexOrigin(profileId));
+  }, [profileId]);
+
+  // Restore panel return state when coming back from expanded Codex, or reset on project change
   useEffect(() => {
     if (!activeProject) {
       setIsOpen(false);
       setDisabledHintOpen(false);
-    } else if (!isExpandedRoute) {
-      // keep origin fresh only when navigating inside non-codex project pages
-      lastEditorBookRef.current = activeProject.kind === "book" ? activeProject.id : null;
+      setQuickCreateDirty(false);
+      setQuickCreateBusy(false);
+      setDiscardPromptOpen(false);
     }
-    if (lastProjectRef.current !== projectKey) {
+    const projectChanged = lastProjectRef.current !== projectKey;
+    const returnedFromExpanded = lastExpandedRef.current && !isExpandedRoute;
+    lastExpandedRef.current = isExpandedRoute;
+    if (projectChanged || returnedFromExpanded) {
       lastProjectRef.current = projectKey;
-      setSelectedEntityId(null);
-      setPanelView("list");
-      setQuery("");
-      setEntityTypeFilter("all");
-      setFavoritesOnly(false);
-      setStatusFilter("");
+      lookupSeqRef.current += 1;
       setQuickCreatePrefill(null);
+      setQuickCreateDirty(false);
+      setQuickCreateBusy(false);
+      setDiscardPromptOpen(false);
+      pendingDiscardActionRef.current = null;
+      const ret = profileId && projectKey && !isExpandedRoute
+        ? peekCodexPanelReturn(profileId, projectKey)
+        : null;
+      if (ret) {
+        clearCodexPanelReturn();
+        setQuery(ret.query);
+        setEntityTypeFilter(ret.entityTypeFilter);
+        setFavoritesOnly(ret.favoritesOnly);
+        setStatusFilter(ret.statusFilter);
+        if (ret.coverageKind && ret.coverageId) {
+          setManualCoverageByProject((prev) => ({
+            ...prev,
+            [projectKey!]: { kind: ret.coverageKind!, id: ret.coverageId! },
+          }));
+        }
+        setSelectedEntityId(ret.selectedEntityId);
+        setPanelView(ret.panelView === "create" ? "list" : ret.panelView);
+        setPendingScrollTop(ret.listScrollTop);
+        if (ret.wasOpen) setIsOpen(true);
+      } else if (projectChanged) {
+        setSelectedEntityId(null);
+        setPanelView("list");
+        setQuery("");
+        setEntityTypeFilter("all");
+        setFavoritesOnly(false);
+        setStatusFilter("");
+        setPendingScrollTop(null);
+      }
     }
-  }, [activeProject, projectKey, isExpandedRoute]);
+  }, [activeProject, projectKey, isExpandedRoute, profileId]);
 
   const shouldLoadTree = Boolean(scopeInput && !isExpandedRoute);
   const treeRes = useResource(
@@ -159,23 +227,36 @@ export function useCodexPanelStore() {
     : null);
 
   const shouldLoadList = Boolean(scopeInput && isOpen && !isExpandedRoute);
-  const queryInput = useMemo(() => {
-    if (!scopeInput || !shouldLoadList) return null;
-    return {
-      scope: scopeInput,
-      coverage_kind: effectiveCoverage?.kind ?? null,
-      coverage_id: effectiveCoverage?.id ?? null,
-      chapter_id: activeProject?.chapterId ?? null,
-      limit: 500,
-    };
-  }, [scopeInput, shouldLoadList, effectiveCoverage?.kind, effectiveCoverage?.id, activeProject?.chapterId]);
+  const searchState = useCodexPanelSearch({
+    scopeInput,
+    profileId,
+    enabled: shouldLoadList,
+    coverageKind: effectiveCoverage?.kind ?? null,
+    coverageId: effectiveCoverage?.id ?? null,
+    chapterId: activeProject?.chapterId ?? null,
+    query,
+    entityTypeFilter,
+    favoritesOnly,
+    statusFilter,
+    version,
+  });
 
-  const entitiesRes = useResource(queryInput ? contextualCodexResource(queryInput) : emptyCtxQueryResource);
+  // Apply deferred list scrollTop after data loads on return from expanded Codex
+  useEffect(() => {
+    if (pendingScrollTop === null || !isOpen || panelView !== "list" || !searchState.hasLoaded || searchState.isLoading) return;
+    const target = listScrollRef.current;
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      target.scrollTop = pendingScrollTop;
+      setPendingScrollTop(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pendingScrollTop, isOpen, panelView, searchState.hasLoaded, searchState.isLoading]);
+
   const typesState = useCodexEntityTypes(profileId ?? undefined);
-  const items = useMemo(() => entitiesRes.data?.items ?? [], [entitiesRes.data]);
   const ownerScope = useMemo(
-    () => toScopeInput(tree?.owner ?? entitiesRes.data?.owner, scopeInput),
-    [tree?.owner, entitiesRes.data?.owner, scopeInput],
+    () => toScopeInput(tree?.owner ?? searchState.owner, scopeInput),
+    [tree?.owner, searchState.owner, scopeInput],
   );
 
   // Plot metadata for active chapter in editor
@@ -203,10 +284,9 @@ export function useCodexPanelStore() {
 
   const refresh = useCallback(() => {
     void treeRes.refresh();
-    void entitiesRes.refresh();
     void typesState.refresh();
     setVersion((v) => v + 1);
-  }, [treeRes, entitiesRes, typesState]);
+  }, [treeRes, typesState]);
 
   const setCoverage = useCallback((kind: CodexProjectKind, id: string) => {
     if (!projectKey) return;
@@ -222,6 +302,13 @@ export function useCodexPanelStore() {
     });
   }, [projectKey]);
 
+  const clearFilters = useCallback(() => {
+    setQuery("");
+    setEntityTypeFilter("all");
+    setFavoritesOnly(false);
+    setStatusFilter("");
+  }, []);
+
   const saveWidth = useCallback((nextWidth: number) => {
     const clamped = Math.min(384, Math.max(320, Math.round(nextWidth)));
     setPanelWidth(clamped);
@@ -229,6 +316,51 @@ export function useCodexPanelStore() {
       void saveCodexPanelPreferences({ profile_id: profileId, panel_width: clamped }).catch(() => { /* preserve local */ });
     }
   }, [profileId]);
+
+  const requestLeaveQuickCreate = useCallback((proceed: () => void) => {
+    if (quickCreateBusy) return;
+    if (isOpen && panelView === "create" && quickCreateDirty) {
+      discardReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      pendingDiscardActionRef.current = proceed;
+      setDiscardPromptOpen(true);
+      return;
+    }
+    proceed();
+  }, [isOpen, panelView, quickCreateDirty, quickCreateBusy]);
+
+  const cancelDiscardQuickCreate = useCallback(() => {
+    setDiscardPromptOpen(false);
+    pendingDiscardActionRef.current = null;
+    const focusEl = discardReturnFocusRef.current;
+    discardReturnFocusRef.current = null;
+    requestAnimationFrame(() => focusEl?.focus());
+  }, []);
+
+  const confirmDiscardQuickCreate = useCallback(() => {
+    const action = pendingDiscardActionRef.current;
+    pendingDiscardActionRef.current = null;
+    discardReturnFocusRef.current = null;
+    setDiscardPromptOpen(false);
+    setQuickCreateDirty(false);
+    setQuickCreatePrefill(null);
+    setPanelView("list");
+    discardResetRef.current?.();
+    action?.();
+  }, []);
+
+  // Guard internal links, history traversal and browser unload when quick-create has unsaved input
+  const quickCreateGuarded = Boolean(isOpen && panelView === "create" && (quickCreateDirty || quickCreateBusy) && !isExpandedRoute);
+  const handleGuardedNavigation = useCallback((href: string, proceed = () => { void go(href); }) => {
+    requestLeaveQuickCreate(proceed);
+  }, [go, requestLeaveQuickCreate]);
+  useInternalLinkNavigation(quickCreateGuarded, handleGuardedNavigation);
+
+  useEffect(() => {
+    if (!quickCreateGuarded) return;
+    const onUnload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", onUnload);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, [quickCreateGuarded]);
 
   const openPanel = useCallback((trigger?: HTMLElement | null) => {
     if (!activeProject) {
@@ -241,7 +373,7 @@ export function useCodexPanelStore() {
     setIsOpen(true);
   }, [activeProject]);
 
-  const closePanel = useCallback(() => {
+  const closePanelImmediate = useCallback(() => {
     setIsOpen(false);
     const restoreEditor = beforeCloseRef.current;
     if (restoreEditor) {
@@ -252,6 +384,10 @@ export function useCodexPanelStore() {
       triggerRef.current?.focus();
     });
   }, []);
+
+  const closePanel = useCallback(() => {
+    requestLeaveQuickCreate(closePanelImmediate);
+  }, [requestLeaveQuickCreate, closePanelImmediate]);
 
   const toggleFromSidebar = useCallback((trigger?: HTMLElement | null, closeMobileNav?: () => void) => {
     if (!activeProject) {
@@ -283,54 +419,121 @@ export function useCodexPanelStore() {
 
   const openLookupFromSelection = useCallback((text: string) => {
     const clean = text.trim();
-    if (!activeProject || !clean) return;
-    onOpenPanelRef.current?.();
-    setIsOpen(true);
-    setSelectedEntityId(null);
-    setPanelView("list");
-    setQuery(clean);
-    const norm = normalizeCodexSearch(clean);
-    const exact = items.find((i) => normalizeCodexSearch(i.entity.name) === norm);
-    if (exact) openEntityDetail(exact.entity.id);
-  }, [activeProject, items, openEntityDetail]);
+    if (!activeProject || !clean || !scopeInput) return;
+    requestLeaveQuickCreate(() => {
+      onOpenPanelRef.current?.();
+      setIsOpen(true);
+      setSelectedEntityId(null);
+      setPanelView("list");
+      setQuery(clean);
+      const seq = ++lookupSeqRef.current;
+      const norm = normalizeCodexSearch(clean);
+      void listContextualCodexEntities({
+        scope: scopeInput,
+        coverage_kind: effectiveCoverage?.kind ?? null,
+        coverage_id: effectiveCoverage?.id ?? null,
+        chapter_id: activeProject.chapterId ?? null,
+        query: clean,
+        limit: 20,
+        offset: 0,
+      }).then((res) => {
+        if (seq !== lookupSeqRef.current) return;
+        const exact = res.items.filter((i) => normalizeCodexSearch(i.entity.name) === norm);
+        if (exact.length === 1) openEntityDetail(exact[0].entity.id);
+      }).catch(() => { /* keep search list visible */ });
+    });
+  }, [activeProject, scopeInput, requestLeaveQuickCreate, effectiveCoverage?.kind, effectiveCoverage?.id, openEntityDetail]);
 
   const openQuickCreate = useCallback((prefill?: QuickCreatePrefill | null) => {
     if (!activeProject) return;
     onOpenPanelRef.current?.();
     setIsOpen(true);
     setQuickCreatePrefill(prefill ?? null);
+    setQuickCreateDirty(false);
     setPanelView("create");
   }, [activeProject]);
 
+  const performExpandToFullCodex = useCallback((eventId?: string) => {
+    if (!activeProject || !scopeInput || !profileId) return;
+    const goExpand = () => {
+      const listScrollTop = listScrollRef.current?.scrollTop ?? 0;
+      if (!isExpandedRoute) {
+        const currentHref = `${pathname}${search}`;
+        setOriginHref(currentHref);
+        saveCodexOrigin(profileId, currentHref);
+        if (isEditorRoute && captureEditorAnchorRef.current) {
+          const anchor = captureEditorAnchorRef.current();
+          if (anchor) saveEditorReturnAnchor(anchor);
+        }
+        saveCodexPanelReturn({
+          profileId,
+          projectKey: projectRouteKey(activeProject),
+          query,
+          entityTypeFilter,
+          favoritesOnly,
+          statusFilter,
+          coverageKind: effectiveCoverage?.kind ?? null,
+          coverageId: effectiveCoverage?.id ?? null,
+          selectedEntityId,
+          panelView,
+          listScrollTop,
+          wasOpen: true,
+        });
+      }
+      const hasSearchOrFilter = Boolean(
+        query.trim()
+        || (entityTypeFilter && entityTypeFilter !== "all")
+        || favoritesOnly
+        || statusFilter.trim(),
+      );
+      if (hasSearchOrFilter) {
+        saveCodexExpandHandoff({
+          profileId,
+          projectKey: projectRouteKey(activeProject),
+          ownerKey: toOwnerKey(tree?.owner ?? searchState.owner),
+          query: query.trim(),
+          entityTypeFilter: entityTypeFilter || "all",
+          favoritesOnly,
+          statusFilter: statusFilter.trim(),
+          coverageKind: effectiveCoverage?.kind ?? null,
+          coverageId: effectiveCoverage?.id ?? null,
+          selectedEntityId,
+          listScrollTop,
+        });
+      }
+      setIsOpen(false);
+      if (eventId) {
+        navigate(codexTimelineHref(scopeInput));
+        return;
+      }
+      if (panelView === "detail" && selectedEntityId) {
+        navigate(codexSheetHref(scopeInput, selectedEntityId));
+        return;
+      }
+      const targetProject = { id: activeProject.id, kind: activeProject.kind };
+      if (hasSearchOrFilter) {
+        navigate(codexHref(targetProject, entityTypeFilter || "all", "entries"));
+        return;
+      }
+      navigate(codexHref(targetProject, "all", "overview"));
+    };
+
+    if (isEditorRoute && saveEditorRef.current) {
+      void saveEditorRef.current().then((saved) => {
+        if (saved) goExpand();
+      });
+    } else {
+      goExpand();
+    }
+  }, [
+    activeProject, scopeInput, profileId, isExpandedRoute, pathname, search, isEditorRoute,
+    query, entityTypeFilter, favoritesOnly, statusFilter, effectiveCoverage?.kind,
+    effectiveCoverage?.id, selectedEntityId, panelView, tree?.owner, searchState.owner, navigate,
+  ]);
+
   const expandToFullCodex = useCallback((eventId?: string) => {
-    if (!activeProject || !scopeInput) return;
-    if (!isExpandedRoute) {
-      const currentHref = `${pathname}${search}`;
-      setOriginHref(currentHref);
-      writeStoredOrigin(currentHref);
-    }
-    setIsOpen(false);
-    if (eventId) {
-      navigate(codexTimelineHref(scopeInput));
-      return;
-    }
-    if (panelView === "detail" && selectedEntityId) {
-      navigate(codexSheetHref(scopeInput, selectedEntityId));
-      return;
-    }
-    const targetProject = { id: activeProject.id, kind: activeProject.kind };
-    const prefKey = `${profileId}:${activeProject.kind}:${activeProject.id}`;
-    if (query.trim()) {
-      try {
-        sessionStorage.setItem(`mbw-codex-pref:${prefKey}`, JSON.stringify({
-          search: query.trim(), favoritesOnly, statusFilter, view: "grid",
-        }));
-      } catch { /* ignore */ }
-      navigate(codexHref(targetProject, entityTypeFilter || "all", "entries"));
-      return;
-    }
-    navigate(codexHref(targetProject, "all", "overview"));
-  }, [activeProject, scopeInput, isExpandedRoute, pathname, search, navigate, panelView, selectedEntityId, query, profileId, favoritesOnly, statusFilter, entityTypeFilter]);
+    requestLeaveQuickCreate(() => performExpandToFullCodex(eventId));
+  }, [requestLeaveQuickCreate, performExpandToFullCodex]);
 
   const toggleLinkToActiveChapter = useCallback(async (entityId: string) => {
     const bookId = activeProject?.kind === "book" ? activeProject.id : null;
@@ -378,6 +581,23 @@ export function useCodexPanelStore() {
     [plotMetadata],
   );
 
+  const registerQuickCreateReset = useCallback((fn: (() => void) | null) => {
+    discardResetRef.current = fn;
+  }, []);
+
+  const registerEditorCallbacks = useCallback((onOpen: (() => void) | null, onClose: (() => void) | null) => {
+    onOpenPanelRef.current = onOpen;
+    beforeCloseRef.current = onClose;
+  }, []);
+
+  const registerEditorSession = useCallback((
+    captureAnchor: (() => EditorReturnAnchor | null) | null,
+    saveNow: (() => Promise<boolean>) | null,
+  ) => {
+    captureEditorAnchorRef.current = captureAnchor;
+    saveEditorRef.current = saveNow;
+  }, []);
+
   const projectName = tree?.opened_project.name ?? null;
   const ownerLabel = tree?.owner_label ?? null;
   const isArchived = Boolean(tree?.owner.is_archived || tree?.opened_project.is_archived);
@@ -385,26 +605,38 @@ export function useCodexPanelStore() {
 
   return {
     profileId, activeProject, projectName, ownerLabel, isArchived, scopeInput, ownerScope,
-    isEditorRoute, isExpandedRoute, originHref, resolvedEmpty,
+    isEditorRoute, isExpandedRoute, originHref, clearOriginHref: () => { setOriginHref(null); clearCodexOrigin(); }, resolvedEmpty,
     isOpen, openPanel, closePanel, toggleFromSidebar,
     panelView, setPanelView, query, setQuery,
     selectedEntityId, setSelectedEntityId, openEntityDetail,
     entityTypeFilter, setEntityTypeFilter, favoritesOnly, setFavoritesOnly,
-    statusFilter, setStatusFilter,
+    statusFilter, setStatusFilter, clearFilters,
     quickCreatePrefill, setQuickCreatePrefill, openQuickCreate, openLookupFromSelection,
-    tree, items, types: typesState.types,
-    isLoading: treeRes.isLoading || entitiesRes.isLoading,
-    error: treeRes.error || entitiesRes.error,
+    quickCreateDirty, setQuickCreateDirty, quickCreateBusy, setQuickCreateBusy,
+    discardPromptOpen, requestLeaveQuickCreate, confirmDiscardQuickCreate, cancelDiscardQuickCreate,
+    registerQuickCreateReset,
+    listScrollRef,
+    tree,
+    items: searchState.items,
+    favoriteItems: searchState.favorites,
+    recentItems: searchState.recentItems,
+    totalCount: searchState.totalCount,
+    hasMore: searchState.hasMore,
+    isLoadingMore: searchState.isLoadingMore,
+    loadMore: searchState.loadMore,
+    hasLoaded: searchState.hasLoaded,
+    hasAnyFilter: searchState.hasAnyFilter,
+    types: typesState.types,
+    isLoading: treeRes.isLoading || searchState.isLoading,
+    error: treeRes.error || searchState.error,
     effectiveCoverage, isManualCoverage: Boolean(manualCoverage),
     setCoverage, resetCoverage,
     panelWidth, saveWidth, shortcut,
     announcement, disabledHintOpen, setDisabledHintOpen,
     expandToFullCodex, refresh,
     isLinkedToActiveChapter, toggleLinkToActiveChapter, linkBusy, linkError,
-    registerEditorCallbacks: (onOpen: (() => void) | null, onClose: (() => void) | null) => {
-      onOpenPanelRef.current = onOpen;
-      beforeCloseRef.current = onClose;
-    },
+    registerEditorCallbacks,
+    registerEditorSession,
   };
 }
 

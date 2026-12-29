@@ -203,6 +203,7 @@ test("quick create detects homonyms and expands cleanly to full Codex", async ({
   await panel.getByLabel("Nome obrigatório").fill("arthur valen");
   await expect(panel.getByRole("status")).toContainText("Possíveis homônimos");
   await panel.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("dialog", { name: "Descartar alterações?" }).getByRole("button", { name: "Descartar e voltar" }).click();
   await expect(panel.getByRole("searchbox", { name: "Buscar no Códice" })).toBeVisible();
 
   // Expand to full Codex and return to chapter
