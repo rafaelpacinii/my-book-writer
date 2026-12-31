@@ -21,7 +21,7 @@ export function TimelineList({ tl }: { tl: ReturnType<typeof useUniverseTimeline
   const filtered = Boolean(search.trim() || era || work || person);
   const style = "min-h-9 min-w-[9.5rem] max-w-full flex-1 rounded-md border border-border bg-surface px-3 text-sm";
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         <input className={style} type="search" aria-label="Buscar acontecimentos" placeholder="Buscar…"
           value={search} onChange={e => query(e.target.value)} />
@@ -38,7 +38,12 @@ export function TimelineList({ tl }: { tl: ReturnType<typeof useUniverseTimeline
           <option value="">Todos os personagens</option>
           {tl.entities.filter(e => e.kind === "character").map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
         </select>
+        {filtered && (
+          <button type="button" data-motion="link" onClick={() => { query(""); setEra(""); setWork(""); setPerson(""); }}
+            className="min-h-9 shrink-0 rounded-md px-2.5 text-xs font-semibold text-primary hover:bg-surface-hover">Limpar filtros</button>
+        )}
       </div>
+      <p role="status" className="text-xs text-muted tabular-nums">{events.length} {events.length === 1 ? "acontecimento" : "acontecimentos"}</p>
       {!active ? <p role="status">Nenhum acontecimento encontrado.</p> : (
         <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <ol aria-label="Eventos cronológicos">
@@ -58,6 +63,6 @@ export function TimelineList({ tl }: { tl: ReturnType<typeof useUniverseTimeline
           <TimelineEventCard tl={tl} event={active} filtered={filtered} />
         </div>
       )}
-    </>
+    </div>
   );
 }

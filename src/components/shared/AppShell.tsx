@@ -17,7 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const panel = useCodexPanel();
   const { pathname } = useLocation();
   const isStudio = /^\/(books\/(editor|preview|versions)|library|codex(\/(sheet|editor|timeline))?)$/.test(pathname);
-  const canHostShellCodex = Boolean(panel.activeProject) && !panel.isEditorRoute && !panel.isExpandedRoute;
+  const canHostShellCodex = panel.canOpenCodex && !panel.isEditorRoute && !panel.isExpandedRoute;
   const showShellCodex = panel.isOpen && canHostShellCodex;
   const overlay = useCodexOverlayMode(contentRef, showShellCodex, panel.panelWidth);
   const navMotion = useSidePanelMotion({
@@ -51,12 +51,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppSidebar onNavigate={menu.close} />
       </div>
       <div ref={contentRef} className="workspace-content relative flex min-w-0 flex-1 overflow-hidden" inert={menu.isOpen}>
+        {canHostShellCodex && <ContextualCodexPanel side="left" panel={panel} isOpen={showShellCodex} overlay={overlay} />}
         <main ref={mainRef} id="main-content" tabIndex={-1} inert={showShellCodex && overlay}
           className={isStudio ? "workspace-studio flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" : "workspace-main min-h-0 min-w-0 flex-1 overflow-y-auto"}
         >
           {children}
         </main>
-        {canHostShellCodex && <ContextualCodexPanel panel={panel} isOpen={showShellCodex} overlay={overlay} />}
       </div>
     </div>
   );

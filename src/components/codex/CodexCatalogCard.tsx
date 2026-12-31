@@ -13,16 +13,21 @@ interface Props {
   types?: CodexEntityType[];
   origin?: string;
   archived?: boolean;
+  isHomonym?: boolean;
+  isSelected?: boolean;
+  onSelect?: () => void;
   onToggleFavorite?: (entity: CodexEntity) => void;
 }
 
-export function CodexCatalogCard({ entity, scope, origin, types = [], archived = false, onToggleFavorite }: Props) {
+export function CodexCatalogCard({
+  entity, scope, origin, types = [], archived = false, isHomonym = false, isSelected = false, onSelect, onToggleFavorite,
+}: Props) {
   const resolved = resolveEntityType(entity, types);
   const typeLabel = resolved?.name ?? codexLabels[entity.kind].singular;
   const subtitle = (entity.role || entity.archetype || "").trim();
 
   return (
-    <article data-codex-id={entity.id} data-motion="card" className={styles.card}>
+    <article data-codex-id={entity.id} data-selected={isSelected || undefined} data-motion="card" className={styles.card}>
       {onToggleFavorite && !archived && (
         <button type="button" data-motion="icon" aria-pressed={Boolean(entity.is_favorite)}
           aria-label={entity.is_favorite ? `Remover ${entity.name} dos favoritos` : `Favoritar ${entity.name}`}
@@ -32,18 +37,22 @@ export function CodexCatalogCard({ entity, scope, origin, types = [], archived =
         </button>
       )}
       <Link to={codexSheetHref(scope, entity.id, entity.kind)} aria-label={`Ver ficha de ${entity.name}`}
-        className={styles.cardLink}>
+        onFocus={onSelect} onMouseDown={onSelect} className={styles.cardLink}>
         <div className={styles.metaRow}>
           <span className={styles.typeChip}>
             <CodexTypeIcon name={resolved?.icon} size={13} strokeWidth={1.75} />
             <span>{typeLabel}</span>
           </span>
+          {isHomonym && (
+            <span className="rounded-full border border-warning bg-warning-soft px-2 py-0.5 text-[10px] font-semibold text-foreground">
+              Homônimo
+            </span>
+          )}
         </div>
         <div className={styles.body}>
           {entity.primary_image_id && (
             <div className={styles.portrait}>
-              <CodexImageView scope={scope} entity={entity.id} image={entity.primary_image_id}
-                alt={`Imagem principal de ${entity.name}`} />
+              <CodexImageView scope={scope} entity={entity.id} image={entity.primary_image_id} alt={`Imagem principal de ${entity.name}`} />
             </div>
           )}
           <div className={styles.text}>
