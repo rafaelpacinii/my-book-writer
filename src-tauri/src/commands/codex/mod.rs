@@ -1,5 +1,6 @@
 pub mod context;
 pub mod documents;
+pub mod drafts;
 pub mod entities;
 pub mod gallery;
 pub mod resume;

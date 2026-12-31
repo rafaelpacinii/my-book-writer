@@ -1,3 +1,31 @@
+# Ciclo de UX 2 · Fase 14 · Criação completa, rascunho e leitura (C04)
+
+**31/12/2026 · Antigravity · Branch `feature/worldbuilding-14-sheets` sobre `develop` (`4b546c3`, após merge da PR #155 / Fase 19.1 C05).** Ficha: `docs/ux/ciclo-2/14-fichas.md` · Contratos: `docs/ux/ciclo-2/contratos.md`.
+
+## Entrega e contrato C04
+
+- **Persistência nativa SQLite/Rust (`C04`):** migração `src-tauri/migrations/20261231020000_codex_sheet_drafts_c04.sql` (`codex_sheet_drafts` com FK para `book_series`, `CHECK` de escopo exclusivo e índice `idx_codex_sheet_drafts_owner`), camadas `domain`/`repositories`/`services`/`commands` (`drafts.rs`), 5 comandos Tauri registrados em `src-tauri/src/lib.rs` (`list_codex_drafts`, `get_codex_draft`, `save_codex_draft`, `discard_codex_draft`, `complete_codex_draft`). Conclusão atômica (`BEGIN IMMEDIATE`), idempotente via `completed_entity_id`, validação estrita de campos obrigatórios (aceita `0` em escalas, rejeita texto só com espaços) e promoção de ativos C05 `staging → active` com rollback de arquivo em falha de banco.
+- **Cliente, validação e motor de navegador:** `src/types/codexDraft.ts`, `src/utils/codexDraftValidation.ts` (+ `analyzeTemplateSwitch` e testes), `src/lib/api/codexDrafts.ts` (+ testes) e `src/lib/codex/drafts.ts` (armazenamento local `my_book_writer_codex_drafts_v1` integrado ao C05).
+- **Área de trabalho `/codex/new` (6 passos):** `src/routes/AppRoutes.tsx`, `src/hooks/useCodexDraftFlow.ts`, `src/components/codex/create/*` (tipo/modelo, identidade, categorias, imagens provisórias C05, vínculos, revisão, prévia de troca de modelo, retorno ao primeiro inválido e descarte confirmado) e `src/components/codex/CodexDraftResumeBanner.tsx`. Criação rápida contextual (`CodexPanelQuickCreate.tsx`) preservada intacta.
+- **Dossiê sempre em leitura (`read-first`) e C02:** `useCodexDossier.ts` abre sempre em leitura (`editingFields = false`), `Escape` em camadas, `SheetHeaderActions.tsx` expõe uma única entrada `"Editar ficha"` (oculta em Códice arquivado; `"Editar identidade"` apenas na edição), `SheetFields.tsx` recolhe categorias vazias na leitura, `StructureToolbar.tsx` mantém `"Opções da ficha"` / `"Salvar como modelo"` acessível após salvar e oculto em arquivado, `CategoryTabs.tsx` / `SortableCategoryTab.tsx` (sortable direto no `<button role="tab">` preservando `aria-required-children`) e `CategoryFieldList.tsx` / `SortableFieldItem.tsx` habilitam C02. `SheetLocalDrawer.tsx` propaga `data-gallery-mode`.
+- **Correções críticas encontradas na verificação:**
+  1. `src/hooks/drag/useSortableListDnd.ts`, `CategoryTabs.tsx` e `CategoryFieldList.tsx`: memorizado `keyed` e protegido `setIds` com `arraysEqual`, eliminando loop de re-renderização que congelava transições concorrentes do React Router 8 (`<Link>` atualizava `window.location.href` sem comitar a rota após `/codex/new` → `/codex/sheet`).
+  2. `src/hooks/useCodexHub.ts`: restringido `lastCatalogKindRef` a `pathname === "/codex"` para impedir que `/codex/new?kind=...` poluísse `"Voltar ao Códice"`.
+  3. `src/tests/e2e/codexSheetFactory.ts`: criada fábrica reutilizável (`createCompleteSheet`, `fillRequiredDraftFields`, `enterSheetEditMode`) para Fases 15–21; `enterSheetEditMode` agora aguarda URL e botão antes de clicar. `src/tests/e2e/codexMock.ts` atualizado com os 5 comandos C04.
+
+## Verificações realmente executadas
+
+- **Nativo (`python3 scripts/ai_checks.py verify --scope native`):** **exit 0** — `cargo fmt --check`, `cargo check --locked` (**0 warnings**), `cargo test --locked --lib` **104 passed, 0 failed, 4 ignored** (executado antes dos ajustes finais exclusivamente de frontend/E2E).
+- **Frontend (`python3 scripts/ai_checks.py verify --scope frontend`):** **exit 0** — `npx tsc --noEmit`, `eslint src --max-warnings=0`, Vitest **38/38 arquivos · 156/156 testes**, `npm run check:ui` (todos os `.tsx <= 70` linhas), `vite build` (**733 ms**), `webdriver.test.mjs` **4/4**.
+- **Playwright (Chromium + Firefox, prévia estática `http://127.0.0.1:32571`, encerrada ao final):**
+  - Matriz Fase 14 (`sheetLifecycle`, `codexSheet`, `codexStructure`, `codexDossierLayout`, `codexCatalog`, `panelWorkspaces`, `worldHub`, `codexTimelineLayout`, `editorCodexReturn`, `bookWorkspace`, `codex`, `codex13c`, `codex13c23`): **230/230 aprovados** (exit 0, incluindo baselines visuais e auditorias axe WCAG 2.1 AA).
+  - `phase10Journeys`: **8/10 aprovados** (J2–J5 verdes em Chromium e Firefox, incluindo J3 de aparições/rascunhos independentes/galeria/modelo; J1 falha pré-existente do PR #143 no CTA de `/home`: `"Criar primeiro capítulo"` vs `"Retomar meu livro"`).
+- **Auditoria visual Impeccable (`docs/testes/fase-14-fichas/`, gitignored):** inspecionadas 16 capturas originais (`/codex/new` e `/codex/sheet` claro/escuro em `800×600` e `1440×900`) e re-inspecionadas 6 capturas pós-ajuste (`sheet-read-*`, `sheet-archived-*`, `sheet-edit-*`). Hierarquia editorial limpa, cápsula de aba ajustada, zero ação de edição em arquivado, sem duplicação de `"Concluir edição"` e barra `"Dados da ficha"` com `"Opções da ficha"` preservando `"Salvar como modelo"` na leitura.
+- **Pendências / limitações honestas:** homologação nativa desktop Tauri (WebView2 Windows / WebKitGTK Linux) permanece pendente; `phases34Worldbuilding.spec.ts` (teste legado de Quick Peek) não foi alterado; no card vazio de `Galeria` na lateral direita, o botão e o link `"Adicionar"` aparecem juntos (tratado pela Fase 15).
+- **Próxima ação:** passar para **Fase 15 · Galeria** (`docs/ux/ciclo-2/15-galeria.md`). Nenhum commit, push ou PR foi executado.
+
+---
+
 # Ciclo de UX 2 · Fase 19.1 · Ativos compartilhados (C05)
 
 **31/12/2026 · Antigravity · Branch `feature/ux-19-assets` sobre `develop` (`77a5fc6`, após merge da PR #154 / Fases 13C.2–13C.3).** Ficha: `docs/ux/ciclo-2/19-capas.md` · Contratos: `docs/ux/ciclo-2/contratos.md`.

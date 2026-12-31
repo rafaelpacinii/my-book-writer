@@ -1,14 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedUniverses, world } from "@/tests/e2e/universeFixtures";
+import { createCompleteSheet } from "@/tests/e2e/codexSheetFactory";
 
 test("timeline supports free non-numeric eras, manual reorder persistence, entity links and archived read-only", async ({ page }) => {
   await seedUniverses(page);
   await page.goto("/codex?universeId=world");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill("Porto Norte");
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Porto Norte" })).toBeVisible();
+  await createCompleteSheet(page, { name: "Porto Norte" });
 
   await page.goto("/codex/timeline?universeId=world");
   for (const [title, era, desc] of [

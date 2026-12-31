@@ -2,20 +2,18 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedUniverses, world } from "@/tests/e2e/universeFixtures";
+import { createCompleteSheet, enterSheetEditMode } from "@/tests/e2e/codexSheetFactory";
 
 async function openSheet(page: Page) {
   await seedUniverses(page);
   await page.goto("/codex?universeId=world");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill("Ayla");
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ayla", exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/codex\/sheet\?/);
+  await createCompleteSheet(page, { name: "Ayla" });
 }
 const gallery = (page: Page) => page.getByRole("region", { name: "Galeria da ficha" });
 const thumbnails = (page: Page) => gallery(page).getByRole("button", { name: /^Ver imagem / });
 
 async function openIdentity(page: Page) {
+  await enterSheetEditMode(page);
   const trigger = page.getByRole("button", { name: /^(Editar|Ver) identidade$/ });
   if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
 }
@@ -164,9 +162,10 @@ test("archived sheets preserve gallery reads while identity and gallery actions 
   await page.evaluate((world) => localStorage.setItem("my_book_writer_universes", JSON.stringify([{ ...world, deleted_at: new Date().toISOString() }])), world);
   await page.reload();
   await expect(page.getByText("Códice arquivado. Esta ficha está disponível apenas para consulta.")).toBeVisible();
-  await openIdentity(page);
-  await expect(page.getByLabel("Status", { exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Editar ficha" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Editar identidade" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Salvar identidade" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Opções da ficha" })).toHaveCount(0);
   await openGallery(page);
   await expect(gallery(page).getByRole("img", { name: "icon-192.png", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Adicionar imagens" })).toHaveCount(0);

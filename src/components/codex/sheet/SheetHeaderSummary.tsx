@@ -1,6 +1,5 @@
-import { Pencil } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { CodexImageView } from "@/components/codex/CodexImageView";
+import { SheetHeaderActions } from "@/components/codex/sheet/SheetHeaderActions";
 import { SheetPendingBadges } from "@/components/codex/sheet/SheetPendingBadges";
 import { codexLabels } from "@/utils/codexHub";
 import { parseEntityTags } from "@/utils/codexDossier";
@@ -26,7 +25,7 @@ export function SheetHeaderSummary({ sheet, scope, archived, dossier }: Props) {
   return (
     <section className={styles.hero} aria-label="Resumo da ficha">
       <button type="button" data-motion="thumb" className={styles.heroAvatar} data-shape={shape} data-empty={!primary}
-        aria-label={primary ? `Abrir galeria (${sheet.images.length})` : "Adicionar imagens"}
+        aria-label={primary ? `Abrir galeria (${sheet.images.length})` : archived ? "Galeria sem imagens" : "Adicionar imagens"}
         onClick={(event) => dossier.togglePanel("gallery", event.currentTarget)}>
         {primary ? <CodexImageView scope={scope} entity={entity.id} image={primary.id}
           alt={primary.caption || `Imagem principal de ${entity.name}`} /> : <span aria-hidden="true">{initial}</span>}
@@ -34,9 +33,7 @@ export function SheetHeaderSummary({ sheet, scope, archived, dossier }: Props) {
       <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-2.5">
           <h1 className={styles.heroTitle}>{entity.name}</h1>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.13em] text-muted">
-            {codexLabels[entity.kind].singular}
-          </span>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.13em] text-muted">{codexLabels[entity.kind].singular}</span>
         </div>
         {(meta || tags.length > 0) && (
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
@@ -56,12 +53,7 @@ export function SheetHeaderSummary({ sheet, scope, archived, dossier }: Props) {
         )}
         <SheetPendingBadges dossier={dossier} />
       </div>
-      <div className={styles.heroActions}>
-        <Button type="button" variant="outline" className="min-h-9 px-3 text-xs" aria-expanded={dossier.activePanel === "identity"}
-          onClick={(event) => dossier.togglePanel("identity", event.currentTarget)}>
-          <Pencil size={14} aria-hidden="true" />{archived ? "Ver identidade" : "Editar identidade"}
-        </Button>
-      </div>
+      <SheetHeaderActions archived={archived} dossier={dossier} />
     </section>
   );
 }

@@ -64,6 +64,20 @@ export function codexTimelineHref(scope: Pick<CodexScopeInput, "book_id" | "univ
   return `/codex/timeline?${params}`;
 }
 
+export function codexNewSheetHref(
+  scope: Pick<CodexScopeInput, "book_id" | "universe_id" | "series_id">,
+  options?: { kind?: CodexFilterKind; templateId?: string; draftId?: string },
+): string {
+  const params = new URLSearchParams();
+  if (scope.book_id) params.set("bookId", scope.book_id);
+  else if (scope.series_id) params.set("seriesId", scope.series_id);
+  else if (scope.universe_id) params.set("universeId", scope.universe_id);
+  if (options?.kind && options.kind !== "all") params.set("kind", options.kind);
+  if (options?.templateId) params.set("templateId", options.templateId);
+  if (options?.draftId) params.set("draftId", options.draftId);
+  return `/codex/new?${params}`;
+}
+
 export function contextScope(profile: string, context: Pick<CodexContext, "id" | "kind">): CodexScopeInput {
   return context.kind === "book" ? { profile_id: profile, book_id: context.id }
     : context.kind === "series" ? { profile_id: profile, series_id: context.id }

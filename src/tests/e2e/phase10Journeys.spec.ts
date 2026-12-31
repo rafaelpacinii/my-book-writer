@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { book, chapter } from "@/tests/fixtures/book";
 import { seedUniverses } from "@/tests/e2e/universeFixtures";
+import { createCompleteSheet, enterSheetEditMode } from "@/tests/e2e/codexSheetFactory";
 import { mockExportDesktop } from "@/tests/e2e/exportDesktop";
 
 test("J1: first open offline -> profile -> first book -> chapter -> reopen lands on /home with resume", async ({ page }) => {
@@ -75,16 +76,15 @@ test("J3, J4 & J5: plot POV/location -> codex appearances -> independent drafts 
   }, { b: bookInWorld, c: chInWorld });
 
   await page.goto("/codex?universeId=world");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill("Ayla");
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ayla" })).toBeVisible();
+  await createCompleteSheet(page, { name: "Ayla" });
+  await enterSheetEditMode(page);
 
   await page.getByRole("textbox", { name: "Nome de nascimento", exact: true }).fill("Ayla Vilar");
   await page.getByRole("button", { name: "Editar identidade", exact: true }).click();
   await page.getByLabel("Status", { exact: true }).fill("Em missão");
   await page.getByRole("button", { name: "Fechar painel" }).click();
   await page.getByRole("button", { name: "Salvar campos", exact: true }).click();
+  await enterSheetEditMode(page);
   await expect(page.getByRole("button", { name: /Identidade não salva/ })).toBeVisible();
   await page.getByRole("link", { name: "Voltar ao Códice", exact: true }).click();
   await page.getByRole("dialog", { name: "Descartar alterações?" }).getByRole("button", { name: "Continuar editando" }).click();

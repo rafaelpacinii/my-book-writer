@@ -2,15 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedUniverses } from "@/tests/e2e/universeFixtures";
+import { createCompleteSheet, enterSheetEditMode } from "@/tests/e2e/codexSheetFactory";
 
 async function openSheet(page: Page, name = "Ayla") {
   await seedUniverses(page);
   await page.goto("/codex?universeId=world");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill(name);
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/codex\/sheet\?/);
+  await createCompleteSheet(page, { name });
+  await enterSheetEditMode(page);
 }
 
 test("category tabs navigate with keyboard, create, rename, reorder and delete categories", async ({ page }) => {
@@ -61,15 +59,13 @@ test("dynamic fields support creation, type change, reordering, scale, tags and 
   // Create a second entity (location) to test references
   await page.goto("/codex?universeId=world");
   await page.getByRole("tab", { name: /Lugares/ }).click();
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill("Cidade de Luz");
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Cidade de Luz" })).toBeVisible();
+  await createCompleteSheet(page, { name: "Cidade de Luz", kind: "location" });
 
   // Return to first entity
   await page.goto("/codex?universeId=world");
   await page.getByRole("tab", { name: /Personagens/ }).click();
   await page.getByRole("link", { name: "Ver ficha de Protagonista" }).click();
+  await enterSheetEditMode(page);
 
   // Add scale field
   await page.getByRole("button", { name: "Novo campo", exact: true }).click();
@@ -105,7 +101,7 @@ test("dynamic fields support creation, type change, reordering, scale, tags and 
   await expect(fieldsRegion).toContainText("Ayla Ventania");
   await expect(fieldsRegion.getByText("85 / 100")).toBeVisible();
   await expect(fieldsRegion.getByRole("link", { name: "Cidade de Luz", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Editar campos", exact: true }).click();
+  await page.getByRole("button", { name: "Editar ficha", exact: true }).first().click();
   await expect(page.getByRole("textbox", { name: "Nome de nascimento", exact: true })).toHaveValue("Ayla Ventania");
 });
 
@@ -140,16 +136,13 @@ test("templates save sheet structure and allow instantiating new sheets without 
   // Create new entity from template
   await page.goto("/codex?universeId=world");
   await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  const createDialog = page.getByRole("dialog");
-  await createDialog.getByLabel("Nome da ficha").fill("Guerreiro Novo");
-  await createDialog.getByLabel("Modelo de ficha").selectOption({ label: "Modelo Combatente" });
-  await createDialog.getByRole("button", { name: "Criar ficha" }).click();
-
-  // Verify new entity has the template category and field, but empty content
-  await expect(page.getByRole("heading", { level: 1, name: "Guerreiro Novo" })).toBeVisible();
-  const tablist = page.getByRole("tablist", { name: "Categorias da ficha" });
-  await tablist.getByRole("tab", { name: "Equipamentos" }).click();
-  await expect(page.getByRole("textbox", { name: "Artefatos Especiais", exact: true })).toHaveValue("");
+  await expect(page).toHaveURL(/\/codex\/new\?/);
+  await page.getByLabel("Modelo de ficha").selectOption({ label: "Modelo Combatente" });
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByLabel("Nome da ficha").fill("Guerreiro Novo");
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  const catSec = page.getByRole("region", { name: "Categorias" });
+  await expect(catSec.getByRole("textbox", { name: "Artefatos Especiais", exact: true })).toHaveValue("");
 });
 
 test("unsaved structure changes protect navigation and can be discarded", async ({ page }) => {
@@ -170,7 +163,7 @@ test("unsaved structure changes protect navigation and can be discarded", async 
   await page.getByRole("button", { name: "Descartar alterações nos campos" }).click();
   const discardModal = page.getByRole("dialog", { name: "Descartar alterações nos campos?" });
   await discardModal.getByRole("button", { name: "Confirmar" }).click();
-  await expect(page.getByRole("textbox", { name: "Nome de nascimento", exact: true })).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: "Nome de nascimento", exact: true })).toHaveValue("Conteúdo 1");
 });
 
 test("context menus edit, reorder and remove fields while preserving their saved content", async ({ page }) => {
@@ -194,7 +187,7 @@ test("context menus edit, reorder and remove fields while preserving their saved
   await page.reload();
   await tabs.getByRole("tab", { name: "Dados gerais", exact: true }).click();
   await expect(page.getByRole("region", { name: "Dados da ficha" })).toContainText("Ayla Ventania");
-  await page.getByRole("button", { name: "Editar campos", exact: true }).click();
+  await page.getByRole("button", { name: "Editar ficha", exact: true }).first().click();
   await expect(page.getByRole("textbox", { name: "Nome original", exact: true })).toHaveValue("Ayla Ventania");
   await expect(page.locator("[data-codex-field]").first()).toContainText("Idade");
   await page.getByRole("button", { name: "Ações do campo Nome original", exact: true }).click();

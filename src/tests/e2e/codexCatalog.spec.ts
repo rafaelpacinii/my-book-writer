@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedDesktop } from "@/tests/e2e/panelWorkspaceFixtures";
+import { enterSheetEditMode } from "@/tests/e2e/codexSheetFactory";
 
 test("catalog restores its search, view and scroll after a dossier and history navigation", async ({ page }) => {
   await seedDesktop(page);
@@ -31,6 +32,7 @@ test("catalog restores its search, view and scroll after a dossier and history n
 test("opening and closing the navigator preserves drafts and menu actions remain usable by keyboard", async ({ page }) => {
   await seedDesktop(page);
   await page.goto("/codex/sheet?universeId=world&entityId=desktop-person-0");
+  await enterSheetEditMode(page);
   await page.getByRole("button", { name: "Editar identidade", exact: true }).click();
   const status = page.getByLabel("Status", { exact: true });
   await status.fill("Rascunho local");

@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
 import { book, chapter } from "@/tests/fixtures/book";
 import { editorURL } from "./pagedEditor";
+import { createCompleteSheet, enterSheetEditMode } from "./codexSheetFactory";
 
 for (const width of [800, 1440]) {
   for (const paged of [false, true]) {
@@ -12,10 +13,7 @@ for (const width of [800, 1440]) {
         localStorage.setItem("my_book_writer_chapters", JSON.stringify([data]));
       }, { chapter, html });
       await page.goto("/codex?bookId=" + book.id);
-      await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-      await page.getByLabel("Nome da ficha").fill("Irene");
-      await page.getByRole("button", { name: "Criar ficha", exact: true }).click();
-      await expect(page.getByRole("heading", { level: 1, name: "Irene" })).toBeVisible();
+      await createCompleteSheet(page, { name: "Irene" });
 
       await page.setViewportSize({ width, height: width === 800 ? 600 : 900 });
       await page.goto(editorURL);
@@ -63,10 +61,7 @@ for (const width of [800, 1440]) {
 
 test("focus mode preserves Codex consultation, layered Escape and selection return", async ({ page }) => {
   await page.goto("/codex?bookId=" + book.id);
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByLabel("Nome da ficha").fill("Irene");
-  await page.getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Irene" })).toBeVisible();
+  await createCompleteSheet(page, { name: "Irene" });
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(editorURL);
@@ -96,9 +91,8 @@ test("focus mode preserves Codex consultation, layered Escape and selection retu
 
 test("codex narrative document restores with confirmation, preserves safety copy and keeps non-color diff markers", async ({ page }) => {
   await page.goto(`/codex?bookId=${book.id}`);
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByLabel("Nome da ficha").fill("Helena Vance");
-  await page.getByRole("button", { name: "Criar ficha", exact: true }).click();
+  await createCompleteSheet(page, { name: "Helena Vance" });
+  await enterSheetEditMode(page);
   await page.getByRole("button", { name: "Novo campo" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByLabel("Nome do campo").fill("Crônica");

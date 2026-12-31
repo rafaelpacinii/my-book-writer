@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedUniverses, world } from "@/tests/e2e/universeFixtures";
+import { createCompleteSheet, fillRequiredDraftFields } from "@/tests/e2e/codexSheetFactory";
 
 
 test("empty universe can be created from Codex Overview and receives its first sheet", async ({ page }) => {
@@ -11,11 +12,7 @@ test("empty universe can be created from Codex Overview and receives its first s
   await dialog.getByLabel("Nome do universo").fill("Arquipélago de Vidro");
   await dialog.getByRole("button", { name: "Criar universo", exact: true }).click();
   await expect(page.getByRole("button", { name: "Trocar universo ou livro" })).toContainText("Arquipélago de Vidro");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  const create = page.getByRole("dialog", { name: /Criar / });
-  await create.getByLabel("Nome da ficha").fill("Capitã Lívia");
-  await create.getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Capitã Lívia" })).toBeVisible();
+  await createCompleteSheet(page, { name: "Capitã Lívia" });
 });
 
 test("Todos aggregates legacy and custom types with accent-normalized search and favorites", async ({ page }) => {
@@ -32,10 +29,16 @@ test("Todos aggregates legacy and custom types with accent-normalized search and
 
   await page.getByRole("button", { name: "Enciclopédia", exact: true }).click();
   await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  const create = page.getByRole("dialog", { name: /Criar / });
-  await create.getByLabel("Tipo de ficha").selectOption({ label: "Facção · Personalizado" });
-  await create.getByLabel("Nome da ficha").fill("Ordem do Farol");
-  await create.getByRole("button", { name: "Criar ficha", exact: true }).click();
+  await expect(page).toHaveURL(/\/codex\/new\?/);
+  await page.getByLabel("Tipo de ficha").selectOption({ label: "Facção · Personalizado" });
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByLabel("Nome da ficha").fill("Ordem do Farol");
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await fillRequiredDraftFields(page);
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByRole("button", { name: "Concluir ficha", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ordem do Farol" })).toBeVisible();
 
   await page.getByRole("link", { name: "Voltar ao Códice", exact: true }).click();
@@ -89,8 +92,15 @@ test("revisar e cancelar antes de reunir o Códice de uma série sem volumes", a
   await seedUniverses(page);
   await page.goto("/codex?seriesId=independent&view=templates");
   await page.getByRole("button", { name: "Usar modelo" }).click();
+  await expect(page).toHaveURL(/\/codex\/new\?/);
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
   await page.getByLabel("Nome da ficha").fill("Navegante");
-  await page.getByRole("button", { name: "Criar ficha", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await fillRequiredDraftFields(page);
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByRole("button", { name: "Concluir ficha", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Navegante", level: 1 })).toBeVisible();
   await page.goto("/library");
   await page.getByLabel("Ações de Série independente").click();

@@ -8,7 +8,7 @@ import { useResource } from "@/hooks/useResource";
 import { codexScopeResource, emptyCodexScope } from "@/lib/data/codexResources";
 import { toggleCodexEntityFavorite } from "@/lib/api/codex";
 import {
-  codexHref, codexSheetHref, codexTimelineHref, contextKey, contextScope, filterCodex, resolveCodexRouteSection,
+  codexHref, codexNewSheetHref, codexSheetHref, codexTimelineHref, contextKey, contextScope, filterCodex, resolveCodexRouteSection,
 } from "@/utils/codexHub";
 import { consumeCodexExpandHandoff } from "@/lib/codex/handoff";
 import type { CodexEntity, CodexFilterKind, CodexScopeInput, CodexViewSection } from "@/types/codex";
@@ -60,8 +60,8 @@ export function useCodexHub() {
     : paramKind || "all";
   const lastCatalogKindRef = useRef<CodexFilterKind>("all");
   useEffect(() => {
-    if (!selectedId) lastCatalogKindRef.current = kind;
-  }, [selectedId, kind]);
+    if (!selectedId && pathname === "/codex") lastCatalogKindRef.current = kind;
+  }, [selectedId, pathname, kind]);
   const backKind: CodexFilterKind = selectedId ? lastCatalogKindRef.current : kind;
 
   const ctxKey = context ? `${profile.profile?.id}:${contextKey(context)}` : "none";
@@ -105,7 +105,13 @@ export function useCodexHub() {
   }, [context, ctxKey, prefKey, view, favoritesOnly, statusFilter, search, tag]);
 
   const dialogKey = `${profile.profile?.id}:${ctxKey}:${kind}`;
-  const setCreating = (open: boolean) => setCreationKey(open ? dialogKey : null);
+  const setCreating = (open: boolean) => {
+    if (open && scope && !context?.is_archived) {
+      navigate(codexNewSheetHref(scope, { kind }));
+      return;
+    }
+    setCreationKey(open ? dialogKey : null);
+  };
   const chooseContext = (value: string) => {
     const next = contexts.contexts.find((item) => contextKey(item) === value);
     if (!next) return;

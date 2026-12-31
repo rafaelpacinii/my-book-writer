@@ -1,5 +1,6 @@
 mod context;
 mod documents;
+mod drafts;
 mod entities;
 mod gallery;
 mod migration;

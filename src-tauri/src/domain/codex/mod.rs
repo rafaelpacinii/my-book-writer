@@ -2,6 +2,8 @@ mod context;
 pub use context::*;
 mod documents;
 pub use documents::*;
+mod drafts;
+pub use drafts::*;
 mod gallery;
 pub use gallery::*;
 mod inputs;
