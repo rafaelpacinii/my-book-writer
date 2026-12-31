@@ -30,7 +30,11 @@ impl CodexService<'_> {
         let key = format!("images/codex/{asset}.{}", prepared.extension);
         let path = storage.join(&key);
         let target = path.clone();
+        let thumb_path =
+            crate::services::asset_media::thumbnail_path(storage, &scope.profile_id, &asset)?;
+        let thumb_target = thumb_path.clone();
         let bytes = prepared.bytes;
+        let thumb_bytes = prepared.thumbnail_png;
         let size = bytes.len();
         tauri::async_runtime::spawn_blocking(move || -> Result<(), AppError> {
             fs::create_dir_all(target.parent().unwrap())
@@ -55,6 +59,11 @@ impl CodexService<'_> {
                     "Não foi possível salvar a imagem. Verifique o espaço disponível",
                 ));
             }
+            if let Some(parent) = thumb_target.parent() {
+                if fs::create_dir_all(parent).is_ok() {
+                    let _ = fs::write(&thumb_target, &thumb_bytes);
+                }
+            }
             Ok(())
         })
         .await
@@ -62,6 +71,7 @@ impl CodexService<'_> {
         let result = async {
             Repo::attach_image(
                 &mut tx,
+                &scope.profile_id,
                 entity,
                 &id,
                 &asset,
@@ -70,6 +80,7 @@ impl CodexService<'_> {
                 prepared.mime,
                 prepared.width,
                 prepared.height,
+                prepared.orientation,
                 size,
                 &prepared.hash,
             )
@@ -83,6 +94,7 @@ impl CodexService<'_> {
             if let Err(error) = fs::remove_file(path) {
                 eprintln!("Falha ao remover imagem sem vínculo após rollback: {error}");
             }
+            let _ = fs::remove_file(thumb_path);
         }
         result
     }

@@ -1,3 +1,24 @@
+# Ciclo de UX 2 · Fase 19.1 · Ativos compartilhados (C05)
+
+**31/12/2026 · Antigravity · Branch `feature/ux-19-assets` sobre `develop` (`77a5fc6`, após merge da PR #154 / Fases 13C.2–13C.3).** Ficha: `docs/ux/ciclo-2/19-capas.md` · Contratos: `docs/ux/ciclo-2/contratos.md`.
+
+## Inventário, compatibilidade e backup (C05)
+
+- **Inventário reaproveitado:** pipeline local `image_assets` + `codex_entity_images` + `.mbwbackup` (`image = 0.25.10` já travado no `Cargo.lock`, zero novas dependências).
+- **Esquema e compatibilidade (`src-tauri/migrations/20261231010000_shared_assets_c05.sql`):** migração aditiva preservando IDs, FKs e colunas legadas (`book_id`, `codex_entity_id`), adicionando `profile_id`, `asset_kind`, `owner_kind`, `owner_id`, `status` (`staging` | `active`), `orientation` (`1..=8`), `updated_at` e a tabela `asset_references` (com backfill automático de capas e galeria e checagem de integridade FK).
+- **Pipeline compartilhado:** `src-tauri/src/services/asset_media.rs` valida limite de Base64 antes de alocar, magic bytes (PNG/JPEG/WebP; GIF opcional apenas no fluxo legado), dimensões (`<= 8192 px`) e memória (`<= 128 MB`) antes de decodificar, lê orientação EXIF (`1..=8`) preservando os bytes originais intactos e gera miniatura PNG descartável (`<= 480 px`) em `cache/thumbnails/<profile_id>/<asset_id>.png`.
+- **Ciclo de vida e isolamento:** `staging/assets/<profile_id>/<owner_kind>/<owner_id>/` para temporários, promoção atômica para `images/shared/<profile_id>/`, limpeza de órfãos no startup (`> 24 h`, não-bloqueante), autorização por `profile_id` e contagem de referências (`asset_references`, `books.card_image_asset_id`, `codex_entity_images`) impedindo remoção de original compartilhado.
+- **Backup `.mbwbackup`:** `BackupRepository::list_assets()` exporta apenas `status = 'active'` (excluindo `staging`); originais ativos são conferidos por SHA-256 e restaurados; miniaturas descartáveis são regeneradas sob demanda por `read_asset_media("thumbnail")`.
+- **Comandos Tauri (11 novos, registrados em `src-tauri/src/lib.rs`) e cliente tipado (`src/lib/api/assets.ts` + `src/types/asset.ts`):** `stage_shared_asset`, `commit_staged_asset`, `cancel_staged_asset`, `import_shared_asset`, `get_shared_asset`, `list_owner_assets`, `attach_asset_reference`, `detach_asset_reference`, `list_asset_references`, `read_asset_media`, `cleanup_orphaned_staging_assets`, com prévia de navegador fiel e publicação de `"assets"` em `DataChange`.
+- **Execução — CONCLUÍDA (nativo / frontend / governança):**
+  - `python3 scripts/ai_checks.py verify --scope all` validou governança (**26/26**, `0.2.0-beta.1`) e frontend (**exit 0** — `tsc --noEmit`, `eslint src --max-warnings=0`, Vitest **36/36 arquivos · 152/152 testes** incluindo `src/lib/api/assets.test.ts`, `check:ui`, `vite build`, `webdriver.test.mjs` **4/4**). Após corrigir `'profile'` em `asset_references`, `ON CONFLICT ... DO NOTHING`, `display_name` no teste e o import `self` não usado:
+    - Nativo (`python3 scripts/ai_checks.py verify --scope native`): **exit 0** (`cargo fmt --check`, `cargo check --locked` com **0 warnings**, `cargo test --locked --lib` **102 passed, 0 failed, 4 ignored**, incluindo todos os 5 testes novos em `src-tauri/src/services/asset_tests.rs`: upgrade legado + backfill, magic bytes + EXIF Orientation 6, isolamento/cancelamento/recuperação de staging, preservação de original compartilhado no detach e round-trip `.mbwbackup` com exclusão de staging e regeneração de miniatura).
+  - Playwright (Chromium + Firefox, prévia estática `http://127.0.0.1:32571`, encerrada ao final): `bookSettings`, `preparationForms`, `codex13c23` e demais cenários **52/58** verdes; as **6** falhas restantes (3 testes × 2 motores: `libraryCreationPanel.spec.ts:4`, `uiBookNavigation.spec.ts:8` e `uiBookNavigation.spec.ts:80`) são as pré-existentes de `develop` causadas por `LibraryResumeStrip` / `Continuar escrevendo` (PR #143), sem regressão introduzida por 19.1.
+- **Pendências / limitações:** a interface visual de edição de capas (19.2–19.6) fica para o retorno após 18; homologação nativa desktop Tauri (WebView2 Windows / WebKitGTK Linux) permanece pendente.
+- **Próxima ação:** passar para **14 · Fichas** (`docs/ux/ciclo-2/14-fichas.md`). Nenhum commit, push ou PR foi executado.
+
+---
+
 # Ciclo de UX 2 · Fases 13C.2 e 13C.3 · Entrada à esquerda e refinamento da consulta
 
 **29/12/2026 · Antigravity · Branch `feature/ux-13c-codex-panel` sobre `develop` (`c43b81f`, após PR #150 / 13C.1, PR #151 / 11B e PR #152 / 20.1–20.3).** Ficha: `docs/ux/ciclo-2/13c-experiencia-codice.md` · Contratos: `docs/ux/ciclo-2/contratos.md`.

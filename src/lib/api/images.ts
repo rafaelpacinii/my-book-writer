@@ -54,7 +54,14 @@ export async function importImageAsset(input: ImportImageInput): Promise<ImageAs
     const id = `asset-${Date.now()}`;
     const asset: ImageAsset = {
       id,
+      profile_id: "local-default-id",
       book_id: input.book_id,
+      codex_entity_id: null,
+      asset_kind: "cover",
+      owner_kind: "book",
+      owner_id: input.book_id,
+      status: "active",
+      orientation: 1,
       original_filename: input.original_filename,
       storage_key: `covers/${id}.png`,
       mime_type: input.mime_type,
@@ -63,6 +70,7 @@ export async function importImageAsset(input: ImportImageInput): Promise<ImageAs
       byte_size: input.data_base64.length,
       sha256: "mock-sha256",
       created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     };
     const covers = getStoredCovers();
     covers[input.book_id] = input.data_base64;
@@ -80,7 +88,14 @@ export async function listImageAssets(bookId: string): Promise<ImageAsset[]> {
     return [
       {
         id: `asset-${bookId}`,
+        profile_id: "local-default-id",
         book_id: bookId,
+        codex_entity_id: null,
+        asset_kind: "cover",
+        owner_kind: "book",
+        owner_id: bookId,
+        status: "active",
+        orientation: 1,
         original_filename: "cover.png",
         storage_key: `covers/${bookId}.png`,
         mime_type: "image/png",
@@ -89,6 +104,7 @@ export async function listImageAssets(bookId: string): Promise<ImageAsset[]> {
         byte_size: covers[bookId].length,
         sha256: "mock-sha256",
         created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       },
     ];
   }

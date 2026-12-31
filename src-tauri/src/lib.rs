@@ -73,6 +73,19 @@ pub fn run() {
                 }
             };
 
+            // Limpeza não-bloqueante de ativos temporários órfãos após encerramentos abruptos (C05)
+            let cleanup_pool = pool.clone();
+            let cleanup_dir = app_dir.clone();
+            tauri::async_runtime::spawn(async move {
+                let svc = services::image_asset_service::ImageAssetService::new(
+                    &cleanup_pool,
+                    &cleanup_dir,
+                );
+                if let Err(error) = svc.cleanup_orphaned_staging(None, 86_400).await {
+                    eprintln!("AssetService: startup staging cleanup failed: {error}");
+                }
+            });
+
             app.manage(state::AppState {
                 db_pool: pool,
                 storage_dir: app_dir,
@@ -170,12 +183,23 @@ pub fn run() {
             commands::chapter_commands::save_chapter_content,
             commands::chapter_commands::reorder_chapters,
             commands::chapter_commands::delete_chapter,
-            // Imagens e Capas
+            // Imagens, Capas e Ativos Compartilhados (C05)
             commands::image_asset_commands::import_image_asset,
             commands::image_asset_commands::list_image_assets,
             commands::image_asset_commands::set_book_card_image,
             commands::image_asset_commands::get_image_file_path,
             commands::image_asset_commands::read_image_data_url,
+            commands::image_asset_commands::stage_shared_asset,
+            commands::image_asset_commands::commit_staged_asset,
+            commands::image_asset_commands::cancel_staged_asset,
+            commands::image_asset_commands::import_shared_asset,
+            commands::image_asset_commands::get_shared_asset,
+            commands::image_asset_commands::list_owner_assets,
+            commands::image_asset_commands::attach_asset_reference,
+            commands::image_asset_commands::detach_asset_reference,
+            commands::image_asset_commands::list_asset_references,
+            commands::image_asset_commands::read_asset_media,
+            commands::image_asset_commands::cleanup_orphaned_staging_assets,
             // Revisão e Comentários
             commands::review_commands::create_review_comment,
             commands::review_commands::list_review_comments,
