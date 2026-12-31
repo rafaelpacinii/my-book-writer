@@ -3,18 +3,32 @@ import { getBookById } from "@/lib/api/books";
 import { getChapterById } from "@/lib/api/chapters";
 import { clearEditorReturnAnchor } from "@/lib/codex/handoff";
 
+function defaultBackLabel(href: string): string {
+  if (href.startsWith("/books/editor")) return "Voltar ao capítulo";
+  const [pathname, search = ""] = href.split("?");
+  if (pathname === "/home") return "Voltar ao Início";
+  if (pathname === "/library") {
+    const params = new URLSearchParams(search);
+    const hasScope = Boolean(params.get("bookId") || params.get("seriesId") || params.get("universeId"));
+    return hasScope ? "Voltar ao projeto" : "Voltar à Biblioteca";
+  }
+  return "Voltar ao projeto";
+}
+
 export function useCodexBackTarget(
   rawOrigin: string | null,
   fallbackHref: string,
 ): { href: string; label: string } {
+  const target = rawOrigin ?? fallbackHref;
   const [resolved, setResolved] = useState<{ href: string; label: string }>({
-    href: rawOrigin ?? fallbackHref,
-    label: (rawOrigin ?? fallbackHref).includes("/books/editor") ? "Voltar ao capítulo" : "Voltar ao projeto",
+    href: target,
+    label: defaultBackLabel(target),
   });
 
   useEffect(() => {
+    const dest = rawOrigin ?? fallbackHref;
     if (!rawOrigin || !rawOrigin.startsWith("/books/editor")) {
-      setResolved({ href: rawOrigin ?? fallbackHref, label: "Voltar ao projeto" });
+      setResolved({ href: dest, label: defaultBackLabel(dest) });
       return;
     }
     let active = true;
@@ -23,7 +37,7 @@ export function useCodexBackTarget(
     const chapterId = params.get("chapterId") ?? "";
     if (!bookId || !chapterId) {
       clearEditorReturnAnchor();
-      setResolved({ href: fallbackHref, label: "Voltar ao projeto" });
+      setResolved({ href: fallbackHref, label: defaultBackLabel(fallbackHref) });
       return;
     }
     void Promise.all([getBookById(bookId), getChapterById(chapterId)])

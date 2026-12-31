@@ -33,6 +33,14 @@ export function resolveActiveProject(
   return null;
 }
 
+export function isCodexProjectPickerRoute(
+  pathname: string,
+  routeProject: ActiveProjectRef | null,
+): boolean {
+  if (routeProject) return false;
+  return pathname === "/home" || pathname === "/library";
+}
+
 export function projectToScopeInput(profileId: string, project: ActiveProjectRef): CodexScopeInput {
   if (project.kind === "book") return { profile_id: profileId, book_id: project.id };
   if (project.kind === "series") return { profile_id: profileId, series_id: project.id };

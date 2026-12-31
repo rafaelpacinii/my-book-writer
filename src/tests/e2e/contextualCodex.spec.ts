@@ -117,24 +117,34 @@ async function seedContextualCodex(page: import("@playwright/test").Page) {
   }, { world, saga, books, chapter });
 }
 
-test("sidebar Codex stays disabled without an open project and explains why via keyboard and aria", async ({ page }) => {
+test("sidebar Codex stays disabled on settings/new-book and opens project picker on /home and /library root", async ({ page }) => {
   await seedContextualCodex(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/home");
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
   const codexBtn = nav.locator("[data-codex-trigger]");
+
+  await page.goto("/settings");
   await expect(codexBtn).toHaveAttribute("aria-disabled", "true");
   await codexBtn.focus();
   await expect(page.getByRole("tooltip")).toContainText("Abra um universo, uma série ou um livro na Biblioteca");
   await codexBtn.press("Enter");
   await expect(page.locator("#contextual-codex-panel")).toHaveCount(0);
-  await codexBtn.click({ force: true });
+
+  await page.goto("/books/new");
+  await expect(codexBtn).toHaveAttribute("aria-disabled", "true");
+
+  await page.goto("/home");
+  await expect(codexBtn).not.toHaveAttribute("aria-disabled", "true");
+  await codexBtn.click();
+  await expect(page.locator("#contextual-codex-panel")).toHaveAttribute("data-side-panel", "left");
+  await expect(page.getByRole("searchbox", { name: "Buscar projetos do perfil" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#contextual-codex-panel")).toHaveCount(0);
 
   await page.goto("/library");
-  await expect(codexBtn).toHaveAttribute("aria-disabled", "true");
-  await page.goto("/settings");
-  await expect(codexBtn).toHaveAttribute("aria-disabled", "true");
+  await expect(codexBtn).not.toHaveAttribute("aria-disabled", "true");
+  await codexBtn.click();
+  await expect(page.getByRole("searchbox", { name: "Buscar projetos do perfil" })).toBeVisible();
 });
 
 test("end-to-end proof: Library resume -> Volume II editor -> sidebar Codex -> expand to Aurora -> Escape preserves cursor", async ({ page }) => {

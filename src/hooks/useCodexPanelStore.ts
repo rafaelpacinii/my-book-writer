@@ -32,7 +32,7 @@ import { subscribeDataChanges } from "@/lib/data/changes";
 import { SheetNavigationContext } from "@/lib/codex/editing";
 import { matchesShortcut } from "@/utils/keyboardShortcuts";
 import { codexHref, codexSheetHref, codexTimelineHref, normalizeCodexSearch } from "@/utils/codexHub";
-import { projectRouteKey, projectToScopeInput, resolveActiveProject } from "@/utils/activeProject";
+import { projectRouteKey, projectToScopeInput, resolveActiveProject, isCodexProjectPickerRoute, type ActiveProjectRef } from "@/utils/activeProject";
 import type {
   CodexContextTree,
   CodexKind,
@@ -83,9 +83,15 @@ export function useCodexPanelStore() {
 
   const { profile } = useProfile();
   const profileId = profile?.id ?? null;
-  const activeProject = useMemo(() => resolveActiveProject(pathname, searchParams), [pathname, searchParams]);
+  const routeProject = useMemo(() => resolveActiveProject(pathname, searchParams), [pathname, searchParams]);
+  const [transientProject, setTransientProject] = useState<ActiveProjectRef | null>(null);
+  const isPickerRoute = isCodexProjectPickerRoute(pathname, routeProject);
+  const activeProject = routeProject ?? (isPickerRoute ? transientProject : null);
+  const canOpenCodex = Boolean(activeProject || isPickerRoute);
+  const needsProjectChoice = isPickerRoute && !activeProject;
+  const isTransientProject = Boolean(!routeProject && isPickerRoute && transientProject);
   const isEditorRoute = pathname === "/books/editor";
-  const isExpandedRoute = Boolean(activeProject?.isExpandedRoute || pathname.startsWith("/codex"));
+  const isExpandedRoute = Boolean(routeProject?.isExpandedRoute || pathname.startsWith("/codex"));
   const projectKey = activeProject ? projectRouteKey(activeProject) : null;
   const scopeInput = useMemo(
     () => (profileId && activeProject ? projectToScopeInput(profileId, activeProject) : null),
@@ -157,6 +163,7 @@ export function useCodexPanelStore() {
     setDiscardPromptOpen(false);
     pendingDiscardActionRef.current = null;
     setManualCoverageByProject({});
+    setTransientProject(null);
     setOriginHref(null);
     setPendingScrollTop(null);
   }, [profileId]);
@@ -165,9 +172,16 @@ export function useCodexPanelStore() {
     setOriginHref(readCodexOrigin(profileId));
   }, [profileId]);
 
+  // Clear transient selection when entering any real project route or leaving picker routes
+  useEffect(() => {
+    if (routeProject || (!isPickerRoute && !isExpandedRoute)) {
+      setTransientProject(null);
+    }
+  }, [routeProject, isPickerRoute, isExpandedRoute]);
+
   // Restore panel return state when coming back from expanded Codex, or reset on project change
   useEffect(() => {
-    if (!activeProject) {
+    if (!canOpenCodex) {
       setIsOpen(false);
       setDisabledHintOpen(false);
       setQuickCreateDirty(false);
@@ -214,7 +228,7 @@ export function useCodexPanelStore() {
         setPendingScrollTop(null);
       }
     }
-  }, [activeProject, projectKey, isExpandedRoute, profileId]);
+  }, [activeProject, canOpenCodex, projectKey, isExpandedRoute, profileId]);
 
   const shouldLoadTree = Boolean(scopeInput && !isExpandedRoute);
   const treeRes = useResource(
@@ -367,7 +381,7 @@ export function useCodexPanelStore() {
   }, [quickCreateGuarded]);
 
   const openPanel = useCallback((trigger?: HTMLElement | null) => {
-    if (!activeProject) {
+    if (!canOpenCodex) {
       setDisabledHintOpen(true);
       setAnnouncement("Abra um universo, uma série ou um livro na Biblioteca para acessar o Códice.");
       return;
@@ -375,7 +389,33 @@ export function useCodexPanelStore() {
     if (trigger) triggerRef.current = trigger;
     onOpenPanelRef.current?.();
     setIsOpen(true);
-  }, [activeProject]);
+  }, [canOpenCodex]);
+
+  const selectTransientProject = useCallback((project: { kind: CodexProjectKind; id: string }) => {
+    if (!isPickerRoute) return;
+    requestLeaveQuickCreate(() => {
+      setTransientProject({ kind: project.kind, id: project.id, chapterId: null, isExpandedRoute: false });
+      setSelectedEntityId(null);
+      setPanelView("list");
+      setQuery("");
+      setEntityTypeFilter("all");
+      setFavoritesOnly(false);
+      setStatusFilter("");
+      setIsOpen(true);
+    });
+  }, [isPickerRoute, requestLeaveQuickCreate]);
+
+  const clearTransientProject = useCallback(() => {
+    requestLeaveQuickCreate(() => {
+      setTransientProject(null);
+      setSelectedEntityId(null);
+      setPanelView("list");
+      setQuery("");
+      setEntityTypeFilter("all");
+      setFavoritesOnly(false);
+      setStatusFilter("");
+    });
+  }, [requestLeaveQuickCreate]);
 
   const closePanelImmediate = useCallback(() => {
     setIsOpen(false);
@@ -401,23 +441,25 @@ export function useCodexPanelStore() {
   }, [requestLeaveQuickCreate, closePanelImmediate]);
 
   const toggleFromSidebar = useCallback((trigger?: HTMLElement | null, closeMobileNav?: () => void) => {
-    if (!activeProject) {
+    if (!canOpenCodex && !isExpandedRoute) {
       setDisabledHintOpen((v) => !v);
       setAnnouncement("Abra um universo, uma série ou um livro na Biblioteca para acessar o Códice.");
       return;
     }
     if (isExpandedRoute) {
       closeMobileNav?.();
-      const fallback = activeProject.kind === "book"
-        ? `/books/view?bookId=${encodeURIComponent(activeProject.id)}`
-        : `/library?${activeProject.kind}Id=${encodeURIComponent(activeProject.id)}`;
+      const fallback = routeProject?.kind === "book"
+        ? `/books/view?bookId=${encodeURIComponent(routeProject.id)}`
+        : routeProject
+          ? `/library?${routeProject.kind}Id=${encodeURIComponent(routeProject.id)}`
+          : "/library";
       navigate(originHref && !originHref.startsWith("/codex") ? originHref : fallback);
       return;
     }
     closeMobileNav?.();
     if (isOpen) closePanel();
     else openPanel(trigger);
-  }, [activeProject, isExpandedRoute, originHref, navigate, isOpen, closePanel, openPanel]);
+  }, [canOpenCodex, routeProject, isExpandedRoute, originHref, navigate, isOpen, closePanel, openPanel]);
 
   const openEntityDetail = useCallback((entityId: string) => {
     setSelectedEntityId(entityId);
@@ -578,14 +620,14 @@ export function useCodexPanelStore() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!matchesShortcut(event, shortcut)) return;
-      if (!activeProject || isExpandedRoute) return;
+      if (!canOpenCodex || isExpandedRoute) return;
       event.preventDefault();
       if (isOpen) closePanel();
       else openPanel();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [shortcut, activeProject, isExpandedRoute, isOpen, closePanel, openPanel]);
+  }, [shortcut, canOpenCodex, isExpandedRoute, isOpen, closePanel, openPanel]);
 
   const isLinkedToActiveChapter = useCallback(
     (entityId: string) => Boolean(plotMetadata?.linked_entity_ids.includes(entityId) || plotMetadata?.pov_entity_id === entityId || plotMetadata?.location_entity_id === entityId),
@@ -615,7 +657,9 @@ export function useCodexPanelStore() {
   const resolvedEmpty = Boolean(!scopeInput && emptyCodexScope);
 
   return {
-    profileId, activeProject, projectName, ownerLabel, isArchived, scopeInput, ownerScope,
+    profileId, activeProject, routeProject, canOpenCodex, needsProjectChoice, isTransientProject,
+    selectTransientProject, clearTransientProject,
+    projectName, ownerLabel, isArchived, scopeInput, ownerScope,
     isEditorRoute, isExpandedRoute, originHref, clearOriginHref: () => { setOriginHref(null); clearCodexOrigin(); }, resolvedEmpty,
     isOpen, openPanel, closePanel, toggleFromSidebar,
     panelView, setPanelView, query, setQuery,

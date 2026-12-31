@@ -1,22 +1,19 @@
 import { Link } from "react-router";
 import { BookOpen, Clock, Eye, Star } from "lucide-react";
 import { CodexOverviewEntityList } from "@/components/codex/CodexOverviewEntityList";
+import { CodexOverviewPending } from "@/components/codex/CodexOverviewPending";
 import { codexTimelineHref } from "@/utils/codexHub";
 import type { Book } from "@/types/book";
 import type { CodexEntity, CodexEntityType, CodexEntityView, CodexScopeInput } from "@/types/codex";
 import type { TimelineEvent } from "@/types/worldbuilding";
 
 interface Props {
-  scope: CodexScopeInput;
-  entities: CodexEntity[];
-  types: CodexEntityType[];
-  books: Book[];
-  events: TimelineEvent[];
-  recentViews: CodexEntityView[];
-  onExploreEntries: () => void;
+  scope: CodexScopeInput; entities: CodexEntity[]; types: CodexEntityType[];
+  books: Book[]; events: TimelineEvent[]; recentViews: CodexEntityView[];
+  archived?: boolean; onExploreEntries: () => void;
 }
 
-export function CodexOverviewLists({ scope, entities, types, books, events, recentViews, onExploreEntries }: Props) {
+export function CodexOverviewLists({ scope, entities, types, books, events, recentViews, archived = false, onExploreEntries }: Props) {
   const byId = new Map(entities.map((e) => [e.id, e]));
   const consulted = recentViews.map((v) => byId.get(v.entity_id)).filter((e): e is CodexEntity => Boolean(e)).slice(0, 6);
   const edited = [...entities].sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id)).slice(0, 6);
@@ -35,6 +32,7 @@ export function CodexOverviewLists({ scope, entities, types, books, events, rece
         <CodexOverviewEntityList title="Favoritas" icon={Star} iconClassName="text-warning"
           emptyText="Marque fichas com estrela para fixá-las aqui." entities={favorites} types={types} scope={scope} />
       </div>
+      <CodexOverviewPending entities={entities} scope={scope} archived={archived} />
       <section className="border-t border-border pt-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-xl text-foreground">

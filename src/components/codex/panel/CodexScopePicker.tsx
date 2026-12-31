@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { CodexScopeTree } from "./CodexScopeTree";
+import { findCodexScopeName } from "@/utils/codexScopeTree";
 import type { CodexPanelStore } from "@/hooks/useCodexPanelStore";
 import styles from "./codexPanel.module.css";
 
@@ -15,28 +16,35 @@ export function CodexScopePicker({ panel, open, onToggle }: Props) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const tree = panel.tree;
   const label = panel.effectiveCoverage && tree
-    ? findName(tree.root, panel.effectiveCoverage.kind, panel.effectiveCoverage.id) ?? tree.default_coverage.label
+    ? findCodexScopeName(tree.root, panel.effectiveCoverage.kind, panel.effectiveCoverage.id) ?? tree.default_coverage.label
     : panel.projectName ?? "Projeto";
   const subtitle = panel.ownerLabel && panel.ownerLabel !== label ? panel.ownerLabel : tree?.owner.is_archived ? "Arquivado" : "Acervo próprio";
 
   return (
     <>
-      <button type="button" aria-expanded={open} onClick={() => onToggle(!open)} className={styles.scopeButton}>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-xs font-semibold text-foreground">{label}</div>
-          <div className="truncate text-[11px] text-muted">{subtitle}</div>
-        </div>
-        <ChevronDown size={15} aria-hidden="true" className={`shrink-0 text-muted ${open ? "rotate-180" : ""}`} />
-      </button>
+      <div className={styles.scopeButton}>
+        <button type="button" aria-expanded={open} onClick={() => onToggle(!open)} className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left">
+          <span className="min-w-0 flex-1">
+            {panel.isTransientProject && <span className="block text-[10px] font-semibold uppercase tracking-wide text-primary">Consultando</span>}
+            <span className="block truncate text-xs font-semibold text-foreground">{label}</span>
+            <span className="block truncate text-[11px] text-muted">{subtitle}</span>
+          </span>
+          <ChevronDown size={15} aria-hidden="true" className={`shrink-0 text-muted ${open ? "rotate-180" : ""}`} />
+        </button>
+        {panel.isTransientProject && (
+          <button type="button" data-motion="link" onClick={panel.clearTransientProject}
+            className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-primary hover:bg-surface-hover">
+            Trocar projeto
+          </button>
+        )}
+      </div>
       {open && tree && (
         <div role="dialog" aria-label="Exibir fichas de" className={styles.scopePopover}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-muted">Exibir fichas de</span>
             {panel.isManualCoverage && (
               <button type="button" onClick={() => { panel.resetCoverage(); onToggle(false); }}
-                className="text-[11px] font-semibold text-primary hover:underline">
-                Automático
-              </button>
+                className="text-[11px] font-semibold text-primary hover:underline">Automático</button>
             )}
           </div>
           <label className="relative flex items-center">
@@ -53,13 +61,4 @@ export function CodexScopePicker({ panel, open, onToggle }: Props) {
       )}
     </>
   );
-}
-
-function findName(node: NonNullable<CodexPanelStore["tree"]>["root"], kind: string, id: string): string | null {
-  if (node.kind === kind && node.id === id) return node.name;
-  for (const child of node.children) {
-    const found = findName(child, kind, id);
-    if (found) return found;
-  }
-  return null;
 }

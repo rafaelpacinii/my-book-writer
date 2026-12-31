@@ -9,13 +9,15 @@ const DISABLED_MSG = "Abra um universo, uma série ou um livro na Biblioteca par
 export function SidebarCodexButton({ onNavigate }: { onNavigate: () => void }) {
   const panel = useCodexPanel();
   const hintId = useId();
-  const enabled = Boolean(panel.activeProject);
+  const enabled = panel.canOpenCodex;
   const active = panel.isOpen || panel.isExpandedRoute;
   const label = !enabled
     ? DISABLED_MSG
     : panel.isExpandedRoute
       ? "Voltar ao projeto"
-      : `Consultar o Códice de ${panel.projectName ?? "projeto"}`;
+      : panel.needsProjectChoice
+        ? "Escolher um projeto para consultar o Códice"
+        : `Consultar o Códice de ${panel.projectName ?? "projeto"}`;
   const tooltip = useSidebarTooltip({ always: true });
 
   return (

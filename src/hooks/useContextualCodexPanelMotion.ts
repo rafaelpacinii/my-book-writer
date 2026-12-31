@@ -36,10 +36,10 @@ export function useContextualCodexPanelMotion(options: {
 
   useLayoutEffect(() => {
     if (!isOpen) return;
-    const sel = panel.panelView === "list" ? 'input[type="search"]'
+    const sel = panel.needsProjectChoice || panel.panelView === "list" ? 'input[type="search"]'
       : panel.panelView === "create" ? "input" : "[data-codex-back]";
     ref.current?.querySelector<HTMLElement>(sel)?.focus();
-  }, [isOpen, panel.panelView, panel.selectedEntityId]);
+  }, [isOpen, panel.needsProjectChoice, panel.panelView, panel.selectedEntityId]);
 
   const leaveToList = () => panel.requestLeaveQuickCreate(() => {
     panel.setQuickCreatePrefill(null);
@@ -53,6 +53,7 @@ export function useContextualCodexPanelMotion(options: {
     e.preventDefault();
     e.stopPropagation();
     if (pickerOpen) return setPickerOpen(false);
+    if (panel.needsProjectChoice) return panel.closePanel();
     if (panel.panelView !== "list") return leaveToList();
     if (panel.query) return panel.setQuery("");
     panel.closePanel();
