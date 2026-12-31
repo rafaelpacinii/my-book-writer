@@ -57,11 +57,18 @@ async fn add_book(pool: &SqlitePool, id: &str, title: &str) {
 
 async fn add_image(pool: &SqlitePool, dir: &Path, book_id: &str, key: &str, bytes: &[u8]) {
     sqlx::query(
-        "INSERT INTO image_assets (id, book_id, original_filename, storage_key, mime_type,
-            width_px, height_px, byte_size, sha256, created_at)
-         VALUES (?1, ?2, 'capa.png', ?3, 'image/png', 10, 10, ?4, ?5, datetime('now'))",
+        "INSERT INTO image_assets (
+            id, profile_id, book_id, asset_kind, owner_kind, owner_id, status, orientation,
+            original_filename, storage_key, mime_type,
+            width_px, height_px, byte_size, sha256, created_at, updated_at
+        ) VALUES (
+            ?1, ?2, ?3, 'cover', 'book', ?3, 'active', 1,
+            'capa.png', ?4, 'image/png',
+            10, 10, ?5, ?6, datetime('now'), datetime('now')
+        )",
     )
     .bind(format!("asset-{key}"))
+    .bind(PROFILE)
     .bind(book_id)
     .bind(key)
     .bind(bytes.len() as i64)
@@ -281,10 +288,17 @@ fn rejects_backup_with_broken_references() {
             .await
             .unwrap();
         sqlx::query(
-            "INSERT INTO image_assets (id, book_id, original_filename, storage_key, mime_type,
-                width_px, height_px, byte_size, sha256, created_at)
-             VALUES ('x', 'livro-inexistente', 'a.png', 'images/x.png', 'image/png', 1, 1, 1, 'aa', '')",
+            "INSERT INTO image_assets (
+                id, profile_id, book_id, asset_kind, owner_kind, owner_id, status, orientation,
+                original_filename, storage_key, mime_type,
+                width_px, height_px, byte_size, sha256, created_at, updated_at
+            ) VALUES (
+                'x', ?1, 'livro-inexistente', 'cover', 'book', 'livro-inexistente', 'active', 1,
+                'a.png', 'images/x.png', 'image/png',
+                1, 1, 1, 'aa', '', ''
+            )",
         )
+        .bind(PROFILE)
         .execute(&mut *conn)
         .await
         .unwrap();

@@ -91,7 +91,10 @@ impl<'a> BackupRepository<'a> {
 
     pub async fn list_assets(&self) -> Result<Vec<StoredAsset>, AppError> {
         let rows = sqlx::query(
-            "SELECT storage_key, sha256, byte_size FROM image_assets ORDER BY storage_key",
+            "SELECT storage_key, sha256, byte_size
+             FROM image_assets
+             WHERE status = 'active'
+             ORDER BY storage_key",
         )
         .fetch_all(self.pool)
         .await?;

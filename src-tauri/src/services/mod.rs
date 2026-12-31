@@ -1,3 +1,6 @@
+pub mod asset_media;
+#[cfg(test)]
+mod asset_tests;
 pub mod backup_service;
 pub mod book_service;
 pub mod catalog_service;
