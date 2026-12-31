@@ -9,15 +9,17 @@ interface Props {
   scope: CodexScopeInput;
   archived: boolean;
   dossier: CodexDossierState;
+  mode?: "read" | "edit" | "draft" | "archived";
 }
 
-export function SheetGalleryPreview({ sheet, scope, archived, dossier }: Props) {
+export function SheetGalleryPreview({ sheet, scope, archived, dossier, mode }: Props) {
   const { gallery } = dossier;
   const current = gallery.current;
   const shape = sheet.entity.kind === "location" ? "wide" : "portrait";
+  const resolvedMode = mode ?? (archived ? "archived" : dossier.editingFields ? "edit" : "read");
 
   return (
-    <section aria-label="Resumo da galeria" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+    <section aria-label="Resumo da galeria" data-gallery-mode={resolvedMode} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-bold text-foreground">
           Galeria <span className="ml-1 rounded-full bg-surface-hover px-2 py-0.5 text-[11px] font-semibold text-muted">{sheet.images.length} / 64</span>

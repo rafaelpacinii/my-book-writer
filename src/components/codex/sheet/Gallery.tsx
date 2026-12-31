@@ -11,11 +11,13 @@ interface Props {
   scope: CodexScopeInput;
   archived: boolean;
   gallery: CodexGallery;
+  mode?: "read" | "edit" | "draft" | "archived";
 }
 
-export function Gallery({ sheet, scope, archived, gallery }: Props) {
+export function Gallery({ sheet, scope, archived, gallery, mode }: Props) {
+  const galleryMode = mode ?? (archived ? "archived" : "read");
   return (
-    <section aria-label="Galeria da ficha" className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
+    <section aria-label="Galeria da ficha" data-gallery-mode={galleryMode} className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <h2 className="text-sm font-bold text-foreground">Galeria</h2><span className="text-xs text-muted">{sheet.images.length} / 64</span>
       </div>

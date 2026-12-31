@@ -1,6 +1,7 @@
 import { seedUniverses } from "@/tests/e2e/universeFixtures";
 import type { Page } from "@playwright/test";
 import { test, expect } from "@/tests/e2e/fixtures";
+import { createCompleteSheet } from "@/tests/e2e/codexSheetFactory";
 import { mockUI } from "@/tests/e2e/uiMock";
 import { book, chapter } from "@/tests/fixtures/book";
 
@@ -134,13 +135,9 @@ test("60 chapters and long titles fit the available width in both modes", async 
 test("a shared universe keeps POV, location and appearance links scoped to the right volume", async ({ page }) => {
   await seedUniverses(page);
   const sheets: string[] = [];
-  for (const [kind, name] of [["character", "Irene"], ["location", "Ilha"]]) {
+  for (const [kind, name] of [["character", "Irene"], ["location", "Ilha"]] as const) {
     await page.goto("/codex?universeId=world&kind=" + kind);
-    await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Nome da ficha").fill(name);
-    await dialog.getByRole("button", { name: "Criar ficha" }).click();
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await createCompleteSheet(page, { name, kind });
     sheets.push(page.url());
   }
   await page.evaluate(chapter => {

@@ -51,7 +51,7 @@ export function SheetLocalDrawer({ sheet, scope, archived, dossier }: Props) {
         </Button>
       </div>
       {active === "identity" && <IdentityForm form={dossier.identity} archived={archived} />}
-      {active === "gallery" && <Gallery sheet={sheet} scope={scope} archived={archived} gallery={dossier.gallery} />}
+      {active === "gallery" && <Gallery sheet={sheet} scope={scope} archived={archived} gallery={dossier.gallery} mode={archived ? "archived" : dossier.editingFields ? "edit" : "read"} />}
       {active === "appearances" && <EntityAppearancesCard state={dossier.appearances} />}
       {active === "relations" && (
         <SheetRelationsCard scope={scope} relations={dossier.relations}

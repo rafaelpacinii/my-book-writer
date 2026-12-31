@@ -18,7 +18,9 @@ export function useSortableListDnd<T extends { id: string }>(
   idsRef.current = ids;
 
   useEffect(() => {
-    if (!activeId) setIds(confirmedIds);
+    if (!activeId) {
+      setIds((current) => (arraysEqual(current, confirmedIds) ? current : confirmedIds));
+    }
   }, [confirmedIds, activeId]);
 
   useEffect(() => {

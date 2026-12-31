@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedDesktop } from "@/tests/e2e/panelWorkspaceFixtures";
+import { enterSheetEditMode } from "@/tests/e2e/codexSheetFactory";
 
 test("library collections navigate locally and book covers open the book without a details panel", async ({ page }) => {
   await seedDesktop(page);
@@ -41,6 +42,7 @@ test("codex keeps its list, search and scroll while changing sheets and protects
   expect(await list.evaluate((element) => element.scrollTop)).toBe(previousScroll);
   await expect(page.getByLabel("Buscar fichas")).toHaveValue("Aurora");
   await expect(page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 14", exact: true })).toHaveAttribute("aria-current", "page");
+  await enterSheetEditMode(page);
   await page.getByRole("button", { name: "Editar identidade", exact: true }).click();
   await page.getByLabel("Status", { exact: true }).fill("Rascunho preservado");
   await page.getByRole("link", { name: "Ver ficha de Personagem de Aurora 15", exact: true }).click();

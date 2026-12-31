@@ -4,7 +4,7 @@ import { useCodexGallery } from "@/hooks/useCodexGallery";
 import { useCodexStructure } from "@/hooks/useCodexStructure";
 import { useEntityAppearances } from "@/hooks/useEntityAppearances";
 import { useCodex } from "@/hooks/useCodex";
-import { extractRelationItems, hasFilledFields } from "@/utils/codexDossier";
+import { extractRelationItems } from "@/utils/codexDossier";
 import type { CodexScopeInput, CodexSheet } from "@/types/codex";
 
 export type DossierPanel = "none" | "identity" | "gallery" | "appearances" | "relations";
@@ -16,7 +16,10 @@ export function useCodexDossier(scope: CodexScopeInput, sheet: CodexSheet, archi
   const appearances = useEntityAppearances(scope, sheet.entity.id);
   const catalog = useCodex(scope);
 
-  const [editingFields, setEditingFields] = useState(() => !archived && !hasFilledFields(editor.items));
+  // Fase 14: toda ficha (nova ou antiga vazia) abre SEMPRE em modo de leitura.
+  const [editingFields, setEditingFields] = useState(false);
+  const [showEmptyCategories, setShowEmptyCategories] = useState(false);
+  const [confirmCancelEdit, setConfirmCancelEdit] = useState(false);
   const [activePanel, setActivePanel] = useState<DossierPanel>("none");
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -47,25 +50,63 @@ export function useCodexDossier(scope: CodexScopeInput, sheet: CodexSheet, archi
     setActivePanel(panel);
   }, []);
 
+  const requestExitEditing = useCallback(() => {
+    if (editor.dirty) {
+      setConfirmCancelEdit(true);
+      return;
+    }
+    setEditingFields(false);
+  }, [editor.dirty]);
+
+  const confirmDiscardEdit = useCallback(() => {
+    setConfirmCancelEdit(false);
+    editor.askRemove({ kind: "reset" });
+    setEditingFields(false);
+  }, [editor]);
+
+  const saveAndExitEditing = useCallback(async () => {
+    const ok = await editor.save();
+    if (ok) setEditingFields(false);
+  }, [editor]);
+
+  const toggleEditingFields = useCallback(() => {
+    if (archived) return;
+    if (editingFields) requestExitEditing();
+    else setEditingFields(true);
+  }, [archived, editingFields, requestExitEditing]);
+
   useEffect(() => {
-    if (activePanel === "none") return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (gallery.removing || editor.dialog || editor.removal || editor.templateOpen) return;
+      if (gallery.removing || editor.dialog || editor.removal || editor.templateOpen || confirmCancelEdit) return;
       if (document.querySelector('[role="dialog"], :popover-open, [role="menu"]')) return;
-      event.preventDefault();
-      closePanel();
+      if (activePanel !== "none") {
+        event.preventDefault();
+        closePanel();
+        return;
+      }
+      if (editingFields && !archived) {
+        event.preventDefault();
+        requestExitEditing();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePanel, closePanel, editor.dialog, editor.removal, editor.templateOpen, gallery.removing]);
+  }, [activePanel, archived, closePanel, confirmCancelEdit, editingFields, editor.dialog, editor.removal, editor.templateOpen, gallery.removing, requestExitEditing]);
 
   const effectiveEditing = !archived && editingFields;
   return {
     identity, gallery, editor, appearances, catalog, relations,
     editingFields: effectiveEditing,
     setEditingFields,
-    toggleEditingFields: () => { if (!archived) setEditingFields((value) => !value); },
+    toggleEditingFields,
+    requestExitEditing,
+    confirmCancelEdit,
+    closeCancelEdit: () => setConfirmCancelEdit(false),
+    confirmDiscardEdit,
+    saveAndExitEditing,
+    showEmptyCategories,
+    toggleEmptyCategories: () => setShowEmptyCategories((v) => !v),
     activePanel, togglePanel, openPanel, closePanel,
     summaryExpanded, toggleSummary: () => setSummaryExpanded((value) => !value),
   };

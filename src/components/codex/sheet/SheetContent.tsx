@@ -1,4 +1,5 @@
 import { Archive } from "lucide-react";
+import { DiscardChangesModal } from "@/components/books/settings/DiscardChangesModal";
 import { SheetHeaderSummary } from "@/components/codex/sheet/SheetHeaderSummary";
 import { SheetNarrowShortcuts } from "@/components/codex/sheet/SheetNarrowShortcuts";
 import { SheetLocalDrawer } from "@/components/codex/sheet/SheetLocalDrawer";
@@ -14,6 +15,7 @@ export function SheetContent({ sheet, scope, archived }: {
   sheet: CodexSheet; scope: CodexScopeInput; archived: boolean;
 }) {
   const dossier = useCodexDossier(scope, sheet, archived);
+  const galleryMode = archived ? "archived" : dossier.editingFields ? "edit" : "read";
 
   return (
     <div className={styles.dossierWrap}>
@@ -27,15 +29,16 @@ export function SheetContent({ sheet, scope, archived }: {
       <SheetLocalDrawer sheet={sheet} scope={scope} archived={archived} dossier={dossier} />
       <div className={styles.dossierColumns}>
         <SheetFields sheet={sheet} scope={scope} editor={dossier.editor}
-          editing={dossier.editingFields} onToggleEditing={dossier.toggleEditingFields}
+          editing={dossier.editingFields} showEmpty={dossier.showEmptyCategories}
+          onToggleEmpty={dossier.toggleEmptyCategories}
+          onToggleEditing={dossier.toggleEditingFields}
+          onSaveFields={dossier.saveAndExitEditing}
           entities={dossier.catalog.entities} />
         <aside className={styles.referenceRail} aria-label="Referências da ficha">
           {dossier.activePanel !== "gallery" && (
-            <SheetGalleryPreview sheet={sheet} scope={scope} archived={archived} dossier={dossier} />
+            <SheetGalleryPreview sheet={sheet} scope={scope} archived={archived} dossier={dossier} mode={galleryMode} />
           )}
-          {dossier.activePanel !== "appearances" && (
-            <EntityAppearancesCard state={dossier.appearances} />
-          )}
+          {dossier.activePanel !== "appearances" && <EntityAppearancesCard state={dossier.appearances} />}
           {dossier.activePanel !== "relations" && (
             <SheetRelationsCard scope={scope} relations={dossier.relations}
               isLoading={dossier.catalog.isLoading} error={dossier.catalog.error}
@@ -43,6 +46,8 @@ export function SheetContent({ sheet, scope, archived }: {
           )}
         </aside>
       </div>
+      <DiscardChangesModal isOpen={dossier.confirmCancelEdit} onClose={dossier.closeCancelEdit}
+        onDiscard={dossier.confirmDiscardEdit} />
     </div>
   );
 }

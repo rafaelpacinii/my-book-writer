@@ -7,6 +7,7 @@ import { Main as SettingsMain } from "@/components/settings/Main";
 import { Main as NewBookMain } from "@/components/books/new/Main";
 import { Main as CodexMain } from "@/components/codex/Main";
 import { Main as CodexSheetMain } from "@/components/codex/sheet/Main";
+import { Main as CodexNewSheetMain } from "@/components/codex/create/Main";
 import { WorkspaceLayout } from "@/routes/WorkspaceLayout";
 import { CodexLayout } from "@/routes/CodexLayout";
 import { CodexEditorRoute } from "@/routes/CodexEditorRoute";
@@ -40,6 +41,7 @@ export function AppRoutes() {
         <Route path="/books/versions" element={<BookVersionsRoute />} />
         <Route element={<CodexLayout />}>
           <Route path="/codex" element={<CodexMain />} />
+          <Route path="/codex/new" element={<CodexNewSheetMain />} />
           <Route path="/codex/sheet" element={<CodexSheetMain />} />
           <Route path="/codex/timeline" element={<CodexTimelineRoute />} />
         </Route>

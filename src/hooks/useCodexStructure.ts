@@ -56,6 +56,23 @@ export function useCodexStructure(scope: CodexScopeInput, sheet: CodexSheet, arc
   const moveCategory = (offset: number) => change(moved(items, items.findIndex((item) => item.key === active?.key), offset));
   const moveField = (key: string, offset: number) => change(items.map((item) => item.key !== active?.key ? item
     : { ...item, fields: moved(item.fields, item.fields.findIndex((field) => field.key === key), offset) }));
+  const reorderCategories = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) return false;
+    const next = [...items];
+    const [movedItem] = next.splice(from, 1);
+    next.splice(to, 0, movedItem);
+    change(next);
+    return true;
+  };
+  const reorderFields = (categoryKey: string, from: number, to: number) => {
+    const cat = items.find((item) => item.key === categoryKey);
+    if (!cat || from === to || from < 0 || to < 0 || from >= cat.fields.length || to >= cat.fields.length) return false;
+    const nextFields = [...cat.fields];
+    const [movedField] = nextFields.splice(from, 1);
+    nextFields.splice(to, 0, movedField);
+    change(items.map((item) => item.key === categoryKey ? { ...item, fields: nextFields } : item));
+    return true;
+  };
   const remove = () => {
     if (!removal || readOnly || lock.current) return;
     if (removal.kind === "reset") { setItems(structuredClone(saved.current)); setRevision((old) => old + 1); setError(initial.error); }
@@ -63,8 +80,8 @@ export function useCodexStructure(scope: CodexScopeInput, sheet: CodexSheet, arc
       : items.map((item) => item.key !== removal.category ? item : { ...item, fields: item.fields.filter((field) => field.key !== removal.key) }));
     setRemoval(null);
   };
-  async function save() {
-    if (readOnly || lock.current || !dirty) return;
+  async function save(): Promise<boolean> {
+    if (readOnly || lock.current || !dirty) return false;
     lock.current = true; setBusy(true); setError(null); setAnnouncement("");
     try {
       const result = await saveCodexStructure(scope, sheet.entity.id, structureInput(items));
@@ -72,13 +89,17 @@ export function useCodexStructure(scope: CodexScopeInput, sheet: CodexSheet, arc
       const index = items.findIndex((item) => item.key === active?.key);
       setItems(next); saved.current = next; setBaseline(JSON.stringify(next)); setActive(next[index]?.key ?? next[0]?.key ?? "");
       setRevision((old) => old + 1); setAnnouncement("Categorias e campos salvos.");
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Não foi possível salvar os campos."); }
+      return true;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Não foi possível salvar os campos.");
+      return false;
+    }
     finally { lock.current = false; setBusy(false); }
   }
   return { items, active, busy, dirty, readOnly, error, announcement, revision, fieldCount, dialog, removal,
     templateOpen, openTemplate: () => setTemplateOpen(true), closeTemplate: () => setTemplateOpen(false),
     templateSaved: (name: string) => { setTemplateOpen(false); setAnnouncement(`Modelo ${name} salvo. Disponível ao criar novas fichas deste tipo.`); },
     select: setActive, open: setDialog, close: () => setDialog(null), askRemove: setRemoval, cancelRemove: () => setRemoval(null),
-    category, field, value, moveCategory, moveField, remove, save };
+    category, field, value, moveCategory, moveField, reorderCategories, reorderFields, remove, save };
 }
 export type CodexStructureEditor = ReturnType<typeof useCodexStructure>;

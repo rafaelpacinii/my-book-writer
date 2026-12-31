@@ -3,6 +3,7 @@ import { mockUI } from "@/tests/e2e/uiMock";
 import { book } from "@/tests/fixtures/book";
 import presets from "../../../src-tauri/resources/codex-presets.json" with { type: "json" };
 import type { CodexSheet, CodexTemplate } from "@/types/codex";
+import type { CodexDraftPayload, CodexSheetDraft, SaveCodexDraftInput } from "@/types/codexDraft";
 
 export async function mockCodex(page: Page) {
   await mockUI(page);
@@ -17,6 +18,7 @@ export async function mockCodex(page: Page) {
     const original = runtime.__TAURI_INTERNALS__.invoke;
     runtime.codexCalls = {};
     const sheets: CodexSheet[] = [];
+    const drafts: CodexSheetDraft[] = [];
     runtime.__TAURI_INTERNALS__.invoke = async (command, args) => {
       if (!command.includes("codex")) return original(command, args);
       runtime.codexCalls[command] = (runtime.codexCalls[command] ?? 0) + 1;
@@ -54,6 +56,51 @@ export async function mockCodex(page: Page) {
             searchable_fields_preview: "",
           })),
         };
+      }
+      if (command === "list_codex_drafts") return drafts.filter((d) => !d.completed_entity_id);
+      if (command === "get_codex_draft") return drafts.find((d) => d.id === args?.draftId) ?? null;
+      if (command === "save_codex_draft") {
+        const input = args?.input as SaveCodexDraftInput;
+        const id = input.id?.trim() || "draft-1";
+        const next: CodexSheetDraft = {
+          id,
+          profile_id: book.profile_id,
+          book_id: book.id,
+          series_id: null,
+          universe_id: null,
+          kind: input.kind,
+          entity_type_id: input.entity_type_id ?? null,
+          template_id: input.template_id ?? null,
+          template_snapshot_json: input.template_snapshot_json ?? "[]",
+          payload_json: input.payload_json,
+          step_key: input.step_key ?? "template",
+          completed_entity_id: null,
+          created_at: book.created_at,
+          updated_at: book.updated_at,
+        };
+        const idx = drafts.findIndex((d) => d.id === id);
+        if (idx >= 0) drafts[idx] = next;
+        else drafts.push(next);
+        return next;
+      }
+      if (command === "discard_codex_draft") {
+        const idx = drafts.findIndex((d) => d.id === args?.draftId);
+        if (idx >= 0) drafts.splice(idx, 1);
+        return true;
+      }
+      if (command === "complete_codex_draft") {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        if (runtime.codexCalls[command] === 1) throw { code: "validation", message: "Não foi possível criar esta ficha. Tente novamente." };
+        const draft = drafts.find((d) => d.id === args?.draftId);
+        if (!draft) throw { code: "not_found", message: "Rascunho não encontrado." };
+        const payload = JSON.parse(draft.payload_json) as CodexDraftPayload;
+        const sheet: CodexSheet = { entity: { id: "native-sheet", profile_id: book.profile_id, book_id: book.id,
+          universe_id: null, kind: draft.kind, name: payload.name, summary: payload.summary || null, role: payload.role || null, status: payload.status || null,
+          archetype: payload.archetype || null, tags_json: JSON.stringify(payload.tags ?? []), position: 0, created_at: book.created_at, updated_at: book.updated_at, deleted_at: null },
+          categories: [], fields: [], images: [] };
+        sheets.push(sheet);
+        draft.completed_entity_id = sheet.entity.id;
+        return { sheet, errors: [] };
       }
       if (command === "get_codex_sheet") return sheets.find((sheet) => sheet.entity.id === args?.id);
       if (command === "create_codex_entity") {

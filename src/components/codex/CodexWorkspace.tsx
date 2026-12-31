@@ -7,6 +7,7 @@ import { CodexSectionNav } from "./CodexSectionNav";
 import { CodexWorkspaceControls } from "@/components/codex/CodexWorkspaceControls";
 import { CodexNavigation } from "@/components/codex/CodexNavigation";
 import { CodexCreateDialog } from "@/components/codex/CodexCreateDialog";
+import { CodexDraftResumeBanner } from "@/components/codex/CodexDraftResumeBanner";
 import { SheetEditingProvider } from "@/components/codex/sheet/SheetEditingProvider";
 import { CodexWorkspaceContext } from "@/lib/codex/workspace";
 import { useCodexHub } from "@/hooks/useCodexHub";
@@ -25,6 +26,7 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
   const selectionKey = `${hub.context ? contextKey(hub.context) : "none"}:${hub.kind}`;
   const view = useCodexPanels(hub.selectedId, `${selectionKey}:${hub.section}:${hub.search}:${hub.view}`);
   const listMotion = useSidePanelMotion({ isOpen: view.listOpen, side: "left", mode: "fixed", routeKey: `${pathname}:${hub.selectedId ?? ""}` });
+  const isNewRoute = pathname === "/codex/new";
 
   return (
     <CodexWorkspaceContext.Provider value={hub}>
@@ -32,6 +34,8 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
         <p role="status" className="sr-only">{hub.announcement}</p>
         {hub.isDirectory ? (
           <Navigate to="/library" replace />
+        ) : isNewRoute ? (
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
         ) : hub.selectedId ? (
           <>
             <CodexWorkspaceControls hub={hub} listOpen={view.listOpen} toggleList={view.toggleList} />
@@ -49,7 +53,7 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
               <CodexSectionNav hub={hub} />
               <div className={styles.main + " flex-1"}>
-                <div className={styles.header}><CodexHeader hub={hub} /></div>
+                <div className={styles.header}><CodexHeader hub={hub} /><CodexDraftResumeBanner scope={hub.scope} archived={Boolean(hub.context?.is_archived)} /></div>
                 <section ref={view.detailRef} className={styles.detail} onScroll={view.rememberScroll}
                   aria-label="Catálogo do Códice" data-codex-detail tabIndex={0}>{children}</section>
               </div>

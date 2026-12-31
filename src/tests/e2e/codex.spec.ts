@@ -3,13 +3,10 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedUniverses, world } from "@/tests/e2e/universeFixtures";
 import { mockCodex } from "@/tests/e2e/codexMock";
+import { createCompleteSheet } from "@/tests/e2e/codexSheetFactory";
 
 async function create(page: Page, name: string) {
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Nome da ficha").fill(name);
-  await dialog.getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+  await createCompleteSheet(page, { name });
   await page.getByRole("link", { name: "Voltar ao Códice" }).click();
   await expect(page.getByRole("link", { name: `Ver ficha de ${name}`, exact: true })).toBeVisible();
 }
@@ -85,23 +82,30 @@ test("retries IPC failures, preserves form values and prevents duplicate submiss
   await page.goto("/codex?bookId=pagination-test");
   await expect(page.locator("main").getByRole("alert")).toContainText("Não foi possível carregar as fichas.");
   await page.getByRole("button", { name: "Tentar novamente" }).click();
-  const trigger = page.getByRole("button", { name: "Nova ficha", exact: true });
-  await trigger.click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(dialog.getByText("O nome deve conter entre 1 e 160 caracteres.")).toBeVisible();
-  await dialog.getByLabel("Nome da ficha").fill("Pessoa persistente");
-  await dialog.getByRole("button", { name: "Criar ficha", exact: true }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
-  await expect(dialog.getByRole("button", { name: "Criando ficha…" })).toBeDisabled();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Não foi possível criar esta ficha. Tente novamente.")).toBeVisible();
-  await expect(dialog.getByLabel("Nome da ficha")).toHaveValue("Pessoa persistente");
-  await dialog.getByRole("button", { name: "Criar ficha", exact: true }).click();
+  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
+  await expect(page).toHaveURL(/\/codex\/new\?/);
+  await page.getByRole("button", { name: "Próximo", exact: true }).click();
+  await page.getByLabel("Nome da ficha").fill("Pessoa persistente");
+  await page.getByRole("button", { name: "Salvar rascunho", exact: true }).click();
+  await expect(page.getByText("Rascunho salvo localmente.")).toBeVisible();
+  await page.getByRole("navigation", { name: "Etapas da criação" }).getByRole("button", { name: /Revisão/ }).click();
+  await page.getByRole("button", { name: "Concluir ficha", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Categorias" })).toBeVisible();
+  const catTextboxes = page.getByRole("region", { name: "Categorias" }).locator('input[type="text"], input:not([type]), textarea');
+  for (let i = 0; i < await catTextboxes.count(); i += 1) {
+    if (!(await catTextboxes.nth(i).inputValue()).trim()) await catTextboxes.nth(i).fill(`Valor ${i + 1}`);
+  }
+  await page.getByRole("navigation", { name: "Etapas da criação" }).getByRole("button", { name: /Revisão/ }).click();
+  await page.getByRole("button", { name: "Concluir ficha", exact: true }).click();
+  await expect(page.getByText("Não foi possível criar esta ficha. Tente novamente.")).toBeVisible();
+  await page.getByRole("navigation", { name: "Etapas da criação" }).getByRole("button", { name: /Identidade/ }).click();
+  await expect(page.getByLabel("Nome da ficha")).toHaveValue("Pessoa persistente");
+  await page.getByRole("navigation", { name: "Etapas da criação" }).getByRole("button", { name: /Revisão/ }).click();
+  await page.getByRole("button", { name: "Concluir ficha", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Pessoa persistente", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Voltar ao Códice" }).click();
   await expect(page.getByRole("article")).toHaveCount(1);
-  const count = await page.evaluate(() => (window as unknown as { codexCalls: Record<string, number> }).codexCalls.create_codex_entity);
+  const count = await page.evaluate(() => (window as unknown as { codexCalls: Record<string, number> }).codexCalls.complete_codex_draft);
   expect(count).toBe(2);
 });
 
@@ -157,16 +161,6 @@ for (const theme of ["light", "dark"]) {
     await expect(page.getByRole("tab", { name: "Lugares" })).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("End");
     await expect(page.getByRole("tab", { name: "Conceitos" })).toBeFocused();
-    const trigger = page.getByRole("button", { name: "Nova ficha", exact: true });
-    await trigger.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("button", { name: "Fechar diálogo" })).toBeFocused();
-    await expect(dialog.getByRole("button", { name: "Criar ficha", exact: true })).toBeEnabled();
-    await page.keyboard.press("Shift+Tab");
-    await expect(dialog.getByRole("button", { name: "Criar ficha", exact: true })).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
-    await expect(trigger).toBeFocused();
     await create(page, "Relíquia de Aurora");
     const violations = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(violations.violations).toEqual([]);

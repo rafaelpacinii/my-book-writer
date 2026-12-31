@@ -2,18 +2,17 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test, expect } from "@/tests/e2e/fixtures";
 import { seedUniverses } from "@/tests/e2e/universeFixtures";
+import { createCompleteSheet, enterSheetEditMode } from "@/tests/e2e/codexSheetFactory";
 
 async function createAyla(page: Page) {
   await seedUniverses(page);
   await page.goto("/codex?universeId=world");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill("Ayla de Aurora");
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ayla de Aurora" })).toBeVisible();
+  await createCompleteSheet(page, { name: "Ayla de Aurora" });
 }
 
 test("800x600 keeps name, gallery access, active category and first value in viewport with <= 1 line shift between 0 and 1 image", async ({ page }) => {
   await createAyla(page);
+  await enterSheetEditMode(page);
   await page.getByRole("textbox", { name: "Nome de nascimento", exact: true }).fill("Ayla Vilar");
   await page.getByRole("button", { name: "Salvar campos", exact: true }).click();
   await expect(page.getByText("Categorias e campos salvos.")).toBeVisible();
@@ -41,6 +40,7 @@ test("800x600 keeps name, gallery access, active category and first value in vie
 
 test("independent identity and fields drafts persist across panel toggles, tab switches and separate saves", async ({ page }) => {
   await createAyla(page);
+  await enterSheetEditMode(page);
   await page.getByRole("textbox", { name: "Nome de nascimento", exact: true }).fill("Ayla Vilar");
   await page.getByRole("button", { name: "Editar identidade", exact: true }).click();
   await page.getByLabel("Status", { exact: true }).fill("Em viagem");
@@ -52,7 +52,7 @@ test("independent identity and fields drafts persist across panel toggles, tab s
 
   // Edit mode stays active when switching categories
   await page.getByRole("tablist", { name: "Categorias da ficha" }).getByRole("tab", { name: "Psicologia" }).click();
-  await expect(page.getByRole("button", { name: "Concluir edição" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Concluir edição" }).first()).toBeVisible();
 
   // Saving fields must NOT clear unsaved identity
   await page.getByRole("button", { name: "Salvar campos", exact: true }).click();
@@ -67,6 +67,7 @@ test("independent identity and fields drafts persist across panel toggles, tab s
 
 test("category jump menu handles 12 categories and Escape closes inner gallery modal before closing panel", async ({ page }) => {
   await createAyla(page);
+  await enterSheetEditMode(page);
   for (let i = 1; i <= 8; i++) {
     await page.getByRole("button", { name: "Nova categoria", exact: true }).click();
     const dlg = page.getByRole("dialog", { name: "Nova categoria" });
@@ -105,9 +106,7 @@ test("appearances card distinguishes load failure and recovers on retry", async 
     };
   });
   await page.goto("/codex?universeId=world");
-  await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Nome da ficha").fill("Ayla Retry");
-  await page.getByRole("dialog").getByRole("button", { name: "Criar ficha", exact: true }).click();
+  await createCompleteSheet(page, { name: "Ayla Retry" });
   const appRegion = page.getByRole("region", { name: "Aparições no manuscrito" });
   await expect(appRegion.getByRole("alert")).toBeVisible();
   await appRegion.getByRole("button", { name: "Tentar novamente" }).click();
